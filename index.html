@@ -225,6 +225,25 @@ body.no-glow #app.is-home { background: var(--bg); }
 .gate-sub { text-align: center; color: rgba(255,255,255,.85); margin: 0 0 20px; }
 .gate .field input, .gate .gate button:disabled { opacity: .55; }
 
+/* ===== Navegação com 4 botões ===== */
+.bottom-nav { grid-template-columns: repeat(4, 1fr); }
+.nav-btn span { white-space: nowrap; }
+
+/* ===== Humor e Desabafo ===== */
+.mood-add { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding: 36px 16px; margin-bottom: 10px; border-radius: var(--radius); background: var(--surface); color: #fff; transition: transform var(--dur); }
+.mood-add:active { transform: scale(.98); }
+.mood-add .plus { width: 68px; height: 68px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-size: 2.4rem; line-height: 1; box-shadow: 0 6px 24px rgba(var(--accent-rgb), .5); }
+.mood-card { display: flex; gap: 14px; align-items: center; }
+.mood-card .grow { flex: 1; min-width: 0; }
+.mood-emoji { font-size: 2.8rem; line-height: 1; }
+.mood-emoji.small-emoji { font-size: 1.8rem; }
+.mood-empty { text-align: center; padding: 22px 14px; }
+.emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+.emoji { font-size: 1.5rem; padding: 8px 0; border-radius: 12px; background: var(--surface2); transition: background var(--dur); }
+.emoji.active { background: var(--accent); }
+.vent-text { white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+.vent-area { min-height: 150px !important; }
+
   </style>
 </head>
 <body>
@@ -250,11 +269,13 @@ body.no-glow #app.is-home { background: var(--bg); }
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>
         <span>Missões</span>
       </button>
-      <button data-nav="space" class="nav-btn nav-center">
-        <span class="nav-orb">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.2-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.2 12C19 16.6 12 21 12 21z"/></svg>
-        </span>
+      <button data-nav="space" class="nav-btn">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.2-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.2 12C19 16.6 12 21 12 21z"/></svg>
         <span>Nosso espaço</span>
+      </button>
+      <button data-nav="mood" class="nav-btn">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.500-.6 3.500-2"/><path d="M9 9.500h.01M15 9.500h.01"/></svg>
+        <span>Humor</span>
       </button>
       <button data-nav="home" class="nav-btn">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
@@ -430,11 +451,15 @@ HxM.Store = (function () {
       if (repo) this.repo = repo;
       let data = await this.repo.load();
       if (!data && this.repo.mode === 'local') { data = seed(); this.repo.save(data); }
-      this.data = data;
+      this.data = this.fix(data);
       try { this.device = Object.assign({}, DEFAULT_DEVICE, JSON.parse(localStorage.getItem(DEVICE_KEY) || '{}')); }
       catch (e) { this.device = Object.assign({}, DEFAULT_DEVICE); }
       // Outro aparelho alterou algo → repositório devolve os dados novos
-      this.repo.subscribe(function (remote) { Store.data = remote; Store.emit(); });
+      this.repo.subscribe(function (remote) {
+        remote = Store.fix(remote);
+        if (Store.sig(remote) === Store.sig(Store.data)) return; // nada mudou: não redesenha
+        Store.data = remote; Store.emit();
+      });
       this.applyDevice();
     },
 
@@ -454,7 +479,7 @@ HxM.Store = (function () {
       this.applyDevice();
       this.emit();
     },
-    resetDemo() { if (this.repo.mode !== 'local') return; this.data = seed(); this.repo.save(this.data); this.emit(); },
+    resetDemo() { if (this.repo.mode !== 'local') return; this.data = this.fix(seed()); this.repo.save(this.data); this.emit(); },
     isRemote() { return this.repo.mode === 'remote'; },
 
     applyDevice() {
@@ -470,6 +495,11 @@ HxM.Store = (function () {
       if (meta) meta.content = d.bgDeep ? '#000000' : '#151515';
     },
 
+    fix(d) { d.moods = d.moods || []; d.vents = d.vents || []; return d; },
+    sig(d) {
+      const sorted = function (k, v) { return v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce(function (a, x) { a[x] = v[x]; return a; }, {}) : v; };
+      return JSON.stringify([d.hearts, d.people, d.missions, d.dates, d.tastes, d.together, d.moods, d.vents], sorted);
+    },
     subscribe(fn) { this.subs.push(fn); },
     emit() { this.subs.forEach(function (fn) { fn(); }); },
 
@@ -501,7 +531,7 @@ HxM.Store = (function () {
  * O Store continua trabalhando com um objeto "data" simples; aqui convertemos
  * para/das tabelas e enviamos só o que mudou (diff). */
 HxM.createSupabaseRepo = function (client, coupleId) {
-  const TABLES = ['missions', 'dates', 'tastes', 'together'];
+  const TABLES = ['missions', 'dates', 'tastes', 'together', 'moods', 'vents'];
   const iso = function (ms) { return new Date(ms || Date.now()).toISOString(); };
   const ms = function (s) { return s ? Date.parse(s) : 0; };
 
@@ -522,6 +552,15 @@ HxM.createSupabaseRepo = function (client, coupleId) {
       to: function (i, c) { return { id: i.id, couple_id: c, title: i.title, note: i.note || '', done: !!i.done, done_at: i.doneAt ? iso(i.doneAt) : null, updated_at: iso(i.updatedAt) }; },
       from: function (r) { return { id: r.id, title: r.title, note: r.note || '', done: r.done, doneAt: r.done_at ? ms(r.done_at) : null, updatedAt: ms(r.updated_at) }; }
     }
+    ,
+    moods: {
+      to: function (i, c) { return { id: i.id, couple_id: c, owner_slot: i.owner, day: i.day, emoji: i.emoji, text: i.text || '', updated_at: iso(i.updatedAt) }; },
+      from: function (r) { return { id: r.id, owner: r.owner_slot, day: r.day, emoji: r.emoji, text: r.text || '', updatedAt: ms(r.updated_at) }; }
+    },
+    vents: {
+      to: function (i, c) { return { id: i.id, couple_id: c, author_slot: i.owner, text: i.text, created_at: iso(i.createdAt), updated_at: iso(i.updatedAt) }; },
+      from: function (r) { return { id: r.id, owner: r.author_slot, text: r.text, createdAt: ms(r.created_at), updatedAt: ms(r.updated_at) }; }
+    }
   };
 
   function canon(o) { return JSON.stringify(o, function (k, v) { return v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce(function (a, x) { a[x] = v[x]; return a; }, {}) : v; }); }
@@ -541,7 +580,9 @@ HxM.createSupabaseRepo = function (client, coupleId) {
       client.from('missions').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
       client.from('dates').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
       client.from('tastes').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
-      client.from('together').select('*').eq('couple_id', cid).order('created_at', { ascending: false })
+      client.from('together').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
+      client.from('moods').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
+      client.from('vents').select('*').eq('couple_id', cid).order('created_at', { ascending: false })
     ]);
     const couple = check(res[0]);
     const data = { version: 1, updatedAt: Date.now(), hearts: couple.hearts, people: { a: { name: couple.name_a || 'Pessoa 1' }, b: { name: couple.name_b || 'Pessoa 2' } } };
@@ -1012,6 +1053,146 @@ HxM.views.space = (function () {
 
 </script>
   <script>
+/* mood.js — aba Humor: humor do dia (com emoji) e Desabafo */
+HxM.views = HxM.views || {};
+HxM.views.mood = (function () {
+  const U = HxM.Utils, S = HxM.Store, UI = HxM.UI;
+  const state = { tab: 'mood' };
+  let draft = '';
+  const EMOJIS = ['😊', '😄', '🥰', '😍', '😎', '🤩', '😌', '😴', '🥱', '😐', '😕', '😟', '😢', '😭', '😡', '😤', '😰', '😱', '🤒', '🥳', '🤗', '🤔', '😏', '❤️', '🔥', '💔'];
+
+  const todayKey = function () { return U.toISO(U.today()); };
+  function moodOf(owner, day) {
+    return S.data.moods.filter(function (m) { return m.owner === owner && m.day === day; }).sort(function (a, b) { return b.updatedAt - a.updatedAt; })[0];
+  }
+  function when(ms) { return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+  function moodCard(owner) {
+    const m = moodOf(owner, todayKey()), mine = owner === S.meId();
+    if (!m) {
+      return mine
+        ? '<button class="mood-add" data-action="mood:edit"><span class="plus">+</span><b>Como está seu humor hoje?</b></button>'
+        : '<div class="card mood-empty muted">' + U.esc(S.name(owner)) + ' ainda não contou como está hoje</div>';
+    }
+    return '<div class="card mood-card' + (mine ? ' tap' : '') + '"' + (mine ? ' data-action="mood:edit"' : '') + '><div class="mood-emoji">' + U.esc(m.emoji) + '</div>' +
+      '<div class="grow"><div class="small muted">' + (mine ? 'Meu humor hoje' : U.esc(S.name(owner)) + ' hoje') + '</div>' +
+      '<div class="vent-text">' + U.esc(m.text || '') + '</div>' + (mine ? '<div class="small muted" style="margin-top:4px">Toque para alterar</div>' : '') + '</div></div>';
+  }
+
+  function renderMood() {
+    const me = S.meId(), other = S.partnerId(), t = todayKey();
+    const past = S.data.moods.filter(function (m) { return m.day !== t; })
+      .sort(function (a, b) { return b.day.localeCompare(a.day) || b.updatedAt - a.updatedAt; }).slice(0, 30);
+    return moodCard(me) + moodCard(other) +
+      '<div class="section-title">Dias anteriores</div>' +
+      (past.length ? past.map(function (m) {
+        return '<div class="card item"><div class="mood-emoji small-emoji">' + U.esc(m.emoji) + '</div><div class="grow"><b>' + U.esc(S.name(m.owner)) + '</b>' +
+          '<span class="small muted">' + U.fmtDate(m.day) + '</span>' + (m.text ? '<span class="vent-text">' + U.esc(m.text) + '</span>' : '') + '</div></div>';
+      }).join('') : '<div class="empty">Os humores dos dias anteriores aparecem aqui.</div>');
+  }
+
+  function renderVent() {
+    const list = S.data.vents.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    return '<label class="field"><span>Desabafo — escreva à vontade</span><textarea id="vent-text" class="vent-area" maxlength="2000" placeholder="O que você está sentindo? Pode desabafar aqui…">' + U.esc(draft) + '</textarea></label>' +
+      '<button class="btn block" data-action="mood:post">Publicar desabafo</button>' +
+      '<div class="small muted" style="margin:8px 2px 0">Os desabafos aparecem para os dois.</div>' +
+      '<div class="section-title">Desabafos</div>' +
+      (list.length ? list.map(function (v) {
+        const mine = v.owner === S.meId();
+        return '<div class="card' + (mine ? ' tap' : '') + '"' + (mine ? ' data-action="mood:editvent" data-id="' + v.id + '"' : '') + '><div class="m-route" style="margin:0 0 8px">' + UI.avatar(v.owner) +
+          '<b>' + U.esc(S.name(v.owner)) + '</b><span class="small muted" style="margin-left:auto">' + when(v.createdAt) + '</span></div><div class="vent-text">' + U.esc(v.text) + '</div></div>';
+      }).join('') : '<div class="empty">Nenhum desabafo ainda.</div>');
+  }
+
+  function render() {
+    return '<div class="h-title">Humor</div><div class="h-sub">Como cada um está se sentindo</div>' +
+      '<div class="seg"><button class="' + (state.tab === 'mood' ? 'active' : '') + '" data-action="mood:tab" data-tab="mood">Humor</button>' +
+      '<button class="' + (state.tab === 'vent' ? 'active' : '') + '" data-action="mood:tab" data-tab="vent">Desabafo</button></div>' +
+      (state.tab === 'mood' ? renderMood() : renderVent());
+  }
+
+  function editMood() {
+    const me = S.meId(), cur = moodOf(me, todayKey());
+    let emoji = cur ? cur.emoji : '😊';
+    UI.sheet({
+      title: cur ? 'Alterar meu humor' : 'Como está seu humor hoje?',
+      html: '<form><div class="mood-emoji" id="pv" style="text-align:center;margin-bottom:8px">' + U.esc(emoji) + '</div>' +
+        '<div class="emoji-grid">' + EMOJIS.map(function (e) { return '<button type="button" class="emoji' + (e === emoji ? ' active' : '') + '" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+        UI.field('Ou digite outro emoji', '<input name="custom" maxlength="8" placeholder="Opcional">') +
+        UI.field('Escreva um pouco sobre o seu humor', '<textarea name="text" maxlength="300" placeholder="Hoje eu estou…">' + U.esc(cur ? cur.text : '') + '</textarea>') +
+        '<button class="btn block" type="submit">Salvar</button>' + (cur ? '<div class="btn-row"><button type="button" class="btn danger" id="del">Remover humor de hoje</button></div>' : '') + '</form>',
+      onMount: function (b) {
+        b.querySelectorAll('.emoji').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            emoji = btn.dataset.e; b.querySelector('[name=custom]').value = '';
+            b.querySelector('#pv').textContent = emoji;
+            b.querySelectorAll('.emoji').forEach(function (x) { x.classList.toggle('active', x === btn); });
+          });
+        });
+        b.querySelector('[name=custom]').addEventListener('input', function (e) {
+          const c = Array.from(e.target.value.trim())[0]; if (c) { emoji = c; b.querySelector('#pv').textContent = c; b.querySelectorAll('.emoji').forEach(function (x) { x.classList.remove('active'); }); }
+        });
+        b.querySelector('form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const text = new FormData(e.target).get('text').trim();
+          S.commit(function (d) {
+            const m = d.moods.find(function (x) { return x.owner === me && x.day === todayKey(); });
+            if (m) { m.emoji = emoji; m.text = text; m.updatedAt = Date.now(); }
+            else d.moods.unshift({ id: U.uid(), owner: me, day: todayKey(), emoji: emoji, text: text, updatedAt: Date.now() });
+          });
+          UI.closeSheet(); UI.toast('Humor salvo');
+        });
+        const del = b.querySelector('#del');
+        if (del) del.addEventListener('click', function () {
+          S.commit(function (d) { d.moods = d.moods.filter(function (x) { return !(x.owner === me && x.day === todayKey()); }); });
+          UI.closeSheet(); UI.toast('Humor removido');
+        });
+      }
+    });
+  }
+
+  function editVent(id) {
+    const v = S.data.vents.find(function (x) { return x.id === id; }); if (!v) return;
+    UI.sheet({
+      title: 'Meu desabafo',
+      html: '<form>' + UI.field('Texto', '<textarea name="text" maxlength="2000" style="min-height:160px">' + U.esc(v.text) + '</textarea>') +
+        '<button class="btn block" type="submit">Salvar</button><div class="btn-row"><button type="button" class="btn danger" id="del">Excluir</button></div></form>',
+      onMount: function (b) {
+        b.querySelector('form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const text = new FormData(e.target).get('text').trim(); if (!text) return;
+          S.commit(function (d) { const x = d.vents.find(function (y) { return y.id === id; }); x.text = text; x.updatedAt = Date.now(); });
+          UI.closeSheet(); UI.toast('Desabafo atualizado');
+        });
+        b.querySelector('#del').addEventListener('click', function () {
+          UI.confirmBox('Excluir desabafo?', 'Essa ação não pode ser desfeita.', 'Excluir', function () {
+            S.commit(function (d) { d.vents = d.vents.filter(function (y) { return y.id !== id; }); }); UI.toast('Desabafo excluído');
+          });
+        });
+      }
+    });
+  }
+
+  // Guarda o rascunho enquanto a pessoa digita (a tela pode ser redesenhada por dados novos)
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'vent-text') draft = e.target.value; });
+
+  const actions = {
+    tab: function (el) { state.tab = el.dataset.tab; HxM.App.refresh(); },
+    edit: function () { editMood(); },
+    editvent: function (el) { editVent(el.dataset.id); },
+    post: function () {
+      const ta = document.getElementById('vent-text'); const text = (ta ? ta.value : draft).trim();
+      if (!text) { UI.toast('Escreva algo primeiro'); return; }
+      const now = Date.now(), me = S.meId(); draft = '';
+      S.commit(function (d) { d.vents.unshift({ id: U.uid(), owner: me, text: text, createdAt: now, updatedAt: now }); });
+      UI.toast('Desabafo publicado');
+    }
+  };
+  return { render: render, actions: actions };
+})();
+
+</script>
+  <script>
 /* settings.js — menu de três pontos. Tudo aqui (exceto nomes) vale só para ESTE aparelho. */
 HxM.views = HxM.views || {};
 HxM.views.settings = (function () {
@@ -1119,8 +1300,10 @@ HxM.App = (function () {
     refresh(true);
   }
   function refresh(animate) {
-    const keep = view.scrollTop;
+    const keep = view.scrollTop, ae = document.activeElement;
+    const focusId = ae && view.contains(ae) ? ae.id : '', pos = focusId ? ae.selectionStart : 0;
     view.innerHTML = HxM.views[route].render();
+    if (focusId && document.getElementById(focusId)) { const el = document.getElementById(focusId); el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
     if (animate) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); } else view.scrollTop = keep;
   }
 
