@@ -227,17 +227,6 @@ input[type=color] { height: 48px; padding: 4px; }
 
 /* Início: carrossel */
 
-/* Textinhos: post-its no canto superior esquerdo (em qualquer seção) */
-.notes-root { position: absolute; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 50px); z-index: 35; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.postit { width: 30px; height: 30px; border-radius: 3px 3px 8px 3px; background: rgba(255, 244, 214, .62); transform: rotate(var(--tilt, -2deg)); box-shadow: 0 2px 6px rgba(0, 0, 0, .35); animation: pop .3s ease; transition: transform .2s, background-color .2s; }
-.postit:hover, .postit:active { transform: rotate(0) scale(1.12); background-color: rgba(255, 244, 214, .9); }
-.postit-more { font-size: .7rem; color: rgba(255, 255, 255, .7); padding-left: 4px; }
-.note-shade { position: absolute; inset: 0; z-index: 58; }
-.note-card { position: absolute; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 50px); z-index: 60; width: min(86%, 330px); min-height: 150px; padding: 16px 16px 18px; background: #f6edcf; color: #3b2d1c; border-radius: 4px 4px 18px 4px; box-shadow: 0 16px 40px rgba(0, 0, 0, .55); transform: rotate(-1deg); transform-origin: top left; animation: noteopen .35s cubic-bezier(.2, .9, .3, 1); font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; }
-.note-from { opacity: .6; margin-bottom: 10px; font-family: system-ui, sans-serif; }
-.note-body { font-size: 1.1rem; line-height: 1.5; min-height: 70px; }
-.note-x { position: absolute; right: 8px; top: 6px; width: 28px; height: 28px; color: #3b2d1c; opacity: .6; }
-.note-preview { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @keyframes noteopen { from { opacity: 0; transform: scale(.4) rotate(-6deg); } }
 
 /* Quem ama mais? */
@@ -339,7 +328,7 @@ input[type=color] { height: 48px; padding: 4px; }
 
 /* ===== v4: identidade noturna aconchegante ===== */
 .page-missions { --sec: var(--rose); } .page-space { --sec: var(--gold); } .page-mood { --sec: var(--sage); }
-.page-notes { --sec: #E39BB0; } .page-love { --sec: #C9576E; }
+.page-love { --sec: #C9576E; }
 body:not(.no-glow) .page:not(.page-sky) { background: radial-gradient(90% 34% at 50% 0%, color-mix(in srgb, var(--sec) 15%, transparent), transparent 70%); }
 .h-title { font-size: 1.6rem; font-weight: 800; letter-spacing: .01em; text-transform: none; display: flex; align-items: center; gap: 8px; }
 .h-title::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--sec); box-shadow: 0 0 12px var(--sec); }
@@ -371,17 +360,6 @@ body:not(.no-glow) .page:not(.page-sky) { background: radial-gradient(90% 34% at
 .tline { position: relative; margin-left: 8px; padding-left: 18px; border-left: 2px solid var(--line); }
 .tl-item { position: relative; margin-bottom: 10px; } .tl-item > i { position: absolute; left: -26px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 3px solid var(--bg); }
 .tl-card { display: flex; gap: 12px; padding: 12px; border-radius: var(--radius); background: var(--surface2); } .tl-card .grow { flex: 1; min-width: 0; }
-/* cartas */
-.env { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 10px; padding: 18px 14px 14px 62px; border-radius: 14px; background: linear-gradient(160deg, #4a3040, var(--surface2)); border: 1px solid var(--line); overflow: hidden; transition: transform .2s; }
-.env:active { transform: scale(.985); } .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 26px; background: rgba(0,0,0,.14); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.env-seal { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: .9rem; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
-.env.new .env-seal { animation: halo2 2.4s ease-in-out infinite; } @keyframes halo2 { 50% { box-shadow: 0 0 0 6px rgba(217,140,158,.25), 0 0 16px var(--rose); } }
-.env.read { opacity: .75; } .env-body { display: flex; flex-direction: column; margin-top: 6px; }
-.note-card { background: #F3E6DC; box-shadow: 0 18px 50px rgba(0,0,0,.6); animation: letterup .6s cubic-bezier(.2,.9,.3,1); }
-.flap-open { position: absolute; left: 0; right: 0; top: -22px; height: 26px; background: #E4CDBE; clip-path: polygon(0 100%, 100% 100%, 50% 0); transform-origin: bottom; animation: flap .55s ease both; }
-@keyframes flap { from { transform: rotateX(180deg); opacity: 1; } to { transform: rotateX(0); opacity: .9; } }
-@keyframes letterup { from { opacity: 0; transform: translateY(46px) scale(.92); } }
-.postit { background: rgba(217, 140, 158, .75); }
 /* mural */
 .mural .card { position: relative; border-radius: 6px 6px 14px 6px; transform: rotate(var(--r, 0deg)); margin-bottom: 14px; }
 .mural .card:nth-child(4n+1) { --r: -1.2deg; } .mural .card:nth-child(4n+2) { --r: .9deg; } .mural .card:nth-child(4n+3) { --r: -.5deg; } .mural .card:nth-child(4n) { --r: 1.3deg; }
@@ -391,6 +369,100 @@ body:not(.no-glow) .page:not(.page-sky) { background: radial-gradient(90% 34% at
 .mural-together .card::before { width: 54px; height: 16px; border-radius: 3px; top: -8px; margin-left: -27px; background: rgba(216,183,126,.55); box-shadow: none; transform: rotate(-3deg); }
 .date-box { background: var(--bg); } .date-box span, .count { color: var(--gold); }
 .check.on { background: var(--sage); border-color: var(--sage); color: #17131B; }
+
+/* ===== Nossa Floricultura (substitui Textinhos) ===== */
+.page-flora { --sec: #C9788A; }
+.px { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.flora-hint { text-align: center; margin: 10px 0 0; }
+
+/* loja */
+.shop { position: relative; width: calc(108px * var(--fs-scene, 3)); margin: 4px auto 12px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 0 1px var(--line); }
+.shop-img { width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.shop .glow { position: absolute; left: 50%; top: 20%; width: 34%; aspect-ratio: 1; margin-left: -20%; border-radius: 50%; background: radial-gradient(circle, rgba(255,226,150,.32), transparent 68%); pointer-events: none; animation: flglow 5s ease-in-out infinite; }
+.shop .twinkle { position: absolute; width: calc(1px * var(--fs-scene, 3)); height: calc(1px * var(--fs-scene, 3)); background: #fff; pointer-events: none; animation: fltw 3.4s ease-in-out infinite; }
+.shop .t1 { left: 14%; top: 17%; } .shop .t2 { left: 24%; top: 30%; animation-delay: -1.2s; } .shop .t3 { left: 9%; top: 36%; animation-delay: -2.2s; }
+@keyframes flglow { 50% { opacity: .55; transform: scale(1.06); } }
+@keyframes fltw { 50% { opacity: .15; } }
+#app:not([data-section="flora"]) .shop * { animation-play-state: paused !important; }
+.hot { position: absolute; background: transparent; border-radius: 10px; }
+.hot:active { background: rgba(255, 244, 214, .12); }
+.hot:focus-visible, .slot:focus-visible, .tag:focus-visible, .opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hot-bench { left: 0; right: 0; top: 30%; bottom: 0; }
+.hot-box { z-index: 2; }
+.hot-box.has-new::after { content: ""; position: absolute; right: 2px; top: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 8px var(--rose); animation: flglow 1.8s ease-in-out infinite; }
+.cta { margin-bottom: 4px; }
+.notes-link { margin-top: 18px; }
+
+/* prateleiras */
+.shelves { padding: 14px 6px 8px; border-radius: 16px; background-color: #55654F; background-image: var(--wall-url); background-size: calc(16px * var(--fs-scene, 3)); image-rendering: pixelated; box-shadow: inset 0 0 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); }
+.shelf { margin-bottom: 14px; }
+.shelf-top { display: grid; grid-template-columns: 1fr 1fr; gap: 0; align-items: end; }
+.slot { display: flex; justify-content: center; align-items: flex-end; padding: 0; min-height: calc(68px * var(--fs-thumb, 2)); border-radius: 8px; transition: transform .2s; }
+.slot:active { transform: translateY(2px); }
+.slot .pot-img { width: calc(64px * var(--fs-thumb, 2)); height: auto; }
+.slot.spacer { pointer-events: none; }
+.slot.just .pot-img { animation: flborn 1.4s ease-out; }
+@keyframes flborn { 0% { transform: translateY(-14px) scale(1.06); opacity: 0; filter: brightness(1.8); } 40% { opacity: 1; } 100% { transform: none; filter: none; } }
+.slot.vacant .ghost { display: grid; place-items: center; width: calc(26px * var(--fs-thumb, 2)); height: calc(18px * var(--fs-thumb, 2)); margin-bottom: 4px; border: 2px dashed rgba(243, 233, 198, .45); border-radius: 6px; color: rgba(243, 233, 198, .7); }
+.slot.vacant .ghost i { font-style: normal; font-size: 1.6rem; line-height: 1; }
+.board { height: calc(10px * var(--fs-thumb, 2)); margin: 0 -6px; background-image: var(--board-url); background-size: calc(16px * var(--fs-thumb, 2)) calc(10px * var(--fs-thumb, 2)); background-repeat: repeat-x; image-rendering: pixelated; }
+.shelf-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 6px; }
+.tag, .tag-gap { margin-top: 2px; }
+.tag { position: relative; justify-self: center; max-width: 94%; padding: 4px 9px 3px; background: #EBD8B4; color: #4A3224; border-radius: 2px; box-shadow: 0 0 0 2px #8A6246, 0 0 0 3px #4A3224, 0 4px 8px rgba(0,0,0,.4); text-align: center; line-height: 1.2; }
+.tag::before { content: ""; position: absolute; left: 50%; top: -9px; width: 12px; height: 7px; margin-left: -6px; border: 1px solid rgba(235,216,180,.6); border-bottom: 0; }
+.tag-name { display: block; font-weight: 700; font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tag small { display: block; font-size: .62rem; opacity: .7; }
+
+/* plaquinhas */
+.plaque { position: relative; margin: 14px 4px; padding: 14px 16px; background: #EBD8B4; color: #4A3224; border-radius: 3px; box-shadow: 0 0 0 3px #8A6246, 0 0 0 5px #4A3224, 0 8px 18px rgba(0,0,0,.4); font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; }
+.plaque::before, .plaque::after { content: ""; position: absolute; top: 5px; width: 4px; height: 4px; background: #6B4A36; }
+.plaque::before { left: 5px; } .plaque::after { right: 5px; }
+.plaque-name { font-family: system-ui, sans-serif; font-weight: 800; font-size: 1.05rem; margin-bottom: 6px; padding: 0 8px; overflow-wrap: anywhere; }
+.plaque-msg { font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; padding: 0 2px; }
+.plaque-msg.muted { color: #7A6552; }
+.plaque-meta { margin-top: 10px; font-family: system-ui, sans-serif; font-size: .74rem; opacity: .7; }
+.plaque.old { margin-bottom: 18px; }
+.view-stage { display: flex; justify-content: center; padding: 4px 0; }
+.view-stage img { width: calc(64px * var(--fs-view, 5)); height: auto; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+
+/* bancada de montagem */
+.studio { position: fixed; inset: 0; z-index: 45; background: #0E0B11; display: flex; justify-content: center; animation: fade .2s ease; }
+.studio-in { width: 100%; max-width: 480px; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.studio-top { display: flex; align-items: center; gap: 6px; padding: 6px 8px 2px; }
+.studio-title { flex: 1; font-weight: 800; font-size: 1.05rem; }
+.studio-tools { display: flex; gap: 2px; }
+.studio-tools .icon-btn { font-size: 1.15rem; }
+.studio-tools .icon-btn:disabled { opacity: .3; pointer-events: none; }
+.stage-wrap { display: flex; justify-content: center; padding: 4px 0; }
+#fl-stage { touch-action: none; border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,.5), 0 0 0 1px var(--line); cursor: grab; outline: none; user-select: none; -webkit-user-select: none; }
+#fl-stage:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.selbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 46px; padding: 4px 12px; }
+.sel-name { font-size: .78rem; font-weight: 700; color: var(--sec); }
+.sw-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.sw-row.sm { margin: 0; gap: 6px; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.sw.s { width: 26px; height: 26px; }
+.sw.on { border-color: #fff; transform: scale(1.1); }
+.tools { display: flex; gap: 4px; margin-left: auto; }
+.tool { width: 34px; height: 34px; border-radius: 10px; background: var(--surface2); font-size: 1rem; display: grid; place-items: center; }
+.tool.on { background: var(--sec); color: #17131B; }
+.tool:active { transform: scale(.94); }
+.tabs { margin: 2px 10px 8px; }
+.tabs button { font-size: .78rem; padding: 10px 2px; }
+.tray { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 12px 24px; overscroll-behavior: contain; }
+.tray-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 6px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; transition: transform .15s; }
+.opt:active { transform: scale(.95); }
+.opt.on { border-color: var(--sec); }
+.opt-img { display: grid; place-items: center; height: 52px; }
+.opt-l { font-size: .7rem; color: var(--muted); text-align: center; line-height: 1.15; }
+.tray-label { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 14px 2px 6px; }
+.tray-tip { margin: 10px 2px 0; }
+.pm-edit { margin: 2px 2px 12px; color: var(--muted); }
+.studio .field textarea { min-height: 96px; }
+.studio .field em { font-style: normal; float: right; }
+body.studio-open .toast-hide { display: none; }
+@media (max-height: 640px) { .opt-img { height: 44px; } }
 
   </style>
 </head>
@@ -409,8 +481,6 @@ body:not(.no-glow) .page:not(.page-sky) { background: radial-gradient(90% 34% at
         <button data-action="settings:install">Instalar aplicativo</button>
       </div>
     </header>
-    <div id="notes-root" class="notes-root"></div>
-    <div id="note-card-root"></div>
     <div id="sky-panel-root" class="sky-panel-root"></div>
   </div>
   <div id="overlay-root"></div>
@@ -651,13 +721,13 @@ HxM.Store = (function () {
     },
     fix(d) {
       d.moods = d.moods || []; d.vents = d.vents || []; d.notes = d.notes || []; d.vouchers = d.vouchers || [];
-      d.stars = d.stars || []; d.constellations = d.constellations || []; d.wishes = d.wishes || [];
+      d.pots = d.pots || []; d.stars = d.stars || []; d.constellations = d.constellations || []; d.wishes = d.wishes || [];
       d.love = d.love || { a: 0, b: 0, lastA: 0, lastB: 0, burstAt: null };
       return d;
     },
     sig(d) {
       const sorted = function (k, v) { return v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce(function (a, x) { a[x] = v[x]; return a; }, {}) : v; };
-      return JSON.stringify([d.people, d.missions, d.dates, d.tastes, d.together, d.moods, d.vents, d.notes, d.vouchers, d.love, d.stars, d.constellations, d.wishes], sorted);
+      return JSON.stringify([d.people, d.missions, d.dates, d.tastes, d.together, d.moods, d.vents, d.notes, d.vouchers, d.love, d.stars, d.constellations, d.wishes, d.pots], sorted);
     },
     subscribe(fn) { this.subs.push(fn); },
     emit() { this.subs.forEach(function (fn) { fn(); }); },
@@ -702,8 +772,8 @@ HxM.Store = (function () {
  * O Store continua trabalhando com um objeto "data" simples; aqui convertemos
  * para/das tabelas e enviamos só o que mudou (diff). */
 HxM.createSupabaseRepo = function (client, coupleId) {
-  const TABLES = ['missions', 'dates', 'tastes', 'together', 'moods', 'vents', 'notes', 'vouchers', 'stars', 'constellations'];
-  const TN = { stars: 'sky_stars', constellations: 'sky_constellations' };   // nome da tabela no banco
+  const TABLES = ['missions', 'dates', 'tastes', 'together', 'moods', 'vents', 'notes', 'vouchers', 'stars', 'constellations', 'pots'];
+  const TN = { stars: 'sky_stars', constellations: 'sky_constellations', pots: 'flower_pots' };   // nome da tabela no banco
   const iso = function (ms) { return new Date(ms || Date.now()).toISOString(); };
   const ms = function (s) { return s ? Date.parse(s) : 0; };
 
@@ -745,6 +815,10 @@ HxM.createSupabaseRepo = function (client, coupleId) {
       to: function (i, c) { return { id: i.id, couple_id: c, name: i.name, description: i.description || '', star_ids: i.starIds || [], author_slot: i.owner, created_at: iso(i.createdAt), updated_at: iso(i.updatedAt) }; },
       from: function (r) { return { id: r.id, name: r.name, description: r.description || '', starIds: r.star_ids || [], owner: r.author_slot, createdAt: ms(r.created_at), updatedAt: ms(r.updated_at) }; }
     },
+    pots: {
+      to: function (i, c) { return { id: i.id, couple_id: c, author_slot: i.owner, name: i.name, message: i.message || '', pot: i.pot, flowers: i.flowers || [], decorations: i.decorations || [], schema_version: 1, created_at: iso(i.createdAt), updated_at: iso(i.updatedAt) }; },
+      from: function (r) { return { id: r.id, owner: r.author_slot, name: r.name, message: r.message || '', pot: r.pot || {}, flowers: r.flowers || [], decorations: r.decorations || [], createdAt: ms(r.created_at), updatedAt: ms(r.updated_at) }; }
+    },
     vents: {
       to: function (i, c) { return { id: i.id, couple_id: c, author_slot: i.owner, text: i.text, created_at: iso(i.createdAt), updated_at: iso(i.updatedAt) }; },
       from: function (r) { return { id: r.id, owner: r.author_slot, text: r.text, createdAt: ms(r.created_at), updatedAt: ms(r.updated_at) }; }
@@ -757,7 +831,7 @@ HxM.createSupabaseRepo = function (client, coupleId) {
   const repo = {
     mode: 'remote', client: client, slot: null, coupleId: coupleId,
     snapshot: {}, names: { a: '', b: '' },
-    saving: false, dirty: false, latest: null, pendingReload: false,
+    potsOk: true, saving: false, dirty: false, latest: null, pendingReload: false,
     listeners: [], channel: null, timer: null, retry: null, warned: false
   };
 
@@ -775,6 +849,7 @@ HxM.createSupabaseRepo = function (client, coupleId) {
       client.from('vouchers').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
       client.from('sky_stars').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
       client.from('sky_constellations').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
+      client.from('flower_pots').select('*').eq('couple_id', cid).order('created_at', { ascending: false }),
       client.rpc('sky_wishes_list', { p_slot: HxM.Store && HxM.Store.device ? HxM.Store.meId() : 'a' })
     ]);
     const couple = check(res[0]);
@@ -783,6 +858,11 @@ HxM.createSupabaseRepo = function (client, coupleId) {
     repo.names = { a: data.people.a.name, b: data.people.b.name };
     data.wishes = check(res[TABLES.length + 1]).map(function (r) { return { id: r.id, owner: r.author_slot, text: r.text, shared: r.shared, createdAt: ms(r.created_at), updatedAt: ms(r.updated_at) }; });
     TABLES.forEach(function (t, i) {
+      if (t === 'pots') {
+        // Tabela nova: se ainda não existir (migração pendente) ou falhar, mantém o que já está na tela e não apaga nada do banco
+        if (res[i + 1].error) { repo.potsOk = false; data.pots = (HxM.Store && HxM.Store.data && HxM.Store.data.pots) || []; return; }
+        repo.potsOk = true;
+      }
       data[t] = check(res[i + 1]).map(MAP[t].from);
       repo.snapshot[t] = {};
       data[t].forEach(function (it) { repo.snapshot[t][it.id] = canon(MAP[t].to(it, cid)); });
@@ -794,6 +874,7 @@ HxM.createSupabaseRepo = function (client, coupleId) {
   async function push(data) {
     const cid = repo.coupleId;
     for (const t of TABLES) {
+      if (t === 'pots' && !repo.potsOk) continue;
       const snap = repo.snapshot[t] || (repo.snapshot[t] = {});
       const rows = [], seen = {};
       data[t].forEach(function (it) {
@@ -846,6 +927,9 @@ HxM.createSupabaseRepo = function (client, coupleId) {
     check(await client.rpc('sky_wish_delete', { p_id: id, p_slot: slot }));
     await reload();
   };
+
+  /* O item já está no banco exatamente como está na tela? (usado pela fila de segurança da Floricultura) */
+  repo.synced = function (t, it) { return !!(repo.snapshot[t] && repo.snapshot[t][it.id] === canon(MAP[t].to(it, repo.coupleId))); };
 
   repo.save = function (data) { repo.latest = data; repo.dirty = true; return flush(); };
 
@@ -1405,82 +1489,998 @@ HxM.views.mood = (function () {
 
 </script>
   <script>
-/* notes.js — "Textinhos": recados que viram post-its no canto da tela, em qualquer seção */
-HxM.views = HxM.views || {};
-HxM.views.notes = (function () {
-  const U = HxM.Utils, S = HxM.Store, UI = HxM.UI;
-  let draft = '', known = null, typer = null;
+/* flora-data.js — catálogo da Floricultura: cores, vasos, flores, folhagens e enfeites.
+ * Só DADOS e geradores de matrizes de pixels. Nada aqui toca no DOM ou no Supabase.
+ *
+ * Sprites são matrizes de texto (um caractere por pixel, '.' = transparente).
+ * Papéis de cor (recoloridos conforme a escolha do jogador):
+ *   p = cor principal   q = sombra   r = luz            (pétalas, vasos, laços…)
+ *   k = miolo           m = miolo escuro   n = miolo claro
+ *   g/G/l = verdes fixos (folha, folha escura, folha clara)
+ * Cada definição pode trazer `fixed` com cores próprias para outros caracteres. */
+window.HxM = window.HxM || {};
+HxM.FloraData = (function () {
+  const LEAF = { g: '#7F9C6C', G: '#587A4B', l: '#A5BE92' };
 
-  const when = function (ms) { return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
-  const unread = function () { const me = S.meId(); return S.data.notes.filter(function (n) { return n.owner !== me && !n.readAt; }); };
-  const find = function (id) { return S.data.notes.find(function (n) { return n.id === id; }); };
-
-  /* ---- seção ---- */
-  function row(n) {
-    const mine = n.owner === S.meId(), isNew = !mine && !n.readAt;
-    return '<button class="env' + (isNew ? ' new' : '') + (n.readAt ? ' read' : '') + '" data-action="notes:open" data-id="' + n.id + '"><span class="env-flap"></span><span class="env-seal">♥</span>' +
-      '<span class="env-body"><b>' + (mine ? 'Para ' + U.esc(S.name(S.partnerId())) : 'De ' + U.esc(S.name(n.owner))) + '</b><span class="small muted">' + when(n.createdAt) + (mine ? (n.readAt ? ' · lido' : ' · não lido') : (n.readAt ? '' : ' · nova carta')) + '</span></span></button>';
-  }
-  function render() {
-    const me = S.meId();
-    const list = S.data.notes.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
-    const got = list.filter(function (n) { return n.owner !== me; }), sent = list.filter(function (n) { return n.owner === me; });
-    return '<div class="h-title">Textinhos</div><div class="h-sub">Escreva uma cartinha: ela chega como envelope para ' + U.esc(S.name(S.partnerId())) + '</div>' +
-      '<label class="field"><span>Novo textinho</span><textarea id="note-text" maxlength="300" placeholder="Escreva algo para ler depois…">' + U.esc(draft) + '</textarea></label>' +
-      '<button class="btn block" data-action="notes:send">Enviar carta 💌</button>' +
-      '<div class="section-title">Recebidos</div>' + (got.length ? got.map(row).join('') : '<div class="empty">Nenhuma carta recebida.</div>') +
-      '<div class="section-title">Enviados</div>' + (sent.length ? sent.map(row).join('') : '<div class="empty">Você ainda não enviou cartas.</div>');
-  }
-
-  /* ---- post-its no canto superior esquerdo (aparecem em qualquer seção) ---- */
-  function overlay() {
-    const root = document.getElementById('notes-root'); if (!root) return;
-    const list = unread().sort(function (a, b) { return a.createdAt - b.createdAt; });
-    const shown = list.slice(0, 4);
-    root.innerHTML = shown.map(function (n, i) {
-      return '<button class="postit" style="--tilt:' + (i % 2 ? 2 : -2) + 'deg" data-action="notes:open" data-id="' + n.id + '" aria-label="Textinho novo de ' + U.esc(S.name(n.owner)) + '"></button>';
-    }).join('') + (list.length > 4 ? '<span class="postit-more">+' + (list.length - 4) + '</span>' : '');
-    // aviso quando chega textinho novo
-    const ids = list.map(function (n) { return n.id; });
-    if (known && ids.some(function (id) { return known.indexOf(id) < 0; })) UI.toast('Textinho novo 💌');
-    known = ids;
-  }
-
-  /* ---- leitura: o texto se revela aos poucos ---- */
-  function close() {
-    clearInterval(typer);
-    const r = document.getElementById('note-card-root'); if (r) r.innerHTML = '';
-  }
-  function open(id) {
-    const n = find(id); if (!n) return;
-    const r = document.getElementById('note-card-root'); close();
-    const chars = Array.from(n.text);
-    r.innerHTML = '<div class="note-shade" data-action="notes:close"></div><div class="note-card" role="dialog"><span class="flap-open"></span><div class="small note-from">' + U.esc(S.name(n.owner)) + ' · ' + when(n.createdAt) +
-      '</div><div class="note-body vent-text"></div><button class="note-x" data-action="notes:close" aria-label="Fechar">✕</button></div>';
-    const body = r.querySelector('.note-body'), card = r.querySelector('.note-card');
-    let i = 0;
-    function finish() {
-      clearInterval(typer); body.textContent = n.text;
-      if (n.owner !== S.meId() && !n.readAt) S.commit(function (d) { const x = d.notes.find(function (y) { return y.id === id; }); if (x) { x.readAt = Date.now(); x.updatedAt = Date.now(); } });
-    }
-    typer = setInterval(function () { i++; body.textContent = chars.slice(0, i).join(''); if (i >= chars.length) finish(); }, 38);
-    card.addEventListener('click', function (e) { if (!e.target.closest('.note-x') && i < chars.length) { i = chars.length; finish(); } });
-  }
-
-  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'note-text') draft = e.target.value; });
-
-  const actions = {
-    send: function () {
-      const ta = document.getElementById('note-text'); const text = (ta ? ta.value : draft).trim();
-      if (!text) { UI.toast('Escreva algo primeiro'); return; }
-      const now = Date.now(), me = S.meId(); draft = '';
-      S.commit(function (d) { d.notes.unshift({ id: U.uid(), owner: me, text: text, createdAt: now, readAt: null, updatedAt: now }); });
-      UI.toast('Textinho enviado 💌');
-    },
-    open: function (el) { open(el.dataset.id); },
-    close: close
+  /* ---------- Cores (p = base, q = sombra, r = luz) ---------- */
+  const COLORS = {
+    branco:      { n: 'Branco',          p: '#F4EFE6', q: '#CBC1BC', r: '#FFFFFF' },
+    creme:       { n: 'Creme',           p: '#EEDDB3', q: '#C9B484', r: '#F9EFCF' },
+    amarelo:     { n: 'Amarelo',         p: '#F0C75A', q: '#CC9C34', r: '#F9E08F' },
+    laranja:     { n: 'Laranja',         p: '#E89A52', q: '#BC6C34', r: '#F5C285' },
+    coral:       { n: 'Coral',           p: '#E37B6B', q: '#B85446', r: '#F3A698' },
+    vermelho:    { n: 'Vermelho',        p: '#C4475A', q: '#8F2A3F', r: '#E27C8D' },
+    rosa:        { n: 'Rosa',            p: '#E8A0B4', q: '#C06F89', r: '#F6C9D6' },
+    rosaQueimado:{ n: 'Rosa queimado',   p: '#C9788A', q: '#9C5266', r: '#E2A3B0' },
+    lilas:       { n: 'Lilás',           p: '#B9A3D6', q: '#8B72B1', r: '#D8C9EC' },
+    roxo:        { n: 'Roxo',            p: '#8D6CB5', q: '#63468B', r: '#B397D4' },
+    azul:        { n: 'Azul',            p: '#7FA3D6', q: '#5177AC', r: '#AAC4E9' },
+    azulAcinz:   { n: 'Azul acinzentado',p: '#8FA7B8', q: '#647D90', r: '#B6C8D4' },
+    salvia:      { n: 'Verde-sálvia',    p: '#A8B99B', q: '#7B9170', r: '#C9D6BF' },
+    verdeEscuro: { n: 'Verde-folha',     p: '#6F8F5E', q: '#4B6A3F', r: '#96B186' },
+    oliva:       { n: 'Oliva',           p: '#A29C5D', q: '#7A7440', r: '#C4BE84' },
+    azulEuca:    { n: 'Eucalipto',       p: '#8FB0A5', q: '#628A7D', r: '#B6D0C7' },
+    dourado:     { n: 'Dourado',         p: '#D8B77E', q: '#B08A4E', r: '#EBD3A4' },
+    madeira:     { n: 'Madeira',         p: '#A67B5B', q: '#7A533C', r: '#C99F7E' },
+    terracota:   { n: 'Terracota',       p: '#C9805F', q: '#9A573F', r: '#E3A685' }
   };
-  return { render: render, actions: actions, overlay: overlay };
+
+  /* ---------- Geradores de matrizes ---------- */
+  function grid(w, h, fill) { const g = []; for (let y = 0; y < h; y++) g.push(new Array(w).fill(fill || '.')); return g; }
+  function toRows(g) { return g.map(function (r) { return r.join(''); }); }
+
+  /* Flor radial (margarida, girassol, papoula, cosmos, miosótis) */
+  function radial(o) {
+    const g = grid(o.w, o.h), cx = (o.w - 1) / 2, cy = (o.h - 1) / 2;
+    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) {
+      const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy), th = Math.atan2(dy, dx);
+      if (r <= o.rc) {
+        let c = 'k';
+        if (dx + dy < -o.rc * 0.45) c = 'n'; else if (dx + dy > o.rc * 0.55) c = 'm';
+        if (o.dots && r > 0.9 && r < o.rc - 0.2 && (x + y) % 2 === 0) c = 'm';
+        g[y][x] = c; continue;
+      }
+      const a = Math.cos(o.n * (th - (o.rot || 0)) / 2), prof = Math.pow(Math.abs(a), o.pw || 1);
+      const R = o.r0 + (o.r1 - o.r0) * prof;
+      if (r > R) continue;
+      let c = 'p'; const s = (dx + dy) / Math.max(R, 1);
+      if (s < -0.32) c = 'r'; else if (s > 0.42) c = 'q';
+      if (o.gapq && r > o.rc + o.gapr && Math.abs(a) < o.gapq) c = 'q';
+      g[y][x] = c;
+    }
+    return toRows(g);
+  }
+
+  /* Rosa vista de cima: espiral de pétalas */
+  function rose() {
+    const w = 11, h = 11, g = grid(w, h), c = 5;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = x - c, dy = y - c, r = Math.sqrt(dx * dx + dy * dy), th = Math.atan2(dy, dx);
+      const edge = 5.25 - 0.55 * Math.abs(Math.cos(2.5 * th));
+      if (r > edge) continue;
+      if (r < 0.8) { g[y][x] = 'q'; continue; }
+      const s = (r * 1.15 + (th + Math.PI) / (2 * Math.PI) * 2.3) % 2.3;
+      let ch = s < 0.75 ? 'q' : (s < 1.6 ? 'p' : 'r');
+      if (r > edge - 0.9 && ch === 'q') ch = 'p';
+      g[y][x] = ch;
+    }
+    return toRows(g);
+  }
+
+  /* Hortênsia: cúpula de florzinhas em blocos 2x2 (tijolinho), com luz e sombra */
+  function hydrangea() {
+    const w = 13, h = 11, g = grid(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const nx = (x - (w - 1) / 2) / (w / 2), ny = (y - (h - 1) / 2 + 0.3) / (h / 2);
+      if (nx * nx + ny * ny * 1.05 > 0.98) continue;
+      const by = y >> 1, bx = (x + ((by % 2) ? 1 : 0)) >> 1, k = ((bx * 7 + by * 13 + 1) % 5 + 5) % 5;
+      const ox = (x + ((by % 2) ? 1 : 0)) & 1, oy = y & 1;
+      let c = 'p';
+      if (k === 0) c = (ox === 0 && oy === 0) ? 'r' : 'p';
+      else if (k === 1) c = (ox === 1 && oy === 1) ? 'q' : 'p';
+      else if (k === 2) c = oy === 1 ? 'q' : 'p';
+      else if (k === 3) c = (ox === 0 && oy === 0) ? 'r' : ((ox === 1 && oy === 1) ? 'q' : 'p');
+      else c = ox === 0 ? 'r' : 'p';
+      g[y][x] = c;
+    }
+    return toRows(g);
+  }
+
+  /* ---------- Flores (cabeças; o caule é desenhado pelo motor) ---------- */
+  const TULIP = ['p...r...p', 'pp.rrr.pp', 'ppqrrrqpp', 'pppqrqppp', 'pppprpppp', 'qpppppppq', '.qppppppq.'.slice(0, 9), '..qpppq..', '...qqq...'];
+
+  const LAVENDER = [
+    '..r..',
+    '.rpq.',
+    '.ppq.',
+    'rppqp',
+    '.pqp.',
+    'ppqpp',
+    '.ppq.',
+    'rpqpp',
+    '.pqp.',
+    'ppqpq',
+    '.pqp.',
+    '..pq.',
+    '..G..'
+  ];
+
+  const FLOWERS = [
+    { id: 'daisy', n: 'Margarida', colors: ['branco', 'rosa', 'amarelo', 'lilas', 'creme', 'coral'], center: { k: '#E9B93C', m: '#B98A22', n: '#F6D872' },
+      spr: radial({ w: 11, h: 11, n: 10, rc: 1.8, r0: 3.2, r1: 5.3, pw: 1.0, rot: 0.3, gapq: 0.3, gapr: 2.6 }) },
+    { id: 'rose', n: 'Rosa', colors: ['vermelho', 'rosa', 'rosaQueimado', 'coral', 'creme', 'branco', 'lilas', 'amarelo'], center: { k: '#8F2A3F', m: '#6A1E2E', n: '#C4475A' }, spr: rose() },
+    { id: 'tulip', n: 'Tulipa', colors: ['vermelho', 'rosa', 'amarelo', 'laranja', 'branco', 'roxo', 'coral'], center: { k: '#C4475A', m: '#8F2A3F', n: '#E27C8D' }, spr: TULIP },
+    { id: 'sunflower', n: 'Girassol', colors: ['amarelo', 'laranja', 'creme', 'vermelho'], center: { k: '#6B4630', m: '#4A2F20', n: '#8A6246' },
+      spr: radial({ w: 15, h: 15, n: 12, rc: 3.4, r0: 4.7, r1: 7.2, pw: 1.1, rot: 0.26, gapq: 0.3, gapr: 3.8, dots: true }) },
+    { id: 'lavender', n: 'Lavanda', colors: ['lilas', 'roxo', 'azul', 'rosa', 'branco'], center: { k: '#8B72B1', m: '#63468B', n: '#D8C9EC' }, spr: LAVENDER },
+    { id: 'poppy', n: 'Papoula', colors: ['vermelho', 'laranja', 'coral', 'rosa', 'branco', 'amarelo'], center: { k: '#3B2A33', m: '#241821', n: '#5A4350' },
+      spr: radial({ w: 13, h: 13, n: 4, rc: 1.8, r0: 4.6, r1: 6.4, pw: 0.3, rot: Math.PI / 4, gapq: 0.2, gapr: 1.5 }) },
+    { id: 'hydrangea', n: 'Hortênsia', colors: ['azul', 'lilas', 'rosa', 'branco', 'roxo', 'azulAcinz'], center: { k: '#FFFFFF', m: '#DDDDDD', n: '#FFFFFF' }, spr: hydrangea() },
+    { id: 'cosmos', n: 'Cosmos', colors: ['rosa', 'branco', 'rosaQueimado', 'laranja', 'lilas', 'vermelho'], center: { k: '#E9B93C', m: '#B98A22', n: '#F6D872' },
+      spr: radial({ w: 13, h: 13, n: 8, rc: 1.5, r0: 3.6, r1: 6.3, pw: 1.6, rot: 0.39, gapq: 0.2, gapr: 2 }) },
+    { id: 'forgetmenot', n: 'Miosótis', colors: ['azul', 'rosa', 'branco', 'lilas'], center: { k: '#F0C75A', m: '#CC9C34', n: '#F9E08F' },
+      spr: radial({ w: 7, h: 7, n: 5, rc: 0.8, r0: 1.6, r1: 3.2, pw: 0.3, rot: -Math.PI / 2, gapq: 0.3, gapr: 1 }) }
+  ].map(function (f) { f.kind = 'f'; f.stem = '#6F8F5E'; f.leaf = true; return f; });
+
+  /* ---------- Folhagens ---------- */
+  const FOLIAGE = [
+    { id: 'leaf', n: 'Folha', colors: ['salvia', 'verdeEscuro', 'azulEuca', 'oliva'], stem: '#6F8F5E',
+      spr: ['...p...', '..prp..', '.pprpp.', '.pprqp.', 'ppprqpp', '.pprqp.', '.pprqp.', '..prqp.', '...rq..'] },
+    { id: 'fern', n: 'Samambaia', colors: ['verdeEscuro', 'salvia', 'oliva', 'azulEuca'], stem: '#5E7F50',
+      spr: ['....p....', '...ppp...', '.pppqppp.', '..ppqpp..', '.pppqppp.', '..pqqqp..', 'ppppqpppp', '..pp.pp..', '.ppp.ppp.', '.pp..qpp.', '.p...q..p'].map(function (r) { return r.slice(0, 9); }) },
+    { id: 'eucalyptus', n: 'Eucalipto', colors: ['azulEuca', 'salvia', 'verdeEscuro', 'azulAcinz'], stem: '#6C8F83',
+      spr: ['..rp.....', '.rpqp..rp', '..pq..rpq', 'rp....pq.', 'rpq.rp...', '.pq.rpq.r', '....pq.rq', '.rp.....q', 'rpq..rp..', '.q..rpq..'].map(function (r) { return (r + '.........').slice(0, 9); }) },
+    { id: 'gypso', n: 'Mosquitinho', colors: ['branco', 'rosa', 'lilas', 'creme'], stem: '#7F9C6C',
+      spr: ['..r...p...r', '.p...r..p..', '...p.q...r.', 'r...p...p.p', '..p..r.p...', '.q..p..q.r.', 'p...q.p...p', '..r...q.p..', '.p.r.p...q.'] },
+    { id: 'wheat', n: 'Trigo', colors: ['dourado', 'creme', 'madeira'], stem: '#B08A4E',
+      spr: ['..r..', '.rpq.', 'rp.pq', '.pq..', 'rp.pq', '.pq..', 'rp.pq', '.pq..', '..q..'] }
+  ].map(function (f) { f.kind = 'g'; f.center = { k: '#fff', m: '#ccc', n: '#fff' }; f.leaf = false; return f; });
+
+  /* ---------- Enfeites (posicionados livremente, sem caule) ---------- */
+  const ORNAMENTS = [
+    { id: 'bow', n: 'Laço', colors: ['rosa', 'vermelho', 'branco', 'lilas', 'azul', 'amarelo', 'salvia', 'rosaQueimado'],
+      spr: ['.pp...pp.', 'ppqp.pqpp', 'pqrpppqrp'.slice(0, 9), 'pprpqrppp'.slice(0, 9), '.pppqqpp.', '..qpppq..', '.pq...qp.', '.pq...qp.'].map(function (r) { return r.slice(0, 9); }) },
+    { id: 'butterfly', n: 'Borboleta', colors: ['azul', 'lilas', 'laranja', 'rosa', 'amarelo'],
+      spr: ['pp.....pp', 'pqp.D.pqp', 'ppqpDpqpp', '.ppqDqpp.', '.pqpDpqp.', 'pqp.D.pqp', '.pp...pp.'], fixed: { D: '#3B2A33' } },
+    { id: 'ladybug', n: 'Joaninha', colors: [],
+      spr: ['.KKK.', 'KRKRK', 'RKRKR', 'RRKRR', '.RRR.'], fixed: { K: '#2E2129', R: '#C4475A' } },
+    { id: 'bee', n: 'Abelhinha', colors: [],
+      spr: ['.WW....', 'WWWYKY.', '.WYKYKK', '..YKYK.', '...K...'].map(function (r) { return (r + '.......').slice(0, 7); }),
+      fixed: { W: '#E9F1F7', Y: '#F0C75A', K: '#2E2129' } },
+    { id: 'sparkle', n: 'Brilho', colors: ['amarelo', 'branco', 'rosa', 'azul'],
+      spr: ['..r..', '..p..', 'rppPr'.replace('P', 'p'), '..p..', '..q..'] },
+    { id: 'heart', n: 'Coração', colors: ['vermelho', 'rosa', 'lilas', 'coral', 'branco'],
+      spr: ['.pp.pp.', 'pprppqp', 'pppppqp', '.pppqp.', '..pqp..', '...q...'] },
+    { id: 'mushroom', n: 'Cogumelo', colors: [],
+      spr: ['..RRR..', '.RWRRR.', 'RRRRWRR', 'RRWRRRR', '..SSS..', '..SSS..', '.sSSSs.'.replace(/s/g, 'S')],
+      fixed: { R: '#C4475A', W: '#F4EFE6', S: '#E6D7BC' } },
+    { id: 'stake', n: 'Plaquinha', colors: [],
+      spr: ['.WWWWWWW.', 'WTTTTTTTW', 'WTtTTtTTW', 'WTTTtTTTW', '.WWWWWWW.', '....B....', '....B....', '....B....', '....b....'],
+      fixed: { W: '#8A6246', T: '#EBD8B4', t: '#9C7A5A', B: '#8A6246', b: '#6B4A36' } }
+  ].map(function (o) { o.kind = 'd'; o.center = { k: '#3B2A33', m: '#241821', n: '#5A4350' }; return o; });
+
+  /* ---------- Vasos ---------- */
+  /* Perfil por seções: { n: linhas, w0, w1, kind, ease } (larguras sempre ímpares) */
+  const odd = function (v) { v = Math.round(v); return v % 2 === 0 ? v + 1 : v; };
+  function profile(sections) {
+    const rows = [];
+    sections.forEach(function (s) {
+      for (let i = 0; i < s.n; i++) {
+        const t = s.n === 1 ? 0 : i / (s.n - 1), e = s.ease === 'smooth' ? t * t * (3 - 2 * t) : (s.ease === 'bulge' ? Math.sin(t * Math.PI / 2) : t);
+        rows.push({ w: odd(s.w0 + (s.w1 - s.w0) * e), kind: s.kind, i: i, n: s.n });
+      }
+    });
+    return rows;
+  }
+
+  /* Constrói o vaso. extra(g, W, rows) pode acrescentar alças, bico etc. */
+  function pot(sections, W, extra) {
+    const rows = profile(sections), H = rows.length, g = grid(W, H), c = (W - 1) / 2;
+    let soil = 0, openHW = 0;
+    const bodyY0 = Math.max(0, rows.findIndex(function (r) { return r.kind === 'body'; }));
+    rows.forEach(function (r, y) {
+      const x0 = c - (r.w - 1) / 2, x1 = c + (r.w - 1) / 2;
+      for (let x = x0; x <= x1; x++) {
+        const k = x - x0, back = x1 - x;
+        let ch = 'p';
+        if (r.kind === 'open') { ch = (k === 0 || back === 0) ? 'd' : ((x + y) % 5 === 0 ? 'S' : 's'); if (k === 1 || back === 1) ch = (k === 1 ? 'q' : 'q'); }
+        else if (r.kind === 'rim') {
+          ch = (k === 0 || back === 0) ? 'd' : (k <= 2 ? 'r' : (back <= 2 ? 'q' : 'p'));
+          if (r.i === r.n - 1) ch = (k === 0 || back === 0) ? 'd' : 'q';
+          if (r.i === 0 && k > 0 && back > 0) ch = k <= 2 ? 'r' : 'p';
+        } else if (r.kind === 'saucer') {
+          ch = (k === 0 || back === 0 || r.i === r.n - 1) ? 'd' : (r.i === 0 ? 'r' : 'q');
+        } else if (r.kind === 'foot') {
+          ch = (k === 0 || back === 0 || r.i === r.n - 1) ? 'd' : 'q';
+        } else {
+          ch = (k === 0 || back === 0) ? 'd' : (k <= 2 ? 'r' : (back <= 3 ? 'q' : 'p'));
+          if (k === 1 || (k === 2 && r.w > 11)) ch = 'r';
+          if (back === 1 || (back === 2 && r.w > 11)) ch = 'q';
+        }
+        g[y][x] = ch;
+      }
+      if (r.kind === 'open' && !soil) { soil = y; openHW = (r.w - 1) / 2; }
+    });
+    // última linha do corpo: contorno inferior
+    for (let x = 0; x < W; x++) if (g[H - 1][x] !== '.' && g[H - 1][x] !== 'd') g[H - 1][x] = 'd';
+    if (extra) extra(g, W, rows, c);
+    return { rows: toRows(g), w: W, h: H, soil: soil, hw: openHW, cx: c, bodyY0: bodyY0 };
+  }
+
+  const POTS = [
+    { id: 'terracota', n: 'Terracota', def: 'terracota', build: function () {
+      return pot([{ n: 1, w0: 25, w1: 25, kind: 'open' }, { n: 4, w0: 25, w1: 25, kind: 'rim' }, { n: 12, w0: 21, w1: 15, kind: 'body' }], 25);
+    } },
+    { id: 'vaso', n: 'Vaso alto', def: 'azulAcinz', build: function () {
+      return pot([{ n: 1, w0: 11, w1: 11, kind: 'open' }, { n: 2, w0: 13, w1: 13, kind: 'rim' }, { n: 4, w0: 9, w1: 9, kind: 'body' },
+        { n: 9, w0: 9, w1: 21, kind: 'body', ease: 'smooth' }, { n: 3, w0: 21, w1: 21, kind: 'body' }, { n: 8, w0: 21, w1: 11, kind: 'body', ease: 'smooth' }, { n: 1, w0: 13, w1: 13, kind: 'foot' }], 21);
+    } },
+    { id: 'tigela', n: 'Tigela', def: 'creme', build: function () {
+      return pot([{ n: 1, w0: 31, w1: 31, kind: 'open' }, { n: 2, w0: 31, w1: 31, kind: 'rim' }, { n: 8, w0: 29, w1: 15, kind: 'body', ease: 'bulge' }, { n: 2, w0: 13, w1: 13, kind: 'foot' }], 31);
+    } },
+    { id: 'xicara', n: 'Xícara', def: 'branco', build: function () {
+      return pot([{ n: 1, w0: 19, w1: 19, kind: 'open' }, { n: 2, w0: 19, w1: 19, kind: 'rim' }, { n: 8, w0: 19, w1: 13, kind: 'body', ease: 'bulge' }, { n: 2, w0: 27, w1: 27, kind: 'saucer' }], 27, function (g, W, rows, c) {
+        // alça à direita
+        const hx = c + 10;
+        [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [2, 5], [2, 6], [1, 6], [0, 6]].forEach(function (d) { const y = 4 + d[1], x = hx + d[0]; if (g[y]) g[y][x] = d[1] >= 3 ? 'q' : 'd'; });
+        [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [2, 2], [2, 3], [2, 4]].forEach(function (d) { const y = 4 + d[1], x = hx + d[0]; if (g[y] && g[y][x] === '.') g[y][x] = d[0] === 1 ? 'r' : 'p'; });
+        // vazio entre a alça e o corpo
+        [[1, 2], [1, 3], [1, 4]].forEach(function (d) { const y = 4 + d[1], x = hx + d[0]; if (g[y]) g[y][x] = '.'; });
+      });
+    } },
+    { id: 'jarra', n: 'Jarra', def: 'salvia', build: function () {
+      return pot([{ n: 1, w0: 11, w1: 11, kind: 'open' }, { n: 2, w0: 13, w1: 13, kind: 'rim' }, { n: 3, w0: 11, w1: 11, kind: 'body' },
+        { n: 8, w0: 11, w1: 21, kind: 'body', ease: 'smooth' }, { n: 5, w0: 21, w1: 15, kind: 'body', ease: 'smooth' }, { n: 1, w0: 15, w1: 15, kind: 'foot' }], 27, function (g, W, rows, c) {
+        // bico à esquerda
+        [[-8, 0], [-7, 0], [-8, 1], [-7, 1], [-6, 1]].forEach(function (d) { g[d[1]][c + d[0]] = d[1] === 0 ? 'd' : 'r'; });
+        [[-7, 1], [-6, 1]].forEach(function (d) { g[d[1]][c + d[0]] = 'p'; });
+        g[0][c - 7] = 'd'; g[0][c - 6] = 'd'; g[0][c - 8] = '.';
+        g[1][c - 8] = 'd'; g[1][c - 7] = 'r'; g[1][c - 6] = 'd';
+        // alça à direita
+        [[8, 5], [9, 5], [10, 6], [10, 7], [10, 8], [10, 9], [10, 10], [9, 11], [8, 11]].forEach(function (d) { g[d[1]][c + d[0]] = 'd'; });
+        [[9, 6], [9, 7], [9, 8], [9, 9], [9, 10]].forEach(function (d) { g[d[1]][c + d[0]] = d[0] === 9 && d[1] % 2 ? 'p' : 'q'; });
+        [[9, 7], [9, 8], [9, 9]].forEach(function (d) { g[d[1]][c + d[0]] = '.'; });
+      });
+    } },
+    { id: 'cesto', n: 'Cesto', def: 'madeira', build: function () {
+      return pot([{ n: 1, w0: 27, w1: 27, kind: 'open' }, { n: 2, w0: 29, w1: 29, kind: 'rim' }, { n: 11, w0: 27, w1: 21, kind: 'body' }, { n: 1, w0: 21, w1: 21, kind: 'foot' }], 29, function (g, W, rows, c) {
+        // trama de vime
+        for (let y = 3; y < g.length - 1; y++) for (let x = 0; x < W; x++) {
+          const ch = g[y][x]; if (ch === '.' || ch === 'd') continue;
+          const cell = ((x >> 1) + (y >> 1)) % 2 === 0;
+          g[y][x] = cell ? ((y % 2) ? 'r' : 'p') : ((y % 2) ? 'p' : 'q');
+        }
+        for (let x = 0; x < W; x++) { const ch = g[1][x]; if (ch !== '.' && ch !== 'd') g[1][x] = (x % 3 === 0) ? 'q' : 'r'; const c2 = g[2][x]; if (c2 !== '.' && c2 !== 'd') g[2][x] = (x % 3 === 1) ? 'q' : 'p'; }
+      });
+    } }
+  ];
+
+  const PATTERNS = [{ id: 'none', n: 'Liso' }, { id: 'stripes', n: 'Listras' }, { id: 'dots', n: 'Bolinhas' }];
+
+  /* ---------- Cenário ---------- */
+  const STAGE = { w: 64, h: 72, potBottom: 68, cx: 32 };
+
+  return { LEAF: LEAF, COLORS: COLORS, FLOWERS: FLOWERS, FOLIAGE: FOLIAGE, ORNAMENTS: ORNAMENTS, POTS: POTS, PATTERNS: PATTERNS, STAGE: STAGE,
+           POT_COLORS: ['terracota', 'creme', 'branco', 'salvia', 'rosaQueimado', 'azulAcinz', 'dourado', 'lilas', 'madeira'] };
+})();
+
+</script>
+  <script>
+/* flora-art.js — motor de desenho em pixel art da Floricultura.
+ * Recolore sprites, desenha caules, monta o arranjo e gera miniaturas (com cache).
+ * Reutilizado pelo palco da bancada, pelas prateleiras e pela visualização ampliada. */
+HxM.FloraArt = (function () {
+  const D = HxM.FloraData, ST = D.STAGE;
+  const clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  /* ---------- cor ---------- */
+  function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function rgb2hex(c) { return '#' + c.map(function (v) { return Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0'); }).join(''); }
+  function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A.map(function (v, i) { return v + (B[i] - v) * t; })); }
+
+  /* ---------- sprites ---------- */
+  const cache = { spr: {}, pots: {}, urls: {}, meta: {} };
+  function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+  function paletteFor(def, colorId) {
+    const pal = Object.assign({}, D.LEAF, def.center || {}, def.fixed || {});
+    const col = D.COLORS[colorId] || (def.colors && def.colors.length ? D.COLORS[def.colors[0]] : null);
+    if (col) { pal.p = col.p; pal.q = col.q; pal.r = col.r; }
+    return pal;
+  }
+  function paint(rows, pal) {
+    const w = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0), h = rows.length, c = canvas(w, h), x = c.getContext('2d');
+    for (let j = 0; j < h; j++) for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][i]; if (ch === '.' || ch === ' ') continue;
+      const col = pal[ch]; if (!col) continue;
+      x.fillStyle = col; x.fillRect(i, j, 1, 1);
+    }
+    return c;
+  }
+  const byId = {};
+  [D.FLOWERS, D.FOLIAGE, D.ORNAMENTS].forEach(function (list) { list.forEach(function (d) { byId[d.kind + ':' + d.id] = d; }); });
+  const defOf = function (kind, id) { return byId[kind + ':' + id] || null; };
+
+  function sprite(def, colorId) {
+    const key = def.kind + ':' + def.id + ':' + (colorId || '');
+    return cache.spr[key] || (cache.spr[key] = paint(def.spr, paletteFor(def, colorId)));
+  }
+
+  /* Vaso: devolve { canvas, w, h, soil, hw, cx } (tudo calculado uma única vez por vaso+cor+padrão) */
+  function potSprite(id, colorId, pattern) {
+    const key = id + ':' + colorId + ':' + pattern;
+    if (cache.pots[key]) return cache.pots[key];
+    const def = D.POTS.find(function (p) { return p.id === id; }) || D.POTS[0];
+    const base = cache.meta[def.id] || (cache.meta[def.id] = def.build());
+    const col = D.COLORS[colorId] || D.COLORS[def.def];
+    const pal = { p: col.p, q: col.q, r: col.r, d: mix(col.q, '#2A1A22', 0.5), s: '#4A3226', S: '#5E4233', w: '#F1E8D6' };
+    let rows = base.rows;
+    if (pattern && pattern !== 'none' && def.id !== 'cesto') {
+      rows = rows.map(function (r, y) {
+        if (y < base.bodyY0 + 1 || y >= rows.length - 1) return r;
+        const yy = y - base.bodyY0, chars = r.split('');
+        for (let x = 0; x < chars.length; x++) {
+          if ('prq'.indexOf(chars[x]) < 0) continue;
+          if (x > 0 && chars[x - 1] === '.') continue; if (x < chars.length - 1 && chars[x + 1] === '.') continue;
+          if (pattern === 'stripes' && yy % 4 === 2) chars[x] = 'w';
+          if (pattern === 'dots' && yy % 3 === 1 && (x + (yy % 2) * 3) % 6 === 0) chars[x] = 'w';
+        }
+        return chars.join('');
+      });
+    }
+    return (cache.pots[key] = { canvas: paint(rows, pal), w: base.w, h: base.h, soil: base.soil, hw: base.hw, cx: base.cx });
+  }
+  const potMeta = function (id) { const p = potSprite(id, null, 'none'); return { w: p.w, h: p.h, hw: p.hw }; };
+
+  /* ---------- caule ---------- */
+  function stemPoints(x0, y0, x1, y1) {
+    // curva suave: sobe reta e se inclina para a cabeça
+    const cx = x0 + (x1 - x0) * 0.1, cy = y0 + (y1 - y0) * 0.55, pts = [], steps = 60;
+    let last = null;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+      const x = Math.round(a * x0 + b * cx + c * x1), y = Math.round(a * y0 + b * cy + c * y1);
+      if (!last || last[0] !== x || last[1] !== y) { pts.push([x, y]); last = [x, y]; }
+    }
+    return pts;
+  }
+
+  /* ---------- arranjo ---------- */
+  /* cfg = { pot:{id,color,pattern}, items:[{k:'f'|'g'|'d', id, c, x, y, fl, lf}] } — formato interno
+   * No banco: pot / flowers (k f e g) / decorations (k d). Ver toConfig / fromRow no flora.js. */
+  function potTopOf(cfg) { const pm = potSprite(cfg.pot.id, cfg.pot.color, cfg.pot.pattern); return ST.potBottom - pm.h; }
+
+  function headBox(it) {
+    const def = defOf(it.k, it.id); if (!def) return null;
+    const w = def.spr[0].length, h = def.spr.length;
+    return { def: def, w: w, h: h, left: Math.round(it.x) - Math.floor(w / 2), top: Math.round(it.y) - Math.floor(h / 2) };
+  }
+
+  function drawItem(ctx, it, pm, potTop, idx) {
+    const b = headBox(it); if (!b) return;
+    const def = b.def;
+    if (it.k !== 'd') {
+      const cx = ST.cx, bx = clamp(Math.round(cx + (it.x - cx) * 0.35), cx - pm.hw + 2, cx + pm.hw - 2);
+      const ex = b.left + Math.floor(b.w / 2), ey = b.top + b.h - 1;
+      const pts = stemPoints(bx, potTop, ex, ey);
+      ctx.fillStyle = def.stem;
+      pts.forEach(function (p) { ctx.fillRect(p[0], p[1], 1, 1); });
+      if (it.lf && pts.length > 12) {
+        const L = [0.45, 0.68];
+        L.forEach(function (t, n) {
+          const p = pts[Math.floor(pts.length * t)], dir = ((idx + n) % 2) ? 1 : -1;
+          ctx.fillStyle = D.LEAF.g; ctx.fillRect(p[0] + dir, p[1], 1, 1); ctx.fillRect(p[0] + dir * 2, p[1] - 1, 1, 1);
+          ctx.fillStyle = D.LEAF.l; ctx.fillRect(p[0] + dir * 3, p[1] - 1, 1, 1);
+        });
+      }
+    }
+    const spr = sprite(def, it.c);
+    if (it.fl) { ctx.save(); ctx.translate(b.left + b.w, b.top); ctx.scale(-1, 1); ctx.drawImage(spr, 0, 0); ctx.restore(); }
+    else ctx.drawImage(spr, b.left, b.top);
+  }
+
+  /* Desenha o vaso + itens num contexto lógico 64x72. opts.dy desloca tudo (miniaturas). */
+  function draw(ctx, cfg, opts) {
+    opts = opts || {};
+    ctx.imageSmoothingEnabled = false;
+    ctx.save(); if (opts.dy || opts.dx) ctx.translate(opts.dx || 0, opts.dy || 0);
+    const pm = potSprite(cfg.pot.id, cfg.pot.color, cfg.pot.pattern), potTop = ST.potBottom - pm.h;
+    ctx.drawImage(pm.canvas, ST.cx - Math.floor(pm.w / 2), potTop);
+    cfg.items.forEach(function (it, i) { if (it.k !== 'd') drawItem(ctx, it, pm, potTop, i); });
+    cfg.items.forEach(function (it, i) { if (it.k === 'd') drawItem(ctx, it, pm, potTop, i); });
+    if (opts.select != null) {
+      const it = cfg.items[opts.select], b = it && headBox(it);
+      if (b) {
+        ctx.fillStyle = 'rgba(255,255,255,.95)';
+        for (let i = -2; i <= b.w + 1; i++) if (i % 2 === 0) { ctx.fillRect(b.left + i, b.top - 2, 1, 1); ctx.fillRect(b.left + i, b.top + b.h + 1, 1, 1); }
+        for (let j = -2; j <= b.h + 1; j++) if (j % 2 === 0) { ctx.fillRect(b.left - 2, b.top + j, 1, 1); ctx.fillRect(b.left + b.w + 1, b.top + j, 1, 1); }
+      }
+    }
+    ctx.restore();
+  }
+
+  /* Topo-primeiro: qual item está sob o ponto (x, y)? */
+  function hit(cfg, x, y) {
+    const order = cfg.items.map(function (it, i) { return i; });
+    // enfeites ficam por cima das flores
+    order.sort(function (a, b) { const da = cfg.items[a].k === 'd' ? 1 : 0, db = cfg.items[b].k === 'd' ? 1 : 0; return da - db || a - b; });
+    for (let n = order.length - 1; n >= 0; n--) {
+      const b = headBox(cfg.items[order[n]]); if (!b) continue;
+      const pad = 2.5;
+      if (x >= b.left - pad && x < b.left + b.w + pad && y >= b.top - pad && y < b.top + b.h + pad) return order[n];
+    }
+    return -1;
+  }
+
+  /* ---------- validação ---------- */
+  const COLOR_IDS = Object.keys(D.COLORS);
+  function sanitizeItem(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const k = raw.k === 'g' ? 'g' : (raw.k === 'd' ? 'd' : 'f');
+    const def = defOf(k, String(raw.id || '')); if (!def) return null;
+    let c = String(raw.c || ''); if (def.colors.indexOf(c) < 0) c = def.colors[0] || '';
+    const x = Number(raw.x), y = Number(raw.y);
+    return { k: k, id: def.id, c: c, x: clamp(Math.round(isFinite(x) ? x : ST.cx), 3, ST.w - 4), y: clamp(Math.round(isFinite(y) ? y : 20), 3, ST.h - 6), fl: raw.fl ? 1 : 0, lf: raw.lf ? 1 : 0 };
+  }
+  function sanitize(raw) {
+    raw = raw || {};
+    const p = raw.pot || {}, pdef = D.POTS.find(function (x) { return x.id === p.id; }) || D.POTS[0];
+    const pot = { id: pdef.id, color: D.COLORS[p.color] ? p.color : pdef.def, pattern: D.PATTERNS.some(function (x) { return x.id === p.pattern; }) ? p.pattern : 'none' };
+    const items = (raw.items || []).slice(0, 40).map(sanitizeItem).filter(Boolean);
+    const top = ST.potBottom - potSprite(pot.id, pot.color, pot.pattern).h;
+    items.forEach(function (it) { if (it.k !== 'd') it.y = clamp(it.y, 4, top - 4); });
+    return { v: 1, pot: pot, items: items };
+  }
+  const blank = function () { const p = D.POTS[0]; return { v: 1, pot: { id: p.id, color: p.def, pattern: 'none' }, items: [] }; };
+
+  /* ---------- fundo do palco / texturas ---------- */
+  const WALL = { a: '#55654F', b: '#5E6F58', c: '#4B5A46' };
+  function wallTile() {
+    const c = canvas(16, 16), x = c.getContext('2d');
+    x.fillStyle = WALL.a; x.fillRect(0, 0, 16, 16);
+    x.fillStyle = WALL.c; for (let i = 0; i < 16; i += 8) x.fillRect(i, 0, 1, 16);
+    x.fillStyle = WALL.b;
+    [[3, 3], [11, 11]].forEach(function (p) { x.fillRect(p[0], p[1] - 1, 1, 3); x.fillRect(p[0] - 1, p[1], 3, 1); });
+    x.fillStyle = '#7C8F72'; [[3, 3], [11, 11]].forEach(function (p) { x.fillRect(p[0], p[1], 1, 1); });
+    return c;
+  }
+  function woodTile(w, h) {
+    const c = canvas(w, h), x = c.getContext('2d');
+    x.fillStyle = '#8A6246'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#B58660'; x.fillRect(0, 0, w, 1);
+    x.fillStyle = '#A07250'; x.fillRect(0, 1, w, 1);
+    x.fillStyle = '#6B4A36'; x.fillRect(0, h - 2, w, 2);
+    x.fillStyle = '#77543C';
+    for (let i = 0; i < w; i += 7) x.fillRect((i * 5 + 3) % w, 2 + (i % 3), 3, 1);
+    return c;
+  }
+  function stageBg() {
+    const c = canvas(ST.w, ST.h), x = c.getContext('2d');
+    const t = wallTile();
+    for (let j = 0; j < ST.h; j += 16) for (let i = 0; i < ST.w; i += 16) x.drawImage(t, i, j);
+    // luz suave vinda de cima
+    x.fillStyle = 'rgba(255, 233, 180, .07)'; for (let j = 0; j < 30; j++) { const hw = 6 + j; x.fillRect(ST.cx - hw, j, hw * 2, 1); }
+    const wood = woodTile(ST.w, ST.h - ST.potBottom + 1); x.drawImage(wood, 0, ST.potBottom - 1);
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, ST.potBottom - 2, ST.w, 1);
+    return c;
+  }
+
+  /* ---------- URLs com cache ---------- */
+  function bgCanvas() { return cache.bg || (cache.bg = stageBg()); }
+  function urlOf(key, make) { return cache.urls[key] || (cache.urls[key] = make().toDataURL()); }
+  /* Miniatura transparente (prateleira): o vaso fica rente à base da imagem */
+  function thumbURL(cfg) {
+    return urlOf('t:' + JSON.stringify(cfg), function () {
+      const c = canvas(ST.w, ST.h - 4), x = c.getContext('2d'); draw(x, cfg); return c;
+    });
+  }
+  /* Palco completo (fundo + arranjo) — detalhe e pré-visualizações */
+  function fullURL(cfg) {
+    return urlOf('f:' + JSON.stringify(cfg), function () {
+      const c = canvas(ST.w, ST.h), x = c.getContext('2d'); x.drawImage(bgCanvas(), 0, 0); draw(x, cfg); return c;
+    });
+  }
+  /* Miniatura de catálogo (botões das bandejas) */
+  function swatchURL(kind, id, colorId) {
+    return urlOf('s:' + kind + ':' + id + ':' + colorId, function () {
+      const def = defOf(kind, id), s = sprite(def, colorId), c = canvas(s.width + 2, s.height + 2), x = c.getContext('2d');
+      x.drawImage(s, 1, 1); return c;
+    });
+  }
+  function potThumbURL(id, colorId, pattern) {
+    return urlOf('pt:' + id + ':' + colorId + ':' + pattern, function () {
+      const p = potSprite(id, colorId, pattern), c = canvas(p.w + 2, p.h + 2), x = c.getContext('2d'); x.drawImage(p.canvas, 1, 1); return c;
+    });
+  }
+
+
+  /* ---------- cenário da loja (112 x 64) ---------- */
+  const SCENE = { w: 108, h: 64, counterY: 42, box: { x: 95, y: 28, w: 12, h: 14 } };
+  const FONT = { F: ['###', '#..', '##.', '#..', '#..'], L: ['#..', '#..', '#..', '#..', '###'], O: ['###', '#.#', '#.#', '#.#', '###'],
+                 R: ['##.', '#.#', '##.', '#.#', '#.#'], E: ['###', '#..', '##.', '#..', '###'], S: ['.##', '#..', '.#.', '..#', '##.'] };
+
+  function sceneCanvas() {
+    const c = canvas(SCENE.w, SCENE.h), x = c.getContext('2d');
+    const px = function (col, X, Y, w, h) { x.fillStyle = col; x.fillRect(X, Y, w || 1, h || 1); };
+    const blit = function (rows, pal, X, Y) { rows.forEach(function (rw, j) { rw.split('').forEach(function (ch, i) { if (pal[ch]) px(pal[ch], X + i, Y + j, 1, 1); }); }); };
+    const W = wallTile();
+    for (let j = 0; j < SCENE.h; j += 16) for (let i = 0; i < SCENE.w; i += 16) x.drawImage(W, i, j);
+
+    /* janela noturna */
+    px('#4A3224', 3, 3, 30, 31); px('#6B4A36', 4, 4, 28, 29); px('#8A6246', 4, 4, 28, 1);
+    const sky = ['#121936', '#172044', '#1D2954', '#243262', '#2B3B70'];
+    for (let j = 0; j < 25; j++) px(sky[Math.min(4, Math.floor(j / 5.2))], 6, 6 + j, 24, 1);
+    [[8, 8], [14, 13], [21, 7], [26, 16], [10, 20], [19, 23], [27, 27]].forEach(function (s2, i) { px(i % 3 ? '#F4EFE6' : '#F6D872', s2[0], s2[1], 1, 1); });
+    px('#F3E9C6', 22, 10, 4, 1); px('#F3E9C6', 21, 11, 2, 3); px('#F3E9C6', 22, 14, 4, 1); px('#2B3B70', 24, 11, 2, 3);
+    px('#6B4A36', 17, 6, 2, 25); px('#6B4A36', 6, 17, 24, 2); px('#A07250', 17, 6, 1, 25); px('#A07250', 6, 17, 24, 1);
+    px('#4A3224', 1, 34, 34, 2); px('#A07250', 1, 34, 34, 1);
+    [[4, 0], [26, 1]].forEach(function (cc) {
+      for (let j = 0; j < 19; j++) { const hw = 5 - Math.floor(j / 8), X = cc[1] ? cc[0] + 5 - hw : cc[0] + 1; px('#C9788A', X, 5 + j, hw, 1); px(cc[1] ? '#E2A3B0' : '#9C5266', cc[1] ? X : X + hw - 1, 5 + j, 1, 1); }
+    });
+    x.save(); x.translate(-4, 0);
+    /* luminária */
+    px('#3B2A33', 68, 0, 1, 7);
+    px('#C9788A', 64, 7, 9, 1); px('#EBDCC0', 63, 8, 11, 1); px('#EBDCC0', 62, 9, 13, 1); px('#CBB98F', 62, 10, 13, 1); px('#9C5266', 62, 11, 13, 1);
+    px('#F6D872', 66, 12, 5, 1); px('#FFF1B8', 67, 12, 3, 1);
+    /* plaquinha pendurada */
+    px('#3B2A33', 81, 0, 1, 4); px('#3B2A33', 106, 0, 1, 4);
+    px('#4A3224', 76, 4, 36, 14); px('#8A6246', 77, 5, 34, 12); px('#A07250', 77, 5, 34, 1); px('#6B4A36', 77, 16, 34, 1);
+    let tx = 79; 'FLORES'.split('').forEach(function (ch) { FONT[ch].forEach(function (rw, j) { rw.split('').forEach(function (b, i) { if (b === '#') { px('#4A3224', tx + i + 1, 7 + j + 1, 1, 1); px('#F3E9C6', tx + i, 7 + j, 1, 1); } }); }); tx += 4; });
+    px('#E8A0B4', 103, 9, 1, 1); px('#E8A0B4', 105, 9, 1, 1); px('#E8A0B4', 104, 8, 1, 1); px('#E8A0B4', 104, 10, 1, 1); px('#F0C75A', 104, 9, 1, 1); px('#7F9C6C', 104, 12, 1, 3); px('#7F9C6C', 105, 13, 2, 1);
+    /* prateleira pequena com vasinhos */
+    px('#4A3224', 76, 31, 25, 3); px('#8A6246', 76, 31, 25, 1); px('#6B4A36', 76, 33, 25, 1);
+    const mini = function (X, col, shade, plant) {
+      px(col, X, 27, 6, 4); px(shade, X, 30, 6, 1); px(col, X - 1, 26, 8, 1);
+      if (plant === 'cactus') { px('#6F8F5E', X + 2, 19, 2, 7); px('#7F9C6C', X + 2, 19, 1, 7); px('#6F8F5E', X, 21, 1, 3); px('#6F8F5E', X + 5, 22, 1, 2); px('#E8A0B4', X + 2, 18, 2, 1); }
+      if (plant === 'fern') { [[1, 24], [3, 21], [5, 24], [2, 22], [4, 22]].forEach(function (q) { px('#7F9C6C', X + q[0], q[1], 1, 3); }); px('#A5BE92', X + 3, 20, 1, 2); }
+      if (plant === 'bud') { px('#6F8F5E', X + 2, 21, 1, 5); px('#6F8F5E', X + 4, 22, 1, 4); px('#C4475A', X + 1, 18, 3, 3); px('#F0C75A', X + 4, 19, 2, 3); }
+    };
+    mini(80, '#C9805F', '#9A573F', 'cactus'); mini(92, '#EEDDB3', '#C9B484', 'fern');
+    x.restore();
+
+    /* bancada */
+    const cy = SCENE.counterY;
+    x.drawImage(woodTile(SCENE.w, 5), 0, cy); px('#C99F7E', 0, cy, SCENE.w, 1);
+    px('#5A3D2E', 0, cy + 5, SCENE.w, SCENE.h - cy - 5);
+    for (let i = 0; i < SCENE.w; i += 16) { px('#6B4A36', i, cy + 6, 14, SCENE.h - cy - 8); px('#7C5640', i, cy + 6, 14, 1); px('#4A3224', i + 14, cy + 5, 2, SCENE.h - cy - 5); px('#A67B5B', i + 6, cy + 10, 3, 1); px('#8A6246', i + 6, cy + 11, 3, 1); }
+    px('#3B2A33', 0, cy + 5, SCENE.w, 1);
+
+    /* regador */
+    blit(['..SS.....DDD.', '...SS...D...D', '....SAAAAAD.D', '....AAAAAAAD.', '....AAAAAAAA.', '....AAAAAAQA.', '.....QQQQQQ..'], { S: '#6F8AA0', A: '#8FA7B8', Q: '#647D90', D: '#6F8AA0' }, 5, cy - 7);
+    px('#B6C8D4', 11, cy - 5, 2, 1);
+    /* arranjo em andamento, no centro da bancada */
+    const demo = { v: 1, pot: { id: 'terracota', color: 'terracota', pattern: 'none' }, items: [
+      { k: 'g', id: 'eucalyptus', c: 'azulEuca', x: 26, y: 38, fl: 0, lf: 0 }, { k: 'f', id: 'tulip', c: 'rosa', x: 38, y: 36, fl: 0, lf: 1 },
+      { k: 'f', id: 'daisy', c: 'branco', x: 32, y: 43, fl: 0, lf: 1 }, { k: 'f', id: 'cosmos', c: 'coral', x: 20, y: 45, fl: 0, lf: 0 }, { k: 'f', id: 'forgetmenot', c: 'azul', x: 45, y: 46, fl: 0, lf: 0 }] };
+    x.save(); x.translate(16, cy - ST.potBottom); draw(x, demo); x.restore();
+    x.save(); x.translate(-4, 0);
+    /* sementes e carretel */
+    px('#EEDDB3', 67, cy - 7, 5, 7); px('#C9B484', 67, cy - 1, 5, 1); px('#E8A0B4', 68, cy - 5, 3, 2); px('#7F9C6C', 69, cy - 3, 1, 1);
+    px('#F3E9C6', 73, cy - 6, 5, 6); px('#C9788A', 74, cy - 5, 3, 3); px('#E2A3B0', 74, cy - 5, 1, 3); px('#9C5266', 76, cy - 5, 1, 3); px('#C9788A', 75, cy - 1, 4, 1); px('#C9788A', 78, cy, 2, 1);
+    /* gatinho dormindo */
+    blit(['AA..AA..........', 'ACAAAA..........', 'AKACKAAAAAAA....', 'AAPAAAABAABAA...', 'AAAAAAAAAAAAAAA.', 'AAAAAAAAAAAAAAAB', '.BBBBBBBBBBBBB..'],
+      { A: '#C2B2A4', B: '#8F7F75', C: '#E6DAD0', K: '#3B2A33', P: '#E2A3B0' }, 82, cy - 7);
+    px('#C2B2A4', 98, cy - 3, 2, 3); px('#8F7F75', 98, cy - 1, 2, 1); px('#8F7F75', 99, cy - 3, 1, 1);
+    /* caixinha de recados (cartas antigas) */
+    const bx = SCENE.box.x;
+    px('#4A3224', bx, cy - 8, 12, 8); px('#8A6246', bx + 1, cy - 7, 10, 6); px('#A07250', bx + 1, cy - 7, 10, 1); px('#6B4A36', bx + 1, cy - 2, 10, 1);
+    px('#F3E9C6', bx + 2, cy - 12, 8, 5); px('#E4D6B0', bx + 2, cy - 8, 8, 1); px('#C9788A', bx + 5, cy - 10, 2, 2);
+    px('#EEDDB3', bx + 4, cy - 13, 6, 3); px('#C9B484', bx + 4, cy - 11, 6, 1);
+    x.restore();
+    return c;
+  }
+  const sceneURL = function () { return urlOf('scene', sceneCanvas); };
+  const wallURL = function () { return urlOf('wall', wallTile); };
+  const boardURL = function () {
+    return urlOf('board', function () {
+      const c = canvas(16, 10), x = c.getContext('2d');
+      x.fillStyle = '#C99F7E'; x.fillRect(0, 0, 16, 1); x.fillStyle = '#A07250'; x.fillRect(0, 1, 16, 2);
+      x.fillStyle = '#8A6246'; x.fillRect(0, 3, 16, 4); x.fillStyle = '#6B4A36'; x.fillRect(0, 7, 16, 1); x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(0, 8, 16, 2);
+      x.fillStyle = '#77543C'; [[2, 4], [9, 5], [13, 3]].forEach(function (p) { x.fillRect(p[0], p[1], 3, 1); }); return c;
+    });
+  };
+
+  return { SCENE: SCENE, sceneURL: sceneURL, wallURL: wallURL, boardURL: boardURL, mix: mix, clamp: clamp, canvas: canvas, sprite: sprite, potSprite: potSprite, potMeta: potMeta, defOf: defOf, headBox: headBox,
+           draw: draw, hit: hit, sanitize: sanitize, blank: blank, thumbURL: thumbURL, fullURL: fullURL, swatchURL: swatchURL,
+           potThumbURL: potThumbURL, bgCanvas: bgCanvas, wallTile: wallTile, woodTile: woodTile, potTopOf: potTopOf, urlOf: urlOf, paint: paint, WALL: WALL };
+})();
+
+</script>
+  <script>
+/* flora.js — "Nossa Floricultura": prateleiras compartilhadas, bancada de montagem e recados antigos.
+ *
+ * Separação de responsabilidades:
+ *  - flora-data.js  catálogo (flores, vasos, enfeites, cores)
+ *  - flora-art.js   desenho em pixel art (sprites, arranjo, miniaturas com cache)
+ *  - flora.js       interface e fluxo do jogo. A persistência passa SEMPRE pelo Store (S.data.pots),
+ *                   que sincroniza com o Supabase pelo repositório já existente.
+ * Os vasos são guardados como dados estruturados (vaso, flores, enfeites); nenhuma imagem é salva. */
+HxM.views = HxM.views || {};
+HxM.views.flora = (function () {
+  const U = HxM.Utils, S = HxM.Store, UI = HxM.UI, D = HxM.FloraData, A = HxM.FloraArt, ST = D.STAGE;
+  const DRAFT_KEY = 'hxm:flora:draft:v1', OUTBOX_KEY = 'hxm:flora:outbox:v1';
+  const MAX_ITEMS = 40, NAME_MAX = 60, MSG_MAX = 400;
+  const $ = function (id) { return document.getElementById(id); };
+  const rnd = function (n) { return Math.floor(Math.random() * n); };
+  const pick = function (a) { return a[rnd(a.length)]; };
+  const lsGet = function (k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
+  const lsSet = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* armazenamento indisponível */ } };
+  const dateOf = function (ms) { return U.fmtDate(U.toISO(new Date(ms))); };
+  const when = function (ms) { return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }); };
+
+  let studio = null, justSaved = null, known = null, restored = false, saveTimer = null;
+
+  /* ---------- dados <-> arranjo ---------- */
+  const cfgOf = function (p) { return A.sanitize({ pot: p.pot, items: (p.flowers || []).concat(p.decorations || []) }); };
+  const recOf = function (cfg) { return { pot: cfg.pot, flowers: cfg.items.filter(function (i) { return i.k !== 'd'; }), decorations: cfg.items.filter(function (i) { return i.k === 'd'; }) }; };
+  const potById = function (id) { return S.data.pots.find(function (p) { return p.id === id; }); };
+  const potsSorted = function () { return S.data.pots.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }); };
+  const unreadNotes = function () { const me = S.meId(); return S.data.notes.filter(function (n) { return n.owner !== me && !n.readAt; }); };
+
+  /* ---------- escalas inteiras de pixel (mantêm os pixels nítidos) ---------- */
+  function setScales() {
+    const W = Math.min(window.innerWidth || 360, 480), content = W - 32, cell = (content - 12) / 2, r = document.documentElement.style;
+    r.setProperty('--fs-scene', String(Math.max(2, Math.min(4, Math.floor(content / A.SCENE.w)))));
+    r.setProperty('--fs-thumb', String(Math.max(2, Math.min(3, Math.floor(cell / ST.w)))));
+    r.setProperty('--fs-view', String(Math.max(3, Math.min(6, Math.floor((W - 44) / ST.w)))));
+  }
+  setScales();
+  (function () { const r = document.documentElement.style; r.setProperty('--wall-url', 'url(' + A.wallURL() + ')'); r.setProperty('--board-url', 'url(' + A.boardURL() + ')'); })();
+  window.addEventListener('resize', function () { setScales(); if (studio) fitStage(); });
+
+  /* ================= SEÇÃO: a loja ================= */
+  function renderShelves() {
+    const pots = potsSorted(), rows = Math.ceil((pots.length + 1) / 2), total = rows * 2;
+    let html = '';
+    for (let r = 0; r < rows; r++) {
+      let top = '', tags = '';
+      for (let c = 0; c < 2; c++) {
+        const i = r * 2 + c, p = pots[i];
+        if (p) {
+          const cfg = cfgOf(p);
+          top += '<button class="slot' + (p.id === justSaved ? ' just' : '') + '" data-action="flora:view" data-id="' + p.id + '" aria-label="' + U.esc(p.name) + ', de ' + U.esc(S.name(p.owner)) + '">' +
+            '<img class="px pot-img" alt="" src="' + A.thumbURL(cfg) + '" width="' + ST.w + '" height="' + (ST.h - 4) + '" draggable="false"></button>';
+          tags += '<button class="tag" data-action="flora:view" data-id="' + p.id + '"><span class="tag-name">' + U.esc(p.name) + '</span><small>por ' + U.esc(S.name(p.owner)) + '</small></button>';
+        } else if (i === pots.length) {
+          top += '<button class="slot vacant" data-action="flora:studio" aria-label="Montar um novo vaso"><span class="ghost"><i>+</i></span></button>';
+          tags += '<span class="tag-gap"></span>';
+        } else { top += '<span class="slot spacer"></span>'; tags += '<span class="tag-gap"></span>'; }
+      }
+      html += '<div class="shelf"><div class="shelf-top">' + top + '</div><div class="board"></div><div class="shelf-tags">' + tags + '</div></div>';
+    }
+    return html;
+  }
+
+  function render() {
+    if (!A.sceneURL) return '';
+    const unread = unreadNotes().length, hasNotes = S.data.notes.length > 0, n = S.data.pots.length;
+    const warn = S.repo && S.repo.potsOk === false ? '<div class="note">As prateleiras compartilhadas precisam da migração do banco (tabela <b>flower_pots</b>). Enquanto isso, o que vocês criarem fica guardado neste aparelho e sobe sozinho depois.</div>' : '';
+    const b = A.SCENE.box, sc = A.SCENE;
+    return '<div class="h-title">Nossa Floricultura</div><div class="h-sub">Monte vasos, escreva recados e guarde tudo nas prateleiras de vocês dois.</div>' + warn +
+      '<div class="shop"><img class="px shop-img" alt="Bancada de uma pequena floricultura à noite, com um gatinho dormindo" src="' + A.sceneURL() + '" width="' + sc.w + '" height="' + sc.h + '" draggable="false">' +
+      '<span class="glow" aria-hidden="true"></span><span class="twinkle t1" aria-hidden="true"></span><span class="twinkle t2" aria-hidden="true"></span><span class="twinkle t3" aria-hidden="true"></span>' +
+      '<button class="hot hot-bench" data-action="flora:studio" aria-label="Abrir a bancada para montar um vaso"></button>' +
+      (hasNotes ? '<button class="hot hot-box' + (unread ? ' has-new' : '') + '" data-action="flora:notes" aria-label="Recados antigos' + (unread ? ' (' + unread + ' não lidos)' : '') + '" style="left:' + (b.x / sc.w * 100) + '%;top:' + (b.y / sc.h * 100) + '%;width:' + (b.w / sc.w * 100) + '%;height:' + (b.h / sc.h * 100) + '%"></button>' : '') +
+      '</div>' +
+      '<button class="btn block cta" data-action="flora:studio">🌷 Montar um vaso</button>' +
+      '<div class="section-title">Nossas prateleiras · ' + n + (n === 1 ? ' vaso' : ' vasos') + '</div>' +
+      '<div class="shelves">' + renderShelves() + '</div>' +
+      (n === 0 ? '<p class="muted small flora-hint">Ainda não tem nenhum vaso por aqui. Que tal criar o primeiro?</p>' : '') +
+      (hasNotes ? '<button class="btn ghost block notes-link" data-action="flora:notes">✉️ Recados antigos dos Textinhos' + (unread ? ' · ' + unread + ' novo' + (unread > 1 ? 's' : '') : '') + '</button>' : '');
+  }
+
+  /* ================= VISUALIZAÇÃO AMPLIADA ================= */
+  function plaqueHTML(p) {
+    return '<div class="plaque"><div class="plaque-name">' + U.esc(p.name) + '</div>' +
+      (p.message ? '<div class="plaque-msg vent-text">' + U.esc(p.message) + '</div>' : '<div class="plaque-msg muted">Sem mensagem.</div>') +
+      '<div class="plaque-meta">por ' + U.esc(S.name(p.owner)) + ' · ' + dateOf(p.createdAt) + '</div></div>';
+  }
+  function view(id) {
+    const p = potById(id); if (!p) return;
+    UI.sheet({
+      title: 'Nossa criação',
+      html: '<div class="view-stage"><img class="px" alt="Arranjo: ' + U.esc(p.name) + '" src="' + A.fullURL(cfgOf(p)) + '" width="' + ST.w + '" height="' + ST.h + '"></div>' + plaqueHTML(p) +
+        '<div class="btn-row"><button class="btn ghost" data-action="flora:edit" data-id="' + p.id + '">✏️ Editar</button><button class="btn danger" data-action="flora:remove" data-id="' + p.id + '">Remover</button></div>'
+    });
+  }
+  function remove(id) {
+    const p = potById(id); if (!p) return;
+    UI.confirmBox('Remover este vaso?', '“' + p.name + '” sairá da prateleira de vocês dois. Não dá para desfazer.', 'Remover', function () {
+      S.commit(function (d) { d.pots = d.pots.filter(function (x) { return x.id !== id; }); });
+      outboxDrop(id); UI.toast('Vaso removido');
+    });
+  }
+
+  /* ================= RECADOS ANTIGOS (Textinhos) ================= */
+  function openNotes() {
+    const me = S.meId(), list = S.data.notes.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    const stamp = function (ms) { return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+    UI.sheet({
+      title: 'Recados antigos',
+      html: '<p class="muted small">Os textinhos de antes ficaram guardados aqui, em pequenas plaquinhas.</p>' +
+        (list.length ? list.map(function (n) {
+          return '<div class="plaque old"><div class="plaque-msg vent-text">' + U.esc(n.text) + '</div><div class="plaque-meta">de ' + U.esc(S.name(n.owner)) + ' para ' + U.esc(S.name(n.owner === 'a' ? 'b' : 'a')) + ' · ' + stamp(n.createdAt) + (n.owner !== me && !n.readAt ? ' · novo' : '') + '</div></div>';
+        }).join('') : '<div class="empty">Nenhum recado antigo.</div>')
+    });
+    const toRead = unreadNotes().map(function (n) { return n.id; });
+    if (toRead.length) S.commit(function (d) { d.notes.forEach(function (n) { if (toRead.indexOf(n.id) >= 0) { n.readAt = Date.now(); n.updatedAt = Date.now(); } }); });
+  }
+
+  /* ================= FILA DE SEGURANÇA (sem perder criações se a conexão falhar) ================= */
+  function outbox() { return lsGet(OUTBOX_KEY, {}); }
+  function outboxAdd(p) { if (!S.isRemote()) return; const o = outbox(); o[p.id] = JSON.parse(JSON.stringify(p)); lsSet(OUTBOX_KEY, o); [2500, 9000, 30000].forEach(function (t) { setTimeout(outboxSweep, t); }); }
+  function outboxDrop(id) { const o = outbox(); if (o[id]) { delete o[id]; lsSet(OUTBOX_KEY, Object.keys(o).length ? o : null); } }
+  function outboxRestore() {
+    if (!S.isRemote()) return;
+    const o = outbox(), ids = Object.keys(o); if (!ids.length) return;
+    const need = ids.filter(function (id) { const cur = potById(id); return !cur || (cur.updatedAt || 0) < (o[id].updatedAt || 0); });
+    if (!need.length) return;
+    S.commit(function (d) {
+      need.forEach(function (id) {
+        const rec = o[id], i = d.pots.findIndex(function (x) { return x.id === id; });
+        if (i >= 0) d.pots[i] = rec; else d.pots.unshift(rec);
+      });
+    });
+  }
+  function outboxSweep() {
+    if (!S.isRemote() || !S.repo.synced) return;
+    const o = outbox(), ids = Object.keys(o); if (!ids.length) return;
+    let changed = false;
+    ids.forEach(function (id) { const cur = potById(id); if (cur && S.repo.synced('pots', cur)) { delete o[id]; changed = true; } });
+    if (changed) lsSet(OUTBOX_KEY, Object.keys(o).length ? o : null);
+  }
+
+  /* Chamado a cada mudança do Store: avisa de vasos novos do outro e confirma o que já subiu */
+  function watch() {
+    const ids = S.data.pots.map(function (p) { return p.id; });
+    if (known) S.data.pots.forEach(function (p) { if (known.indexOf(p.id) < 0 && p.owner !== S.meId()) UI.toast('Vaso novo de ' + S.name(p.owner) + ' 🌷'); });
+    known = ids;
+    if (!restored) { restored = true; outboxRestore(); }
+    outboxSweep();
+  }
+
+  /* ================= BANCADA (montagem) ================= */
+  const TABS = [{ id: 'pot', l: 'Vaso' }, { id: 'f', l: 'Flores' }, { id: 'g', l: 'Folhas' }, { id: 'd', l: 'Enfeites' }, { id: 'plaque', l: 'Plaquinha' }];
+  const THEMES = [['coral', 'amarelo', 'laranja', 'creme'], ['rosa', 'lilas', 'branco', 'azul'], ['vermelho', 'rosa', 'rosaQueimado', 'creme'], ['azul', 'lilas', 'branco', 'azulAcinz'], ['amarelo', 'branco', 'creme', 'rosa']];
+
+  const snap = function () { return JSON.stringify(studio.cfg); };
+  function pushUndo() { studio.undo.push(snap()); if (studio.undo.length > 40) studio.undo.shift(); }
+  const dirty = function () { return studio.cfg.items.length > 0 || studio.name.trim() || studio.msg.trim(); };
+
+  function persistDraft() {
+    if (!studio || studio.editId) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { if (studio && !studio.editId) lsSet(DRAFT_KEY, dirty() ? { cfg: studio.cfg, name: studio.name, msg: studio.msg } : null); }, 250);
+  }
+
+  function fitStage() {
+    const c = $('fl-stage'); if (!c) return;
+    const W = Math.min(window.innerWidth, 480) - 16, H = window.innerHeight;
+    const s = Math.max(3, Math.min(6, Math.floor(W / ST.w), Math.floor(H * 0.42 / ST.h)));
+    c.style.width = ST.w * s + 'px'; c.style.height = ST.h * s + 'px';
+  }
+  function redraw() {
+    const c = $('fl-stage'); if (!c || !studio) return;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(A.bgCanvas(), 0, 0);
+    A.draw(x, studio.cfg, { select: studio.sel >= 0 ? studio.sel : null });
+  }
+
+  function slots(top) { return [[32, top - 26], [22, top - 18], [42, top - 19], [13, top - 10], [51, top - 11], [27, top - 9], [37, top - 8], [32, top - 14], [18, top - 3], [46, top - 3]]; }
+  function place(kind, def, pm, top) {
+    const heads = studio.cfg.items.filter(function (i) { return i.k !== 'd'; });
+    if (kind === 'd') {
+      const bodyY = top + Math.round(pm.h * 0.55), mid = ST.cx + (rnd(3) - 1) * 4;
+      if (def.id === 'bow' || def.id === 'heart') return [mid, bodyY];
+      if (def.id === 'stake') return [ST.cx + Math.floor(pm.w / 2) - 2, top + 2];
+      if (def.id === 'mushroom') return [ST.cx + Math.floor(pm.w / 2) + 6, ST.potBottom - 4];
+      return [10 + rnd(44), Math.max(8, top - 30 + rnd(Math.max(4, top - 20)))];
+    }
+    const free = slots(top).filter(function (s) { return heads.every(function (h) { return Math.abs(h.x - s[0]) > 8 || Math.abs(h.y - s[1]) > 8; }); });
+    if (free.length) { const s = free[0]; return [s[0] + rnd(3) - 1, s[1]]; }
+    return [10 + rnd(44), 8 + rnd(Math.max(4, top - 18))];
+  }
+  function addItem(kind, id) {
+    if (studio.cfg.items.length >= MAX_ITEMS) { UI.toast('A bancada está cheia 🌿'); return; }
+    const def = A.defOf(kind, id); if (!def) return;
+    pushUndo();
+    const pm = A.potSprite(studio.cfg.pot.id, studio.cfg.pot.color, studio.cfg.pot.pattern), top = ST.potBottom - pm.h, pos = place(kind, def, pm, top);
+    const it = A.sanitize({ pot: studio.cfg.pot, items: [{ k: kind, id: id, c: def.colors.length ? pick(def.colors) : '', x: pos[0], y: pos[1], fl: rnd(2), lf: kind === 'f' ? 1 : 0 }] }).items[0];
+    if (!it) return;
+    if (kind === 'g') {
+      const firstF = studio.cfg.items.findIndex(function (i) { return i.k === 'f'; });
+      const at = firstF < 0 ? studio.cfg.items.length : firstF;
+      studio.cfg.items.splice(at, 0, it); studio.sel = at;
+    } else { studio.cfg.items.push(it); studio.sel = studio.cfg.items.length - 1; }
+    afterChange(true);
+  }
+  function surprise() {
+    pushUndo();
+    const pdef = pick(D.POTS), theme = pick(THEMES), pat = pdef.id === 'cesto' ? 'none' : pick(['none', 'none', 'stripes', 'dots']);
+    const cfg = A.sanitize({ pot: { id: pdef.id, color: pick(D.POT_COLORS), pattern: pat }, items: [] });
+    const pm = A.potSprite(cfg.pot.id, cfg.pot.color, cfg.pot.pattern), top = ST.potBottom - pm.h;
+    const species = [pick(D.FLOWERS), pick(D.FLOWERS), pick(D.FLOWERS)];
+    const sl = slots(top).slice(0, 4 + rnd(4)), items = [];
+    const col = function (def) { const hit = def.colors.filter(function (c) { return theme.indexOf(c) >= 0; }); return hit.length ? pick(hit) : pick(def.colors); };
+    for (let g = 0; g < 1 + rnd(2); g++) { const gd = pick(D.FOLIAGE); items.push({ k: 'g', id: gd.id, c: pick(gd.colors), x: 14 + rnd(36), y: top - 12 - rnd(12), fl: rnd(2), lf: 0 }); }
+    sl.forEach(function (s, i) { const sp = species[i % species.length]; items.push({ k: 'f', id: sp.id, c: col(sp), x: s[0] + rnd(3) - 1, y: s[1], fl: rnd(2), lf: 1 }); });
+    if (Math.random() < 0.6) { const od = pick(D.ORNAMENTS.filter(function (o) { return o.id !== 'stake'; })); const pos = place('d', od, pm, top); items.push({ k: 'd', id: od.id, c: od.colors.length ? pick(od.colors) : '', x: pos[0], y: pos[1], fl: rnd(2), lf: 0 }); }
+    studio.cfg = A.sanitize({ pot: cfg.pot, items: items }); studio.sel = -1;
+    afterChange(true);
+  }
+
+  /* ---- bandeja ---- */
+  function tabHTML() {
+    const t = studio.tab, cfg = studio.cfg;
+    const opt = function (action, attrs, url, w, h, k, label, on) {
+      return '<button class="opt' + (on ? ' on' : '') + '" data-action="flora:' + action + '" ' + attrs + '><span class="opt-img"><img class="px" alt="" src="' + url + '" style="width:' + w * k + 'px;height:' + h * k + 'px" draggable="false"></span><span class="opt-l">' + U.esc(label) + '</span></button>';
+    };
+    if (t === 'pot') {
+      const potCols = D.POT_COLORS.map(function (c) { return '<button class="sw' + (cfg.pot.color === c ? ' on' : '') + '" style="background:' + D.COLORS[c].p + '" data-action="flora:potcolor" data-c="' + c + '" aria-label="' + D.COLORS[c].n + '" title="' + D.COLORS[c].n + '"></button>'; }).join('');
+      const pats = D.PATTERNS.map(function (p) { return '<button class="chip' + (cfg.pot.pattern === p.id ? ' active' : '') + '" data-action="flora:potpat" data-p="' + p.id + '">' + p.n + '</button>'; }).join('');
+      return '<div class="tray-grid">' + D.POTS.map(function (p) {
+        const m = A.potSprite(p.id, cfg.pot.color, cfg.pot.pattern);
+        return opt('pot', 'data-id="' + p.id + '"', A.potThumbURL(p.id, cfg.pot.color, cfg.pot.pattern), m.w + 2, m.h + 2, m.w > 27 ? 2 : 2, p.n, cfg.pot.id === p.id);
+      }).join('') + '</div><div class="tray-label">Cor do vaso</div><div class="sw-row">' + potCols + '</div>' +
+        (cfg.pot.id !== 'cesto' ? '<div class="tray-label">Estampa</div><div class="chips">' + pats + '</div>' : '');
+    }
+    if (t === 'f' || t === 'g' || t === 'd') {
+      const list = t === 'f' ? D.FLOWERS : (t === 'g' ? D.FOLIAGE : D.ORNAMENTS);
+      return '<div class="tray-grid">' + list.map(function (d) {
+        const c = d.colors.length ? d.colors[0] : '', s = A.sprite(d, c), k = Math.max(2, Math.min(4, Math.floor(44 / Math.max(s.width, s.height))));
+        return opt('add', 'data-k="' + t + '" data-id="' + d.id + '"', A.swatchURL(t, d.id, c), s.width + 2, s.height + 2, k, d.n, false);
+      }).join('') + '</div><p class="muted small tray-tip">Toque para colocar na bancada. Arraste na bancada para mudar de lugar.</p>';
+    }
+    const me = S.meId();
+    return '<label class="field"><span>Nome da criação</span><input id="fl-name" maxlength="' + NAME_MAX + '" placeholder="Ex.: Nosso jardim de domingo" value="' + U.esc(studio.name) + '" autocomplete="off"></label>' +
+      '<label class="field"><span>Mensagem na plaquinha <em class="muted" id="fl-cnt">' + studio.msg.length + '/' + MSG_MAX + '</em></span><textarea id="fl-msg" maxlength="' + MSG_MAX + '" placeholder="Uma declaração, uma lembrança, uma piada interna…">' + U.esc(studio.msg) + '</textarea></label>' +
+      '<div class="plaque-meta pm-edit">por ' + U.esc(S.name(studio.editOwner || me)) + ' · ' + dateOf(studio.editDate || Date.now()) + '</div>' +
+      '<button class="btn block" data-action="flora:save">' + (studio.editId ? 'Salvar alterações' : '🌷 Colocar na prateleira') + '</button>';
+  }
+  function renderTray() { const t = $('fl-tray'); if (t) t.innerHTML = tabHTML(); const tabs = $('fl-tabs'); if (tabs) tabs.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === studio.tab); }); }
+
+  /* ---- barra do item selecionado ---- */
+  function renderSel() {
+    const el = $('fl-sel'); if (!el) return;
+    const it = studio.cfg.items[studio.sel];
+    if (!it) { el.innerHTML = '<span class="muted small">Toque numa flor para ajustar a cor · arraste para mover</span>'; return; }
+    const def = A.defOf(it.k, it.id), sw = def.colors.map(function (c) { return '<button class="sw s' + (it.c === c ? ' on' : '') + '" style="background:' + D.COLORS[c].p + '" data-action="flora:color" data-c="' + c + '" aria-label="' + D.COLORS[c].n + '" title="' + D.COLORS[c].n + '"></button>'; }).join('');
+    const tool = function (a, ic, l, on) { return '<button class="tool' + (on ? ' on' : '') + '" data-action="flora:' + a + '" aria-label="' + l + '" title="' + l + '">' + ic + '</button>'; };
+    el.innerHTML = '<span class="sel-name">' + U.esc(def.n) + '</span><span class="sw-row sm">' + sw + '</span><span class="tools">' +
+      tool('flip', '⇋', 'Espelhar') + (it.k === 'f' ? tool('leaves', '🍃', 'Folhinhas no caule', it.lf) : '') + tool('front', '⤒', 'Trazer para frente') + tool('back', '⤓', 'Enviar para trás') + tool('dup', '⧉', 'Duplicar') + tool('del', '🗑', 'Remover') + '</span>';
+  }
+
+  function afterChange(rerenderTray) { redraw(); renderSel(); if (rerenderTray && studio.tab !== 'plaque') renderTray(); persistDraft(); const u = $('fl-undo'); if (u) u.disabled = !studio.undo.length; }
+
+  function stagePos(e) { const r = $('fl-stage').getBoundingClientRect(); return [(e.clientX - r.left) * ST.w / r.width, (e.clientY - r.top) * ST.h / r.height]; }
+  function clampItem(it) {
+    const top = A.potTopOf(studio.cfg);
+    it.x = A.clamp(Math.round(it.x), 3, ST.w - 4);
+    it.y = A.clamp(Math.round(it.y), it.k === 'd' ? 3 : 4, it.k === 'd' ? ST.h - 6 : top - 4);
+  }
+  function bindStage(c) {
+    c.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      const p = stagePos(e), i = A.hit(studio.cfg, p[0], p[1]);
+      studio.sel = i; renderSel(); redraw();
+      if (i < 0) { studio.drag = null; return; }
+      const it = studio.cfg.items[i];
+      studio.drag = { i: i, dx: it.x - p[0], dy: it.y - p[1], before: snap(), moved: false };
+      try { c.setPointerCapture(e.pointerId); } catch (x) { /* ok */ }
+      e.preventDefault();
+    });
+    c.addEventListener('pointermove', function (e) {
+      const d = studio.drag; if (!d) return;
+      const p = stagePos(e), it = studio.cfg.items[d.i]; if (!it) return;
+      const nx = p[0] + d.dx, ny = p[1] + d.dy;
+      if (!d.moved && Math.abs(nx - it.x) < 0.6 && Math.abs(ny - it.y) < 0.6) return;
+      if (!d.moved) { d.moved = true; studio.undo.push(d.before); if (studio.undo.length > 40) studio.undo.shift(); const u = $('fl-undo'); if (u) u.disabled = false; }
+      it.x = nx; it.y = ny; clampItem(it); redraw();
+    });
+    const end = function () { if (studio && studio.drag && studio.drag.moved) persistDraft(); if (studio) studio.drag = null; };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    c.addEventListener('keydown', function (e) {
+      const it = studio.cfg.items[studio.sel]; if (!it) return;
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (d) { pushUndo(); it.x += d[0]; it.y += d[1]; clampItem(it); afterChange(false); e.preventDefault(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { actions.del(); e.preventDefault(); }
+    });
+  }
+
+  function openStudio(cfg, meta) {
+    closeStudio(true);
+    studio = { cfg: cfg, sel: -1, tab: meta.tab || 'f', undo: [], editId: meta.editId || null, editOwner: meta.editOwner || null, editDate: meta.editDate || null, name: meta.name || '', msg: meta.msg || '', drag: null };
+    const root = document.createElement('div');
+    root.className = 'studio'; root.id = 'studio';
+    root.innerHTML = '<div class="studio-in" role="dialog" aria-modal="true" aria-label="Bancada de montagem">' +
+      '<div class="studio-top"><button class="icon-btn" data-action="flora:closeStudio" aria-label="Fechar a bancada"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="studio-title">' + (studio.editId ? 'Editar vaso' : 'Bancada') + '</div>' +
+      '<div class="studio-tools"><button class="icon-btn" id="fl-undo" data-action="flora:undo" aria-label="Desfazer" disabled>↶</button><button class="icon-btn" data-action="flora:surprise" aria-label="Me surpreenda" title="Me surpreenda">🎲</button><button class="icon-btn" data-action="flora:clear" aria-label="Limpar a bancada">🧹</button></div></div>' +
+      '<div class="stage-wrap"><canvas id="fl-stage" class="px" width="' + ST.w + '" height="' + ST.h + '" tabindex="0" aria-label="Arranjo. Arraste as flores para mudar de lugar."></canvas></div>' +
+      '<div class="selbar" id="fl-sel"></div>' +
+      '<div class="seg tabs" id="fl-tabs">' + TABS.map(function (t) { return '<button data-action="flora:tab" data-tab="' + t.id + '">' + t.l + '</button>'; }).join('') + '</div>' +
+      '<div class="tray" id="fl-tray"></div></div>';
+    document.getElementById('overlay-root').appendChild(root);
+    document.body.classList.add('studio-open');
+    root.addEventListener('input', function (e) {
+      if (e.target.id === 'fl-name') { studio.name = e.target.value; persistDraft(); }
+      if (e.target.id === 'fl-msg') { studio.msg = e.target.value; const c = $('fl-cnt'); if (c) c.textContent = studio.msg.length + '/' + MSG_MAX; persistDraft(); }
+    });
+    bindStage($('fl-stage')); fitStage(); renderTray(); afterChange(false);
+  }
+  function closeStudio(silent) {
+    if (!studio) return;
+    clearTimeout(saveTimer);
+    if (!studio.editId) lsSet(DRAFT_KEY, dirty() ? { cfg: studio.cfg, name: studio.name, msg: studio.msg } : null);
+    const had = !studio.editId && dirty();
+    const el = $('studio'); if (el) el.remove();
+    document.body.classList.remove('studio-open');
+    studio = null;
+    if (had && !silent) UI.toast('Seu vaso ficou guardado na bancada');
+  }
+
+  /* ================= AÇÕES ================= */
+  const actions = {
+    studio: function () {
+      const d = lsGet(DRAFT_KEY, null);
+      if (d && d.cfg) { openStudio(A.sanitize(d.cfg), { name: String(d.name || ''), msg: String(d.msg || ''), tab: 'f' }); UI.toast('Retomei o vaso que você deixou na bancada'); }
+      else openStudio(A.blank(), { tab: 'pot' });
+    },
+    closeStudio: function () { closeStudio(); },
+    escape: function () { if (studio) closeStudio(); },
+    view: function (el) { view(el.dataset.id); },
+    edit: function (el) {
+      const p = potById(el.dataset.id); if (!p) return;
+      UI.closeSheet();
+      openStudio(cfgOf(p), { editId: p.id, editOwner: p.owner, editDate: p.createdAt, name: p.name, msg: p.message || '', tab: 'f' });
+    },
+    remove: function (el) { remove(el.dataset.id); },
+    notes: function () { openNotes(); },
+    tab: function (el) { if (!studio) return; studio.tab = el.dataset.tab; renderTray(); if (studio.tab !== 'plaque') { const t = $('fl-tray'); if (t) t.scrollTop = 0; } },
+    pot: function (el) { pushUndo(); const p = D.POTS.find(function (x) { return x.id === el.dataset.id; }); studio.cfg.pot.id = p.id; if (p.id === 'cesto') studio.cfg.pot.pattern = 'none'; studio.cfg = A.sanitize(studio.cfg); afterChange(true); },
+    potcolor: function (el) { pushUndo(); studio.cfg.pot.color = el.dataset.c; afterChange(true); },
+    potpat: function (el) { pushUndo(); studio.cfg.pot.pattern = el.dataset.p; afterChange(true); },
+    add: function (el) { addItem(el.dataset.k, el.dataset.id); },
+    color: function (el) { const it = studio.cfg.items[studio.sel]; if (!it) return; pushUndo(); it.c = el.dataset.c; afterChange(false); },
+    flip: function () { const it = studio.cfg.items[studio.sel]; if (!it) return; pushUndo(); it.fl = it.fl ? 0 : 1; afterChange(false); },
+    leaves: function () { const it = studio.cfg.items[studio.sel]; if (!it) return; pushUndo(); it.lf = it.lf ? 0 : 1; afterChange(false); },
+    front: function () { const i = studio.sel, a = studio.cfg.items; if (i < 0 || !a[i]) return; pushUndo(); a.push(a.splice(i, 1)[0]); studio.sel = a.length - 1; afterChange(false); },
+    back: function () { const i = studio.sel, a = studio.cfg.items; if (i < 0 || !a[i]) return; pushUndo(); a.unshift(a.splice(i, 1)[0]); studio.sel = 0; afterChange(false); },
+    dup: function () {
+      const it = studio.cfg.items[studio.sel]; if (!it) return;
+      if (studio.cfg.items.length >= MAX_ITEMS) { UI.toast('A bancada está cheia 🌿'); return; }
+      pushUndo(); const c = JSON.parse(JSON.stringify(it)); c.x += 5; c.y += 3; c.fl = c.fl ? 0 : 1; clampItem(c);
+      studio.cfg.items.push(c); studio.sel = studio.cfg.items.length - 1; afterChange(false);
+    },
+    del: function () { const i = studio.sel; if (i < 0 || !studio.cfg.items[i]) return; pushUndo(); studio.cfg.items.splice(i, 1); studio.sel = -1; afterChange(false); },
+    undo: function () { if (!studio || !studio.undo.length) return; studio.cfg = A.sanitize(JSON.parse(studio.undo.pop())); studio.sel = -1; afterChange(true); },
+    surprise: function () { if (studio) surprise(); },
+    clear: function () {
+      if (!studio.cfg.items.length) return;
+      UI.confirmBox('Limpar a bancada?', 'As flores e enfeites saem do vaso. Dá para desfazer logo depois.', 'Limpar', function () { pushUndo(); studio.cfg.items = []; studio.sel = -1; afterChange(true); });
+    },
+    save: function () {
+      const name = studio.name.trim().slice(0, NAME_MAX), msg = studio.msg.trim().slice(0, MSG_MAX);
+      if (!name) { UI.toast('Dê um nome ao seu vaso'); studio.tab = 'plaque'; renderTray(); const n = $('fl-name'); if (n) n.focus(); return; }
+      const cfg = A.sanitize(studio.cfg);
+      if (!cfg.items.length) { UI.toast('Coloque pelo menos uma flor no vaso 🌷'); studio.tab = 'f'; renderTray(); return; }
+      const now = Date.now(), me = S.meId(), rec = recOf(cfg), editId = studio.editId;
+      let saved = null;
+      S.commit(function (d) {
+        const ex = editId && d.pots.find(function (p) { return p.id === editId; });
+        if (ex) { ex.name = name; ex.message = msg; ex.pot = rec.pot; ex.flowers = rec.flowers; ex.decorations = rec.decorations; ex.updatedAt = now; saved = ex; }
+        else { saved = { id: U.uid(), owner: me, name: name, message: msg, pot: rec.pot, flowers: rec.flowers, decorations: rec.decorations, createdAt: now, updatedAt: now }; d.pots.unshift(saved); }
+      });
+      outboxAdd(saved);
+      lsSet(DRAFT_KEY, editId ? lsGet(DRAFT_KEY, null) : null);
+      clearTimeout(saveTimer); const el = $('studio'); if (el) el.remove(); document.body.classList.remove('studio-open'); studio = null;
+      justSaved = saved.id; setTimeout(function () { justSaved = null; }, 3500);
+      UI.toast(editId ? 'Vaso atualizado 🌷' : 'Vaso guardado na prateleira 🌷');
+      const pg = document.querySelector('.page-flora'); if (pg) { const sh = pg.querySelector('.shelves'); if (sh) pg.scrollTo({ top: sh.offsetTop - 70, behavior: 'smooth' }); }
+    }
+  };
+
+  return { render: render, actions: actions, watch: watch };
 })();
 
 </script>
@@ -2022,7 +3022,7 @@ HxM.App = (function () {
   const S = HxM.Store, UI = HxM.UI;
   const SECTIONS = [
     { id: 'missions', label: 'Missões' }, { id: 'space', label: 'Nosso espaço' }, { id: 'mood', label: 'Humor' },
-    { id: 'notes', label: 'Textinhos' }, { id: 'love', label: 'Quem ama mais?' }, { id: 'sky', label: 'Nosso Céu' }
+    { id: 'flora', label: 'Nossa Floricultura' }, { id: 'love', label: 'Quem ama mais?' }, { id: 'sky', label: 'Nosso Céu' }
   ];
   let index = 0;                     // começa em Missões
   const pager = document.getElementById('pager'), track = document.getElementById('track');
@@ -2109,16 +3109,16 @@ HxM.App = (function () {
     if (v && v.actions[parts[1]]) v.actions[parts[1]](el, e);
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { UI.closeSheet(); menu.hidden = true; HxM.views.notes.actions.close(); }
+    if (e.key === 'Escape') { UI.closeSheet(); menu.hidden = true; HxM.views.flora.actions.escape(); }
     const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
     if (!typing && !document.querySelector('.backdrop')) { if (e.key === 'ArrowRight') setIndex(index + 1); if (e.key === 'ArrowLeft') setIndex(index - 1); }
   });
 
   function start() {
     build(); swipe();
-    S.subscribe(function () { refresh(); HxM.views.notes.overlay(); HxM.views.love.checkBurst(); });
+    S.subscribe(function () { refresh(); HxM.views.flora.watch(); HxM.views.love.checkBurst(); });
     refresh(); setIndex(index, true);
-    HxM.views.notes.overlay(); HxM.views.love.checkBurst();
+    HxM.views.flora.watch(); HxM.views.love.checkBurst();
     if (!localStorage.getItem('hxm:swipe-hint')) {
       localStorage.setItem('hxm:swipe-hint', '1');
       setTimeout(function () { UI.toast('Arraste para os lados para trocar de seção'); }, 1500);
