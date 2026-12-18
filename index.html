@@ -499,6 +499,16 @@ body.studio-open .toast-hide { display: none; }
 .at-vw { display: grid; place-items: center; padding: 10px; background: linear-gradient(#3a2a3d 0 72%, #5a4036 72%); border-radius: 14px; }
 .at-vw canvas { image-rendering: pixelated; display: block; }
 .at-vd { text-align: center; margin: 8px 0 0; font-size: .8rem; }
+
+.chip.sm { padding: 6px 10px; font-size: .78rem; } .chip .dot, .chip.pal i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(255,255,255,.25); }
+.chip.pv { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 12px; font-size: .72rem; min-width: 84px; }
+.chip.pv img { image-rendering: pixelated; image-rendering: crisp-edges; display: block; background: linear-gradient(#3a2a3d 0 100%); border-radius: 8px; }
+.chip.pv.active img { box-shadow: 0 0 0 2px var(--sec); }
+.at-sub { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; } .at-sub::-webkit-scrollbar { display: none; } .at-sub .chip { flex: none; }
+.at-tools { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--line); margin-top: 4px; }
+.at-fc { display: inline-flex; align-items: flex-start; gap: 2px; } .at-fc img { width: 40px; height: 78px; }
+.at-tabs .chip { flex: none; } .icon-btn:disabled { opacity: .35; }
+.at-clean .at-top, .at-clean .at-tabs, .at-clean .at-panel, .at-clean .at-foot { display: none; } .at-clean .at-stage { margin: 0; }
   </style>
 </head>
 <body>
@@ -3053,57 +3063,90 @@ HxM.views.settings = (function () {
 </script>
   <script>
 /* atelie.js — "Ateliê": minigame de criação de vestidos em pixel art (HTML/CSS/JS puro, sem rede).
- * Módulos (um bloco cada, nesta ordem):  Sprites · Compose · Colors · Acc · Env · Collection · View
- *  - Sprites/Compose  desenham o manequim e as peças em camadas independentes numa grade de papéis de cor
- *                     (b/s/l = principal, q/Q/L = detalhe, k = manequim…). Nenhuma peça é uma imagem pronta.
- *  - Colors           paletas, estampas (trocam o papel do pixel, nunca borram) e mapa papel → cor
- *  - Collection       itens em JSON no localStorage: {id,name,createdAt,updatedAt,fav,shown,shownAt,cfg,img}
- *                     (mesmo formato serve para uma futura tabela do Supabase; hoje NÃO há rede/banco)
- * Filosofia: sem cronômetro, moeda, missão ou desbloqueio. Tudo está liberado desde o início. */
+ * Módulos (um bloco cada, nesta ordem):  Catalog · Sprites · Compose · Fabric/Pattern · Colors · Acc · Env · Collection · View
+ *  - Catalog   TODAS as opções (modelos, tecidos, estampas, acessórios, temas). Novas peças entram aqui + uma função de desenho.
+ *  - Compose   camadas em ordem: manequim → meias → saia (+cauda) → corpete → mangas → alças → tecido → estampa → busto
+ *              → cintura → acabamentos → aplicações → acessórios. Cada parte tem a sua própria família de cores.
+ *  - Collection  JSON em localStorage "hxm:atelie:v1": {id,name,createdAt,updatedAt,fav,shown,shownAt,cfg,img}.
+ *              cfg v2 (partes independentes). cfg v1 antigos são migrados em memória por sane(); o texto original
+ *              fica guardado em "hxm:atelie:v1:backup" antes da primeira regravação. Sem rede/banco nesta etapa. */
 HxM.Atelie = (function () {
-  const W = 48, H = 82, SH = 18, WA = 32, LS = 'hxm:atelie:v1';
+  const W = 48, H = 82, SH = 18, WA = 32, LS = 'hxm:atelie:v1', FAVK = 'hxm:atelie:favs:v1', CLIPK = 'hxm:atelie:clip:v1';
   const mix = function (h, t, a) { const n = parseInt(h.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (t - v) * a).toString(16).padStart(2, '0'); }).join(''); };
+  const mixc = function (a, b, t) { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(function (s) { const p = x >> s & 255, q = y >> s & 255; return Math.round(p + (q - p) * t).toString(16).padStart(2, '0'); }).join(''); };
   const fam = function (h) { return [h, mix(h, 0, .28), mix(h, 255, .22)]; };
+  const jget = function (k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
+  const jset = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-  /* ================= Catálogo (opções, paletas, acessórios) ================= */
+  /* ================= Catalog ================= */
   const OPT = {
-    neck: [['reto', 'Reto'], ['coracao', 'Coração'], ['redondo', 'Redondo'], ['v', 'Em V'], ['quadrado', 'Quadrado']],
-    strap: [['sem', 'Sem alças'], ['fina', 'Finas'], ['larga', 'Largas'], ['frente', 'Frente-única']],
-    sleeve: [['sem', 'Sem mangas'], ['ombro', 'Ombro'], ['curta', 'Curtas'], ['longa', 'Longas'], ['bufante', 'Bufantes']],
-    waist: [['simples', 'Simples'], ['faixa', 'Faixa'], ['cinto', 'Cinto'], ['laco', 'Laço']],
-    len: [['curta', 'Curta'], ['midi', 'Midi'], ['longa', 'Longa']],
-    shape: [['reta', 'Reta'], ['rodada', 'Rodada'], ['plissada', 'Plissada'], ['assimetrica', 'Assimétrica']],
-    details: [['babado', 'Babados'], ['renda', 'Renda'], ['botoes', 'Botões'], ['bordado', 'Bordado'], ['flores', 'Flores']],
-    pattern: [['liso', 'Lisa'], ['flores', 'Flores'], ['listras', 'Listras'], ['poas', 'Poás']]
+    neck: [['reto', 'Reto'], ['coracao', 'Coração'], ['redondo', 'Redondo'], ['v', 'Em V'], ['quadrado', 'Quadrado'], ['assimetrico', 'Assimétrico'], ['bardot', 'Ombro a ombro']],
+    strap: [['sem', 'Sem alças'], ['fina', 'Finas'], ['larga', 'Largas'], ['cruzada', 'Cruzadas'], ['assim', 'Assimétrica'], ['frente', 'Frente-única']],
+    sleeve: [['sem', 'Sem mangas'], ['ombro', 'Ombro'], ['curta', 'Curtas'], ['longa', 'Longas'], ['bufante', 'Bufantes'], ['sino', 'Sino'], ['caida', 'Ombro caído'], ['transparente', 'Transparentes']],
+    bust: [['simples', 'Simples'], ['estruturado', 'Estruturado'], ['corset', 'Corset'], ['drapeado', 'Drapeado'], ['sobreposicao', 'Sobreposição']],
+    bustDet: [['pregas', 'Pregas'], ['recortes', 'Recortes'], ['laco', 'Laço'], ['aplicacoes', 'Aplicações']],
+    waist: [['simples', 'Simples'], ['faixa', 'Faixa'], ['cinto', 'Cinto fino'], ['cintoLargo', 'Cinto largo'], ['laco', 'Laço frontal'], ['lacoTras', 'Laço traseiro']],
+    waistH: [['natural', 'Natural'], ['alta', 'Cintura alta']], waistS: [['marcada', 'Marcada'], ['reta', 'Reta']],
+    len: [['micro', 'Micro'], ['curta', 'Curto'], ['acima', 'Acima do joelho'], ['midi', 'Midi'], ['longa', 'Longo'], ['chao', 'Até o chão']],
+    shape: [['reta', 'Reta'], ['rodada', 'Rodada'], ['gode', 'Godê'], ['plissada', 'Plissada'], ['evase', 'Evasê'], ['sereia', 'Sereia'], ['camadas', 'Em camadas'], ['assimetrica', 'Assimétrica']],
+    slit: [['nao', 'Sem fenda'], ['sim', 'Com fenda']], train: [['nao', 'Sem cauda'], ['sim', 'Com cauda']],
+    details: [['babado', 'Babados'], ['renda', 'Rendas'], ['bordado', 'Bordados'], ['laco', 'Laços'], ['botoes', 'Botões'], ['perolas', 'Pérolas'], ['flores', 'Flores'], ['pregas', 'Pregas'], ['barra', 'Barra decorada'], ['camadas', 'Camadas de tecido'], ['costura', 'Costuras']],
+    fabric: [['algodao', 'Algodão'], ['cetim', 'Cetim'], ['seda', 'Seda'], ['veludo', 'Veludo'], ['tule', 'Tule'], ['renda', 'Renda'], ['linho', 'Linho'], ['organza', 'Organza']],
+    pattern: [['liso', 'Lisa'], ['flores', 'Floral'], ['poas', 'Poá'], ['listras', 'Listras'], ['xadrez', 'Xadrez'], ['coracoes', 'Corações'], ['estrelas', 'Estrelas'], ['lacos', 'Laços'], ['arabescos', 'Arabescos'], ['geometrica', 'Geométrica']]
   };
   const ACC = {
-    sapatos: { l: 'Sapatos', r: 'eEf', o: [['sapatilha', 'Sapatilha'], ['salto', 'Salto'], ['bota', 'Bota']] },
-    bolsa: { l: 'Bolsa', r: 'hHi', o: [['pequena', 'Pequena'], ['tote', 'Sacola'], ['tiracolo', 'Tiracolo']] },
-    colar: { l: 'Colar', r: 'nNm', o: [['fio', 'Fio'], ['pingente', 'Pingente'], ['perolas', 'Pérolas']] },
-    brincos: { l: 'Brincos', r: 'uUv', o: [['argola', 'Argola'], ['gota', 'Gota'], ['perola', 'Pérola']] },
-    laco: { l: 'Laço / tiara', r: 'wVY', o: [['laco', 'Laço'], ['tiara', 'Tiara']] },
-    chapeu: { l: 'Chapéu', r: 'zZy', o: [['palha', 'Palha'], ['boina', 'Boina']] }
+    sapatos: { l: 'Sapatos', r: 'eEf', o: [['sapatilha', 'Sapatilha'], ['salto', 'Salto'], ['bota', 'Bota'], ['sandalia', 'Sandália']] },
+    bolsa: { l: 'Bolsa', r: 'hHi', o: [['pequena', 'Pequena'], ['mao', 'De mão'], ['tiracolo', 'Tiracolo'], ['tote', 'Sacola'], ['decorada', 'Decorada']] },
+    colar: { l: 'Colar', r: 'nNm', o: [['fio', 'Fio'], ['corrente', 'Corrente'], ['pingente', 'Pingente'], ['perolas', 'Pérolas'], ['gargantilha', 'Gargantilha']] },
+    brincos: { l: 'Brincos', r: 'uUv', o: [['argola', 'Argola'], ['gota', 'Gota'], ['perola', 'Pérola'], ['pendente', 'Pendente']] },
+    laco: { l: 'Cabelo', r: 'wVY', o: [['laco', 'Laço'], ['tiara', 'Tiara'], ['presilha', 'Presilha'], ['flor', 'Flor']] },
+    chapeu: { l: 'Chapéu', r: 'zZy', o: [['palha', 'Palha'], ['boina', 'Boina'], ['sol', 'De sol']] },
+    luvas: { l: 'Luvas', r: 'gJ9', o: [['curta', 'Curtas'], ['longa', 'Longas']] },
+    meias: { l: 'Meias', r: 'xXM', o: [['lisa', 'Lisas'], ['listrada', 'Listradas']] },
+    pulseira: { l: 'Pulseira', r: '345', o: [['fina', 'Fina'], ['larga', 'Larga']] }
   };
-  const PALETTES = [{ n: 'Rosé', a: '#D98C9E', b: '#FFF3E0' }, { n: 'Menta', a: '#A8B99B', b: '#F6EBD0' }, { n: 'Vinho', a: '#93032E', b: '#E8B4C0' }, { n: 'Céu', a: '#8FB4D9', b: '#FFFFFF' },
-    { n: 'Lavanda', a: '#B6A0D8', b: '#F4E4F7' }, { n: 'Mel', a: '#E3B866', b: '#7A3F2B' }, { n: 'Noite', a: '#2E2A4A', b: '#D8B77E' }, { n: 'Pêssego', a: '#F2B49B', b: '#C95B6B' }];
   const SWATCH = ['#D98C9E', '#93032E', '#F2B49B', '#E3B866', '#A8B99B', '#5E8C7A', '#8FB4D9', '#4A5C9A', '#B6A0D8', '#2E2A4A', '#FFF3E0', '#7A3F2B'];
+  const THEMES = [
+    { n: 'Jardim', c: { bodice: '#A8B99B', sleeves: '#F6EBD0', skirt: '#D98C9E', waist: '#E3B866', trim: '#FFF3E0', bows: '#E3B866' } },
+    { n: 'Doce', c: { bodice: '#F2B49B', sleeves: '#FFF3E0', skirt: '#D98C9E', waist: '#C95B6B', trim: '#FFFFFF', bows: '#C95B6B' } },
+    { n: 'Noite', c: { bodice: '#2E2A4A', sleeves: '#4A5C9A', skirt: '#2E2A4A', waist: '#D8B77E', trim: '#D8B77E', bows: '#B6A0D8' } },
+    { n: 'Vinho', c: { bodice: '#93032E', sleeves: '#E8B4C0', skirt: '#93032E', waist: '#E3B866', trim: '#E8B4C0', bows: '#E3B866' } },
+    { n: 'Céu', c: { bodice: '#8FB4D9', sleeves: '#FFFFFF', skirt: '#4A5C9A', waist: '#FFF3E0', trim: '#FFFFFF', bows: '#F2B49B' } },
+    { n: 'Outono', c: { bodice: '#7A3F2B', sleeves: '#E3B866', skirt: '#C9784A', waist: '#5E8C7A', trim: '#E3B866', bows: '#5E8C7A' } }
+  ];
+  const PARTS = [['bodice', 'Corpete'], ['sleeves', 'Mangas'], ['skirt', 'Saia'], ['waist', 'Cintura'], ['trim', 'Acabamentos'], ['bows', 'Laços e aplicações']];
   const HEX = /^#[0-9a-f]{6}$/i, has = function (k, v) { return OPT[k].some(function (o) { return o[0] === v; }); };
-  const DEF = function () { return { v: 1, neck: 'reto', strap: 'fina', sleeve: 'sem', waist: 'faixa', len: 'midi', shape: 'rodada', details: [], pattern: 'liso', c1: '#D98C9E', c2: '#FFF3E0', acc: {} }; };
-  function sane(c) {                                   // aceita qualquer JSON salvo e devolve uma config válida
-    const d = DEF(), o = Object.assign(d, c && typeof c === 'object' ? c : {});
-    ['neck', 'strap', 'sleeve', 'waist', 'len', 'shape', 'pattern'].forEach(function (k) { if (!has(k, o[k])) o[k] = DEF()[k]; });
-    o.details = (Array.isArray(o.details) ? o.details : []).filter(function (v, i, a) { return has('details', v) && a.indexOf(v) === i; });
-    if (!HEX.test(o.c1)) o.c1 = DEF().c1; if (!HEX.test(o.c2)) o.c2 = DEF().c2;
+  const list = function (a, k) { return (Array.isArray(a) ? a : []).filter(function (v, i, r) { return has(k, v) && r.indexOf(v) === i; }); };
+  const DEF = function () {
+    return { v: 2, neck: 'reto', strap: 'fina', sleeve: 'sem', bust: 'simples', bustDet: [], waist: 'faixa', waistH: 'natural', waistS: 'marcada', len: 'midi', shape: 'rodada', slit: 'nao', train: 'nao', details: [],
+      fab: { bodice: 'algodao', sleeves: 'algodao', skirt: 'algodao' }, pat: { id: 'liso', zone: 'all', scale: 1, soft: 0, c: '#FFF3E0' },
+      cols: { bodice: '#D98C9E', sleeves: '#D98C9E', skirt: '#D98C9E', waist: '#FFF3E0', trim: '#FFF3E0', bows: '#FFF3E0' }, acc: {} };
+  };
+  function sane(c) {                                   // valida, preenche padrões e migra v1 → v2 sem perder nada
+    const D = DEF(), src = c && typeof c === 'object' ? JSON.parse(JSON.stringify(c)) : {}, o = Object.assign(D, src);
+    if (c && typeof c === 'object' && (c.v !== undefined ? c.v < 2 : !!(c.c1 || c.c2 || c.pattern))) {
+      const a = HEX.test(c.c1) ? c.c1 : DEF().cols.bodice, b = HEX.test(c.c2) ? c.c2 : DEF().cols.waist;
+      o.cols = { bodice: a, sleeves: a, skirt: a, waist: b, trim: b, bows: b }; o.pat = { id: c.pattern, zone: 'all', scale: 1, soft: 0, c: b }; o.fab = DEF().fab;
+    }
+    o.v = 2; delete o.c1; delete o.c2; delete o.pattern;
+    ['neck', 'strap', 'sleeve', 'bust', 'waist', 'waistH', 'waistS', 'len', 'shape', 'slit', 'train'].forEach(function (k) { if (!has(k, o[k])) o[k] = DEF()[k]; });
+    o.details = list(o.details, 'details'); o.bustDet = list(o.bustDet, 'bustDet');
+    const d = DEF(); o.cols = Object.assign({}, d.cols, o.cols); Object.keys(d.cols).forEach(function (k) { if (!HEX.test(o.cols[k])) o.cols[k] = d.cols[k]; });
+    o.fab = Object.assign({}, d.fab, o.fab); Object.keys(d.fab).forEach(function (k) { if (!has('fabric', o.fab[k])) o.fab[k] = d.fab[k]; });
+    const p = Object.assign({}, d.pat, o.pat); if (!has('pattern', p.id)) p.id = 'liso'; if (['all', 'bodice', 'sleeves', 'skirt'].indexOf(p.zone) < 0) p.zone = 'all';
+    p.scale = +p.scale === 2 ? 2 : 1; p.soft = p.soft ? 1 : 0; if (!HEX.test(p.c)) p.c = d.pat.c; o.pat = p;
     const acc = {}; Object.keys(ACC).forEach(function (k) { const a = o.acc && o.acc[k]; if (a && ACC[k].o.some(function (x) { return x[0] === a.id; })) acc[k] = { id: a.id, c: HEX.test(a.c) ? a.c : '#7A3F2B' }; });
     o.acc = acc; return o;
   }
 
-  /* ================= Sprites: grade de papéis + manequim ================= */
+  /* ================= Sprites ================= */
   const mk = function () { return Array.from({ length: H }, function () { return Array(W).fill(''); }); };
   const put = function (g, x, y, r) { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = r; };
   const sym = function (g, x, y, r) { put(g, x, y, r); put(g, 47 - x, y, r); };
-  const fab = function (g, x, y) { return y >= 0 && y < H && x >= 0 && x < W && /[bslqQL]/.test(g[y][x]); };
+  const isr = function (g, x, y, set) { return y >= 0 && y < H && x >= 0 && x < W && g[y][x] !== '' && set.indexOf(g[y][x]) >= 0; };
+  const FAB = 'bslaAdcCpqQL678tTrR', onFab = function (g, x, y) { return isr(g, x, y, FAB); };
   const fs = function (g, y, h, f, skip) { const x0 = 24 - h, x1 = 23 + h; for (let x = x0; x <= x1; x++) { if (skip && skip(x)) continue; put(g, x, y, x === x1 ? f[1] : x === x0 ? f[2] : f[0]); } };
+  const stamp = function (g, rows, x0, y0, map) { rows.forEach(function (row, j) { row.split('').forEach(function (ch, i) { if (ch !== '.') put(g, x0 + i, y0 + j, map ? map[ch] || ch : ch); }); }); };
   const tHW = function (y) { return y < 19 ? 6 : y < 20 ? 8 : y < 25 ? 9 - (y < 21 ? 0 : 1) : y < 27 ? 7 : y < 30 ? 6 : y < 33 ? 5 : y < 37 ? 6 : y < 41 ? 7 : 8; };
   function mannequin(g) {
     for (let y = 6; y <= 15; y++) { const t = (y - 10.5) / 5.2, h = Math.round(4.2 * Math.sqrt(Math.max(0, 1 - t * t))); if (h > 0) fs(g, y, h, 'kKj'); }
@@ -3112,125 +3155,200 @@ HxM.Atelie = (function () {
     for (let y = 41; y <= 76; y++) { put(g, 23, y, 'o'); put(g, 24, y, 'O'); }
     fs(g, 77, 8, 'oO_'); fs(g, 78, 7, 'oO_');
   }
+  function legs(g, c) { const m = c.acc.meias; if (!m) return; for (let y = 42; y <= 74; y++) [[20, 22], [25, 27]].forEach(function (r) { for (let x = r[0]; x <= r[1]; x++) put(g, x, y, m.id === 'listrada' && y % 4 < 2 ? 'M' : x === r[1] ? 'X' : 'x'); }); }
 
-  /* ================= Compose: camadas independentes ================= */
+  /* ================= Compose ================= */
   const CUT = { redondo: [3, 4, 4, 3, 2], v: [3, 3, 2, 2, 1, 1], quadrado: [4, 4, 4, 4] };
-  const covers = function (n) { return !!CUT[n]; };
-  const bHW = function (y) { return y < 19 ? 6 : y < 20 ? 8 : y < 25 ? 9 : y < 27 ? 8 : y < 30 ? 7 : 6; };
+  const covers = function (n) { return !!CUT[n]; }, noStraps = function (n) { return covers(n) || n === 'bardot' || n === 'assimetrico'; };
+  const bHW = function (y, c) { const h = y < 19 ? 6 : y < 20 ? 8 : y < 25 ? 9 : y < 27 ? 8 : y < 30 ? 7 : 6; return c && c.waistS === 'reta' && y >= 25 ? Math.max(h, 8) : h; };
   function bodice(g, c) {
-    const n = c.neck, top = covers(n) ? 18 : n === 'coracao' ? 20 : 21;
+    const n = c.neck, top = covers(n) || n === 'assimetrico' ? 18 : n === 'coracao' ? 20 : n === 'bardot' ? 19 : 21;
     for (let y = top; y <= WA; y++) {
-      const cut = CUT[n] && CUT[n][y - 18] || 0; let skip = null;
+      const cut = CUT[n] && CUT[n][y - 18] || 0; let skip = null, h = bHW(y, c);
+      if (n === 'bardot' && y <= 21) h = 10;
       if (cut) skip = function (x) { return x >= 24 - cut && x <= 23 + cut; };
       else if (n === 'coracao' && y <= 21) skip = function (x) { return y === 20 ? x >= 22 && x <= 25 : x >= 23 && x <= 24; };
-      fs(g, y, bHW(y), 'bsl', skip);
+      else if (n === 'assimetrico' && y < 21) skip = function (x) { return x > 20; };
+      fs(g, y, h, 'bsl', skip);
     }
   }
   function straps(g, c) {                              // alças só existem quando o decote deixa os ombros livres
-    if (covers(c.neck) || c.strap === 'sem') return;
-    const top = c.neck === 'coracao' ? 20 : 21;
-    if (c.strap === 'frente') { [[20, top - 1], [21, top - 2], [22, top - 3], [22, top - 4]].forEach(function (p) { sym(g, p[0], p[1], 's'); }); return; }
-    const xs = c.strap === 'fina' ? [19] : [18, 19, 20];
-    for (let y = 18; y < top; y++) xs.forEach(function (x) { sym(g, x, y, x === xs[0] ? 'l' : 'b'); });
+    if (noStraps(c.neck) || c.strap === 'sem') return; const top = c.neck === 'coracao' ? 20 : 21, s = c.strap;
+    if (s === 'frente') { [[20, top - 1], [21, top - 2], [22, top - 3], [22, top - 4]].forEach(function (p) { sym(g, p[0], p[1], 's'); }); return; }
+    const xs = s === 'fina' || s === 'cruzada' ? [19] : [18, 19, 20];
+    for (let y = 18; y < top; y++) xs.forEach(function (x) { const r = x === xs[0] ? 'l' : 'b'; if (s === 'assim') put(g, x, y, r); else sym(g, x, y, r); });
+    if (s === 'cruzada') for (let i = 0; i < 5; i++) { put(g, 20 + i, 21 + i, 's'); put(g, 27 - i, 21 + i, 's'); }
   }
   const SLV = {
     ombro: [[19, 30, 32], [20, 30, 33], [21, 30, 34], [22, 31, 34]],
     curta: [[19, 30, 32], [20, 30, 33], [21, 30, 34], [22, 30, 34], [23, 31, 35], [24, 31, 35], [25, 32, 35]],
     longa: Array.from({ length: 22 }, function (_, i) { return [19 + i, 31 + (i / 6 | 0), 33 + (i / 6 | 0) + (i < 3 ? 1 : 0)]; }),
-    bufante: [[19, 30, 32], [20, 30, 35], [21, 30, 36], [22, 30, 36], [23, 30, 36], [24, 31, 36], [25, 31, 35], [26, 32, 34], [27, 32, 34], [28, 32, 34]]
+    bufante: [[19, 30, 32], [20, 30, 35], [21, 30, 36], [22, 30, 36], [23, 30, 36], [24, 31, 36], [25, 31, 35], [26, 32, 34], [27, 32, 34], [28, 32, 34]],
+    sino: [[19, 30, 32], [20, 30, 33], [21, 31, 33], [22, 31, 34], [23, 31, 34], [24, 32, 35], [25, 32, 36], [26, 32, 37], [27, 33, 38], [28, 33, 39], [29, 33, 39]],
+    caida: [[22, 29, 35], [23, 30, 36], [24, 30, 36], [25, 31, 36], [26, 31, 35], [27, 32, 35]]
   };
-  function sleeves(g, c) {
-    (SLV[c.sleeve] || []).forEach(function (s) { for (let x = s[1]; x <= s[2]; x++) { put(g, x, s[0], x === s[2] ? 's' : 'b'); put(g, 47 - x, s[0], x === s[2] ? 'l' : 'b'); } });
-  }
-  const LEN = { curta: 15, midi: 25, longa: 33 };
+  SLV.transparente = SLV.longa;
+  function sleeves(g, c) { (SLV[c.sleeve] || []).forEach(function (s) { for (let x = s[1]; x <= s[2]; x++) { put(g, x, s[0], x === s[2] ? 'A' : 'a'); put(g, 47 - x, s[0], x === s[2] ? 'd' : 'a'); } }); }
+  const LEN = { micro: 9, curta: 15, acima: 20, midi: 25, longa: 33, chao: 41 };
+  const SHP = {
+    reta: function (t) { return 6 + 2 * t; }, rodada: function (t) { return 6 + 13 * Math.pow(t, .75); }, gode: function (t) { return 6 + 17 * Math.pow(t, .6); },
+    plissada: function (t) { return 6 + 9 * t; }, evase: function (t) { return 6 + 9.5 * t; }, assimetrica: function (t) { return 6 + 8 * t; },
+    sereia: function (t) { return t < .55 ? 7 - 2.4 * t / .55 : 4.6 + 9 * Math.pow((t - .55) / .45, 1.7); },
+    camadas: function (t) { const k = Math.min(2, Math.floor(t * 3)); return 6 + k * 3.4 + 2 * (t * 3 - k); }
+  };
   function skirt(g, c) {
-    const L = LEN[c.len], y0 = 33, bot = {};
-    const hwf = { reta: function (t) { return 6 + 2 * t; }, rodada: function (t) { return 6 + 13 * Math.pow(t, .75); }, plissada: function (t) { return 6 + 9 * t; }, assimetrica: function (t) { return 6 + 8 * t; } }[c.shape];
-    for (let y = y0; y <= y0 + L + 6 && y <= 71; y++) {
-      const t = Math.min(1, (y - y0) / L), h = Math.round(hwf(t));
+    const L = LEN[c.len], y0 = 33, bot = {}, s0 = c.waistS === 'reta' ? 8 : 6, hwf = SHP[c.shape], yLim = 73; let hEnd = 6, yMax = y0;
+    for (let y = y0; y <= y0 + L + 6 && y <= yLim; y++) {
+      const t = Math.min(1, (y - y0) / L), h = Math.round(hwf(t) + (s0 - 6) * (1 - t));
       for (let x = 24 - h; x <= 23 + h; x++) {
-        const off = c.shape === 'assimetrica' ? Math.round((x - 23.5) * .32) : c.shape === 'rodada' ? Math.round(Math.sin(x * .9)) : 0;
-        const hem = Math.min(71, y0 + L + off); if (y > hem) continue;
-        let r = 'b';
-        if (c.shape === 'plissada') r = x % 3 === 0 ? 's' : x % 3 === 1 ? 'l' : 'b';
-        else if (c.shape === 'rodada' && y > y0 + 3) r = Math.floor(((x - 23.5) / Math.max(h, 1)) * 3.2) % 2 ? 's' : 'b';
-        if (x === 23 + h) r = 's'; else if (x === 24 - h && r === 'b') r = 'l';
-        if (y === hem) r = 's';
-        put(g, x, y, r); bot[x] = Math.max(bot[x] || 0, y);
+        const off = c.shape === 'assimetrica' ? Math.round((x - 23.5) * .32) : c.shape === 'rodada' || c.shape === 'gode' ? Math.round(Math.sin(x * .9)) : 0;
+        const hem = Math.min(yLim, y0 + L + off); if (y > hem) continue;
+        const f = Math.floor(((x - 23.5) / Math.max(h, 1)) * (c.shape === 'gode' ? 5.5 : 3.2)); let r = 'c';
+        if (c.shape === 'plissada') r = x % 3 === 0 ? 'C' : x % 3 === 1 ? 'p' : 'c';
+        else if (c.shape === 'rodada' && y > y0 + 3) r = f % 2 ? 'C' : 'c';
+        else if (c.shape === 'gode' && y > y0 + 2) r = f % 2 ? 'C' : f % 4 === 0 ? 'p' : 'c';
+        else if (c.shape === 'evase') r = x === 24 + Math.round(h * .45) ? 'C' : x === 23 - Math.round(h * .45) ? 'p' : 'c';
+        else if (c.shape === 'camadas') { const k = [1, 2].map(function (i) { return y0 + Math.round(L * i / 3); }); r = k.indexOf(y) >= 0 ? 'C' : k.indexOf(y - 1) >= 0 ? 'p' : 'c'; }
+        if (x === 23 + h) r = 'C'; else if (x === 24 - h && r === 'c') r = 'p';
+        if (y === hem) r = 'C';
+        if (c.slit === 'sim' && y > y0 + Math.round(L * .4)) { if (x === 26 || x === 27) continue; if (x === 25) r = 'C'; if (x === 28) r = 'p'; }
+        put(g, x, y, r); bot[x] = Math.max(bot[x] || 0, y); yMax = Math.max(yMax, y); hEnd = h;
       }
     }
+    if (c.train === 'sim') for (let y = yMax - 1; y <= Math.min(76, yMax + 3); y++) for (let x = 24 - hEnd - 4; x <= 23 + hEnd + 4; x++) if (!g[y][x] && x >= 0 && x < W) put(g, x, y, (x + y) % 3 ? 'C' : 'c');
     return bot;
   }
-  const PAT = {                                        // devolve 0 (nada), 1 (cor de detalhe) ou 2 (miolo dourado)
+  function bustModel(g, c) {
+    const m = c.bust, on = function (x, y) { return isr(g, x, y, 'bsl'); };
+    if (m === 'estruturado') for (let y = 22; y <= 31; y++) { if (on(20, y)) put(g, 20, y, 's'); if (on(27, y)) put(g, 27, y, 's'); }
+    if (m === 'corset') { for (let y = 22; y <= 31; y++) { [19, 22, 25, 28].forEach(function (x) { if (on(x, y)) put(g, x, y, 's'); }); if (on(23, y)) put(g, y % 2 ? 24 : 23, y, 'G'); } }
+    if (m === 'drapeado') for (let y = 22; y <= 31; y++) for (let x = 16; x <= 31; x++) if (on(x, y)) { const q = (x + y) % 5; if (q === 0) put(g, x, y, 'l'); else if (q === 1) put(g, x, y, 's'); }
+    if (m === 'sobreposicao') for (let i = 0; i <= 10; i++) { if (on(19 + i, 22 + i)) put(g, 19 + i, 22 + i, 's'); if (on(20 + i, 22 + i)) put(g, 20 + i, 22 + i, 'l'); }
+    const d = c.bustDet;
+    if (d.indexOf('pregas') >= 0) [23, 25, 27].forEach(function (y) { [21, 22, 25, 26].forEach(function (x) { if (on(x, y)) put(g, x, y, 's'); }); });
+    if (d.indexOf('recortes') >= 0) for (let x = 17; x <= 30; x++) if (on(x, 27)) put(g, x, 27, 's');
+    if (d.indexOf('laco') >= 0) stamp(g, ['rr.rr', 'rrRrr', 'rr.rr'], 21, 22);
+    if (d.indexOf('aplicacoes') >= 0) [[20, 22], [27, 22], [23, 26], [24, 26], [19, 28], [28, 28]].forEach(function (p) { if (on(p[0], p[1])) put(g, p[0], p[1], 'G'); });
+  }
+
+  /* ----- tecidos: pequenas variações de textura/brilho por pixel (sem filtros) ----- */
+  const FX = {
+    algodao: function () { return -1; },
+    cetim: function (x, y, i) { return i !== 0 ? -1 : (x + y) % 8 < 2 ? 2 : (x + y) % 8 === 4 ? 1 : -1; },
+    seda: function (x, y, i) { return i === 0 && x % 6 === 0 && y % 3 ? 2 : -1; },
+    veludo: function (x, y, i) { return i === 0 && (x + y) % 2 ? 1 : i === 2 ? 0 : -1; },
+    tule: function (x, y, i) { return (x + y) % 2 ? 2 : i === 1 ? 0 : -1; },
+    renda: function (x, y, i) { return i !== 0 ? -1 : x % 4 === 1 && y % 4 === 1 ? 2 : x % 4 === 3 && y % 4 === 3 ? 1 : -1; },
+    linho: function (x, y, i) { return i !== 0 ? -1 : (x * 3 + y * 5) % 7 === 0 ? 1 : (x + y * 2) % 11 === 0 ? 2 : -1; },
+    organza: function (x, y, i) { return i !== 0 ? -1 : y % 5 === 0 ? 2 : x % 7 === 3 && y % 2 ? 1 : -1; }
+  };
+  const ZONE = { bodice: 'bsl', sleeves: 'aAd', skirt: 'cCp' };
+  function fabric(g, c) {
+    Object.keys(ZONE).forEach(function (z) {
+      const f = ZONE[z], fx = FX[z === 'sleeves' && c.sleeve === 'transparente' ? 'tule' : c.fab[z]]; if (fx === FX.algodao) return;
+      for (let y = SH; y < H; y++) for (let x = 0; x < W; x++) { const i = f.indexOf(g[y][x]); if (g[y][x] && i >= 0) { const n = fx(x, y, i); if (n >= 0) g[y][x] = f[n]; } }
+    });
+  }
+  /* ----- estampas: cada função devolve 0 (nada), 1 (cor da estampa) ou 2 (miolo dourado) ----- */
+  const cell = function (rows, x, y, alt) { const a = (x + ((y >> 3) & 1) * (alt ? 4 : 0)) % 8 - 1, b = y % 8 - 2; return a >= 0 && b >= 0 && b < rows.length && a < rows[0].length ? rows[b][a] : '0'; };
+  const PAT = {
     flores: function (x, y) { const a = (x + ((y >> 3) & 1) * 4) % 8, b = y % 8; return a === 3 && b === 3 ? 2 : ((a === 2 || a === 4) && b === 3) || (a === 3 && (b === 2 || b === 4)) ? 1 : 0; },
     listras: function (x) { return x % 6 < 2 ? 1 : 0; },
-    poas: function (x, y) { const a = (x + ((y >> 2) & 1) * 3) % 6; return a < 2 && y % 4 < 2 ? 1 : 0; }
+    poas: function (x, y) { const a = (x + ((y >> 2) & 1) * 3) % 6; return a < 2 && y % 4 < 2 ? 1 : 0; },
+    xadrez: function (x, y) { return (x % 8 < 4) !== (y % 8 < 4) ? 1 : 0; },
+    coracoes: function (x, y) { return cell(['01010', '11111', '01110', '00100'], x, y, 1) === '1' ? 1 : 0; },
+    estrelas: function (x, y) { return cell(['00100', '01110', '11111', '01110', '10001'], x, y, 1) === '1' ? 1 : 0; },
+    lacos: function (x, y) { const v = cell(['11011', '11211', '11011'], x, y, 1); return v === '2' ? 2 : v === '1' ? 1 : 0; },
+    arabescos: function (x, y) { const w = Math.round(Math.sin(x * .6) * 2.5); return (y + w) % 6 === 0 || (x % 6 === 3 && (y + w) % 6 === 3) ? 1 : 0; },
+    geometrica: function (x, y) { return Math.abs(x % 8 - 4) + Math.abs(y % 8 - 4) === 3 ? 1 : 0; }
   };
-  function pattern(g, c) {                             // troca só o papel do pixel: preserva sombra, luz e nitidez
-    const f = PAT[c.pattern]; if (!f) return; const m = { b: 'q', s: 'Q', l: 'L' };
-    for (let y = SH; y < H; y++) for (let x = 0; x < W; x++) { const r = g[y][x]; if (m[r]) { const v = f(x, y); if (v) g[y][x] = v === 2 ? 'G' : m[r]; } }
+  function pattern(g, c) {                             // troca só o papel do pixel: sombra e luz permanecem
+    const f = PAT[c.pat.id]; if (!f) return; const zs = c.pat.zone === 'all' ? ['bodice', 'sleeves', 'skirt'] : [c.pat.zone], s = c.pat.scale;
+    zs.forEach(function (z) { const fm = ZONE[z]; for (let y = SH; y < H; y++) for (let x = 0; x < W; x++) { const i = fm.indexOf(g[y][x]); if (g[y][x] && i >= 0) { const v = f(s === 2 ? x >> 1 : x, s === 2 ? y >> 1 : y); if (v) g[y][x] = v === 2 ? 'G' : '678'[i]; } } });
   }
   const BOW = ['.qq.qq.', 'qLQqQLq', '.qqQqq.', '..q.q..', '.q...q.'];
   function waist(g, c) {
-    const w = c.waist;
-    if (w === 'faixa') for (let y = 30; y <= 32; y++) fs(g, y, 6, 'qQL');
-    if (w === 'cinto' || w === 'laco') fs(g, 31, 6, 'qQL');
-    if (w === 'cinto') [23, 24].forEach(function (x) { put(g, x, 31, 'G'); put(g, x, 32, 'G'); });
-    if (w === 'laco') BOW.forEach(function (row, j) { row.split('').forEach(function (ch, i) { if (ch !== '.') put(g, 26 + i, 29 + j, ch); }); });
+    const w = c.waist, y1 = c.waistH === 'alta' ? 27 : 31, row = function (y) { fs(g, y, bHW(y, c), 'qQL'); };
+    if (w === 'faixa') { row(y1 - 1); row(y1); row(y1 + 1); }
+    if (w === 'cinto' || w === 'laco' || w === 'lacoTras') row(y1);
+    if (w === 'cinto') [23, 24].forEach(function (x) { put(g, x, y1, 'G'); put(g, x, y1 + 1, 'G'); });
+    if (w === 'cintoLargo') { for (let y = y1 - 2; y <= y1 + 1; y++) row(y); for (let x = 22; x <= 25; x++) for (let y = y1 - 1; y <= y1; y++) put(g, x, y, 'G'); }
+    if (w === 'laco') stamp(g, BOW, 26, y1 - 2);
+    if (w === 'lacoTras') { sym(g, 29, y1, 'R'); for (let i = 0; i < 8; i++) { const x = 30 + Math.round(Math.sin(i * .9)); sym(g, x, y1 + 1 + i, i % 3 ? 'r' : 'R'); sym(g, x + 1, y1 + 1 + i, 'R'); } }
   }
   function details(g, c, bot) {
-    const d = c.details, L = LEN[c.len], y0 = 33, xs = Object.keys(bot).map(Number);
-    if (d.indexOf('babado') >= 0) xs.forEach(function (x) { const b = bot[x]; for (let y = b - 2; y <= b; y++) put(g, x, y, (x + y) % 4 < 2 ? 'l' : y === b ? 's' : 'b'); if (x % 4 < 3) put(g, x, b + 1, 's'); });
-    if (d.indexOf('renda') >= 0) xs.forEach(function (x) { const b = bot[x]; if (x % 2) put(g, x, b, 'W'); else put(g, x, b - 1, 'W'); if (x % 3 === 0) put(g, x, b + 1, 'W'); });
-    if (d.indexOf('botoes') >= 0) { for (let y = 22; y <= 31; y += 3) if (fab(g, 23, y)) put(g, 23, y, 'G'); for (let y = 37; y <= (bot[23] || 40) - 3; y += 4) put(g, 23, y, 'G'); }
-    if (d.indexOf('bordado') >= 0) { const y = y0 + Math.round(L * .55); for (let x = 8; x < 40; x++) { const yy = y + (x % 4 < 2 ? 0 : 1); if (fab(g, x, yy)) put(g, x, yy, 'q'); } }
-    if (d.indexOf('flores') >= 0) [[19, .3], [28, .55], [22, .8]].forEach(function (a) {
-      const x = a[0], y = y0 + Math.round(L * a[1]);
-      [[0, -1], [-1, 0], [1, 0], [0, 1]].forEach(function (o) { if (fab(g, x + o[0], y + o[1])) put(g, x + o[0], y + o[1], 'q'); }); if (fab(g, x, y)) put(g, x, y, 'G');
-    });
+    const d = c.details, L = LEN[c.len], y0 = 33, xs = Object.keys(bot).map(Number), has = function (k) { return d.indexOf(k) >= 0; };
+    if (has('babado')) xs.forEach(function (x) { const b = bot[x]; for (let y = b - 2; y <= b; y++) put(g, x, y, (x + y) % 4 < 2 ? 'p' : y === b ? 'C' : 'c'); if (x % 4 < 3) put(g, x, b + 1, 'C'); });
+    if (has('renda')) xs.forEach(function (x) { const b = bot[x]; if (x % 2) put(g, x, b, 'W'); else put(g, x, b - 1, 'W'); if (x % 3 === 0) put(g, x, b + 1, 'W'); });
+    if (has('barra')) xs.forEach(function (x) { const b = bot[x]; put(g, x, b - 3, 't'); put(g, x, b - 2, (x + b) % 4 < 2 ? 't' : 'T'); put(g, x, b - 1, (x + b) % 4 < 2 ? 'T' : 't'); put(g, x, b, 'T'); });
+    if (has('camadas')) xs.forEach(function (x) { const b = bot[x]; put(g, x, b + 1, x % 2 ? 'c' : 'p'); put(g, x, Math.min(76, b + 2), x % 4 < 2 ? 'C' : 'p'); });
+    if (has('perolas')) { xs.forEach(function (x) { if (x % 3 === 0) put(g, x, bot[x] - 1, 'W'); }); for (let x = 18; x <= 29; x += 3) put(g, x, 33, 'W'); }
+    if (has('pregas')) for (let x = 19; x <= 28; x += 3) for (let y = 34; y <= 38; y++) if (isr(g, x, y, 'cCp')) put(g, x, y, 'C');
+    if (has('costura')) for (let x = 17; x <= 30; x++) if (x % 2 && isr(g, x, 33, 'cCp')) put(g, x, 33, 'G');
+    if (has('botoes')) { for (let y = 22; y <= 31; y += 3) if (onFab(g, 23, y)) put(g, 23, y, 'G'); for (let y = 37; y <= (bot[23] || 40) - 3; y += 4) put(g, 23, y, 'G'); }
+    if (has('bordado')) { const y = y0 + Math.round(L * .55); for (let x = 8; x < 40; x++) { const yy = y + (x % 4 < 2 ? 0 : 1); if (onFab(g, x, yy)) put(g, x, yy, 't'); } }
+    if (has('flores')) [[19, .3], [28, .55], [22, .8]].forEach(function (a) { const x = a[0], y = y0 + Math.round(L * a[1]); [[0, -1], [-1, 0], [1, 0], [0, 1]].forEach(function (o) { if (onFab(g, x + o[0], y + o[1])) put(g, x + o[0], y + o[1], 'r'); }); if (onFab(g, x, y)) put(g, x, y, 'G'); });
+    if (has('laco')) [[29, 36], [15, 42]].forEach(function (p) { if (onFab(g, p[0] + 2, p[1] + 1)) stamp(g, ['rr.rr', 'rrRrr', 'rr.rr'], p[0], p[1]); });
   }
 
-  /* ================= Acc: acessórios independentes ================= */
+  /* ================= Acc ================= */
   function accs(g, c) {
-    const a = c.acc, px = function (list, r) { list.forEach(function (p) { put(g, p[0], p[1], r); }); };
+    const a = c.acc, px = function (l, r) { l.forEach(function (p) { put(g, p[0], p[1], p[2] || r); }); };
+    const box = function (x0, y0, w, h) { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) put(g, x, y, y === y0 ? 'i' : x === x0 + w - 1 || y === y0 + h - 1 ? 'H' : 'h'); };
+    if (a.luvas) for (let y = a.luvas.id === 'longa' ? 35 : 41; y <= 47; y++) for (let x = 34; x <= 36; x++) { put(g, x, y, x === 36 ? 'J' : x === 34 ? '9' : 'g'); put(g, 47 - x, y, x === 36 ? '9' : x === 34 ? 'J' : 'g'); }
+    if (a.luvas) sym(g, 33, 43, 'g');
+    if (a.pulseira) { const y0 = a.pulseira.id === 'larga' ? 40 : 42; for (let y = y0; y <= 43; y++) for (let x = 34; x <= 36; x++) sym(g, x, y, y === y0 ? '5' : y === 43 ? '4' : '3'); }
     if (a.sapatos) [0, 1].forEach(function (i) {
-      const s = a.sapatos.id, w = s === 'bota' ? 4 : s === 'salto' ? 5 : 6, x0 = i ? 25 : (s === 'bota' ? 19 : 23 - w), y0 = s === 'bota' ? 70 : s === 'salto' ? 74 : 75, y1 = s === 'salto' ? 76 : 77;
+      const s = a.sapatos.id, w = s === 'bota' ? 4 : s === 'salto' ? 5 : 6, x0 = i ? 25 : (s === 'bota' ? 19 : 23 - w);
+      if (s === 'sandalia') { for (let x = 0; x < 6; x++) put(g, 17 + x + i * 8, 77, 'E'); px([[0, 76], [1, 76], [4, 76], [5, 76]].map(function (p) { return [17 + p[0] + i * 8, p[1]]; }), 'e'); px([[18 + i * 8, 75, 'f'], [21 + i * 8, 75, 'f']]); return; }
+      const y0 = s === 'bota' ? 70 : s === 'salto' ? 74 : 75, y1 = s === 'salto' ? 76 : 77;
       for (let y = y0; y <= y1; y++) for (let x = 0; x < w; x++) put(g, x0 + x, y, y === y1 ? 'E' : y === y0 && s !== 'bota' ? 'f' : x === (i ? w - 1 : 0) && s === 'bota' ? 'E' : 'e');
       if (s === 'salto') { put(g, i ? x0 + w - 1 : x0, 77, 'E'); put(g, i ? x0 + w - 1 : x0, 78, 'E'); }
     });
     if (a.bolsa) {
-      const s = a.bolsa.id, box = function (x0, y0, w, h) { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) put(g, x, y, y === y0 ? 'i' : x === x0 + w - 1 || y === y0 + h - 1 ? 'H' : 'h'); };
-      if (s === 'pequena') { px([[33, 35], [34, 34], [35, 34], [36, 35]], 'H'); box(32, 36, 6, 6); px([[34, 38], [35, 38]], 'G'); }
+      const s = a.bolsa.id;
+      if (s === 'pequena' || s === 'decorada') { px([[33, 35], [34, 34], [35, 34], [36, 35]], 'H'); box(32, 36, 6, 6); px([[34, 38], [35, 38]], 'G'); if (s === 'decorada') px([[33, 40], [36, 40], [34, 36], [35, 36]], 'G'); }
       if (s === 'tote') { px([[32, 36], [32, 35], [33, 34], [36, 34], [37, 35], [37, 36]], 'H'); box(31, 37, 8, 10); }
       if (s === 'tiracolo') { for (let y = 19; y <= 35; y++) put(g, 30 + Math.round((y - 19) * 3 / 16), y, 'H'); box(32, 36, 6, 5); px([[34, 38], [35, 38]], 'G'); }
+      if (s === 'mao') { box(32, 40, 9, 4); px([[36, 41], [37, 41]], 'G'); }
     }
     if (a.colar) {
       const s = a.colar.id;
-      for (let k = 0; k <= 5; k++) { const y = 21 - Math.round(k * k * 3 / 25), r = s === 'perolas' && k % 2 ? 'W' : 'n'; put(g, 23 - k, y, r); put(g, 24 + k, y, r); }
+      if (s === 'gargantilha') { for (let x = 22; x <= 25; x++) put(g, x, 16, 'n'); px([[23, 17, 'W'], [24, 17, 'W']]); }
+      else for (let k = 0; k <= 5; k++) { const y = 21 - Math.round(k * k * 3 / 25), r = s === 'perolas' && k % 2 ? 'W' : 'n'; put(g, 23 - k, y, r); put(g, 24 + k, y, r); if (s === 'corrente') { const y2 = 27 - Math.round(k * k * 6 / 25); put(g, 23 - k, y2, 'N'); put(g, 24 + k, y2, 'N'); } }
       if (s === 'pingente') px([[23, 22], [24, 22], [23, 23], [24, 23]], 'G');
+      if (s === 'corrente') px([[23, 28], [24, 28], [23, 29], [24, 29]], 'G');
     }
-    if (a.brincos) { const s = a.brincos.id; (s === 'argola' ? [[19, 11, 'u'], [18, 12, 'u'], [20, 12, 'u'], [19, 13, 'u']] : s === 'gota' ? [[19, 11, 'u'], [19, 12, 'u'], [19, 13, 'U']] : [[19, 11, 'W'], [19, 12, 'W']]).forEach(function (p) { sym(g, p[0], p[1], p[2]); }); }
+    if (a.brincos) { const s = a.brincos.id; (s === 'argola' ? [[19, 11, 'u'], [18, 12, 'u'], [20, 12, 'u'], [19, 13, 'u']] : s === 'gota' ? [[19, 11, 'u'], [19, 12, 'u'], [19, 13, 'U']] : s === 'pendente' ? [[19, 11, 'u'], [19, 12, 'W'], [19, 13, 'u'], [19, 14, 'u'], [19, 15, 'G']] : [[19, 11, 'W'], [19, 12, 'W']]).forEach(function (p) { sym(g, p[0], p[1], p[2]); }); }
     if (a.laco) {
-      if (a.laco.id === 'laco') ['ww.ww', 'wwVww', 'ww.ww'].forEach(function (row, j) { row.split('').forEach(function (ch, i) { if (ch !== '.') put(g, 25 + i, 5 + j, ch); }); });
-      else { for (let x = 20; x <= 27; x++) put(g, x, 7 + Math.round(Math.pow((x - 23.5) / 4, 2) * 2), 'w'); px([[23, 6], [24, 6]], 'G'); }
+      const s = a.laco.id;
+      if (s === 'laco') stamp(g, ['ww.ww', 'wwVww', 'ww.ww'], 25, 5);
+      else if (s === 'tiara') { for (let x = 20; x <= 27; x++) put(g, x, 7 + Math.round(Math.pow((x - 23.5) / 4, 2) * 2), 'w'); px([[23, 6], [24, 6]], 'G'); }
+      else if (s === 'presilha') px([[27, 8, 'w'], [28, 8, 'w'], [28, 7, 'G']]);
+      else { px([[26, 8], [28, 8], [27, 7], [27, 9]], 'w'); put(g, 27, 8, 'G'); }
     }
     if (a.chapeu) {
-      if (a.chapeu.id === 'palha') { for (let y = 1; y <= 3; y++) fs(g, y, 5, 'zZy'); fs(g, 4, 5, 'ZZZ'); fs(g, 5, 11, 'zZy'); fs(g, 6, 9, 'zZy'); }
+      const s = a.chapeu.id;
+      if (s === 'palha' || s === 'sol') { for (let y = 1; y <= 3; y++) fs(g, y, 5, 'zZy'); fs(g, 4, 5, 'ZZZ'); fs(g, 5, s === 'sol' ? 13 : 11, 'zZy'); fs(g, 6, s === 'sol' ? 12 : 9, 'zZy'); }
       else { [[2, 3], [3, 6], [4, 8], [5, 8], [6, 5]].forEach(function (r) { fs(g, r[0], r[1], 'zZy'); }); px([[23, 1], [24, 1]], 'Z'); }
     }
   }
 
-  /* ================= Colors: papel → cor, desenho, PNG ================= */
+  /* ================= Colors ================= */
   function palette(c) {
-    const m = {}, set = function (f, h) { const q = fam(h); f.split('').forEach(function (r, i) { m[r] = q[i]; }); };
-    set('bsl', c.c1); set('qQL', c.c2); set('kKj', '#E2CDB0'); set('oO_', '#7A5A44');
+    const m = {}, set = function (f, h) { const q = fam(h); f.split('').forEach(function (r, i) { m[r] = q[i]; }); }, K = c.cols;
+    set('bsl', K.bodice); set('aAd', K.sleeves); set('cCp', K.skirt); set('qQL', K.waist); set('tTI', K.trim); set('rRB', K.bows);
+    set('kKj', '#E2CDB0'); set('oO_', '#7A5A44'); set('678', c.pat.soft ? mixc(c.pat.c, c.pat.zone === 'all' ? K.skirt : K[c.pat.zone], .5) : c.pat.c);
     Object.keys(ACC).forEach(function (k) { if (c.acc[k]) set(ACC[k].r, c.acc[k].c); });
     m.W = '#FFF6E8'; m.G = '#E8C16A'; return m;
   }
-  function paint(c) { const g = mk(); mannequin(g); const bot = skirt(g, c); bodice(g, c); sleeves(g, c); pattern(g, c); straps(g, c); waist(g, c); details(g, c, bot); accs(g, c); return g; }
+  function paint(c) {
+    const g = mk(); mannequin(g); legs(g, c); const bot = skirt(g, c); bodice(g, c); sleeves(g, c); fabric(g, c); pattern(g, c); straps(g, c);
+    bustModel(g, c); waist(g, c); details(g, c, bot); accs(g, c); return g;
+  }
   const colors = function (g, pal) { return g.map(function (row) { return row.map(function (r) { return r ? pal[r] || '' : ''; }); }); };
   function drawC(ctx, cg, k, ox, oy) { for (let y = 0; y < cg.length; y++) for (let x = 0; x < cg[y].length; x++) if (cg[y][x]) { ctx.fillStyle = cg[y][x]; ctx.fillRect(ox + x * k, oy + y * k, k, k); } }
-  function halve(cg) {                                  // 2×2 → 1 pixel (cor mais frequente), usado só nas miniaturas do cenário
+  function halve(cg) {                                  // 2×2 → 1 pixel (cor mais frequente), só nas miniaturas do cenário
     const out = [];
     for (let y = 0; y < cg.length; y += 2) { const row = []; for (let x = 0; x < cg[0].length; x += 2) { const n = {}; let t = 0, best = '';
       [cg[y][x], cg[y][x + 1], (cg[y + 1] || [])[x], (cg[y + 1] || [])[x + 1]].forEach(function (v) { if (v) { n[v] = (n[v] || 0) + 1; t++; if (!best || n[v] > n[best]) best = v; } });
@@ -3242,9 +3360,9 @@ HxM.Atelie = (function () {
   /* ================= Env: o ateliê (cenário em pixel art) ================= */
   const SW = 108, SHT = 108;
   function hang(R, x, c) {
-    const s = mix(c.c1, 0, .28), n = { curta: 6, midi: 9, longa: 12 }[c.len], f = { rodada: .7, plissada: .45 }[c.shape] || .2;
-    R(x + 2, 60, 2, 1, '#E8C16A'); R(x + 1, 61, 4, 1, '#E8C16A'); R(x + 1, 62, 4, 4, c.c1); if (c.sleeve !== 'sem') { R(x, 62, 1, 2, c.c1); R(x + 5, 62, 1, 2, c.c1); } R(x + 1, 65, 4, 1, c.c2);
-    for (let i = 0; i < n; i++) { const w = Math.min(9, 4 + Math.floor(i * f)); R(x + 3 - (w >> 1), 66 + i, w, 1, i % 3 === 2 ? s : c.c1); if (c.pattern !== 'liso' && i % 2 === 0) R(x + 3, 66 + i, 1, 1, c.c2); }
+    const K = c.cols, s = mix(K.skirt, 0, .28), n = { micro: 3, curta: 6, acima: 7, midi: 9, longa: 12, chao: 14 }[c.len], f = { rodada: .7, gode: .9, plissada: .45, evase: .5, camadas: .6, sereia: .55 }[c.shape] || .2;
+    R(x + 2, 60, 2, 1, '#E8C16A'); R(x + 1, 61, 4, 1, '#E8C16A'); R(x + 1, 62, 4, 4, K.bodice); if (c.sleeve !== 'sem') { R(x, 62, 1, 2, K.sleeves); R(x + 5, 62, 1, 2, K.sleeves); } R(x + 1, 65, 4, 1, K.waist);
+    for (let i = 0; i < n; i++) { const w = Math.min(9, 4 + Math.floor(i * f)); R(x + 3 - (w >> 1), 66 + i, w, 1, i % 3 === 2 ? s : K.skirt); if (c.pat.id !== 'liso' && i % 2 === 0) R(x + 3, 66 + i, 1, 1, c.pat.c); }
   }
   function scene(dusk, shown) {
     const cv = document.createElement('canvas'); cv.width = SW; cv.height = SHT; const x = cv.getContext('2d');
@@ -3277,6 +3395,7 @@ HxM.Atelie = (function () {
   let DB = { items: [], dusk: false }, loaded = false;
   function load() {
     loaded = true;
+    try { const raw = localStorage.getItem(LS); if (raw && !localStorage.getItem(LS + ':backup')) localStorage.setItem(LS + ':backup', raw); } catch (e) { /* sem backup */ }
     try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && Array.isArray(j.items)) DB = { dusk: !!j.dusk, items: j.items.filter(function (i) { return i && i.id; }).map(function (i) { return { id: String(i.id), name: String(i.name || 'Sem nome'), createdAt: +i.createdAt || Date.now(), updatedAt: +i.updatedAt || Date.now(), fav: !!i.fav, shown: !!i.shown, shownAt: +i.shownAt || 0, cfg: sane(i.cfg), img: typeof i.img === 'string' && /^data:image\/png/.test(i.img) ? i.img : '' }; }) }; } catch (e) { /* começa vazio */ }
   }
   function persist() { try { localStorage.setItem(LS, JSON.stringify(DB)); return true; } catch (e) { HxM.UI.toast('O navegador está sem espaço para guardar mais vestidos.'); return false; } }
@@ -3309,54 +3428,105 @@ HxM.Atelie = (function () {
     }
 
     /* ---------- editor ---------- */
-    const chip = function (a, at, l, on) { return '<button class="chip' + (on ? ' active' : '') + '" data-action="atelie:' + a + '" ' + at + '>' + l + '</button>'; };
+    const TABS = [['top', 'Cima'], ['waist', 'Cintura'], ['skirt', 'Saia'], ['det', 'Acabamentos'], ['fab', 'Tecidos'], ['color', 'Cores'], ['pat', 'Estampas'], ['acc', 'Acessórios']];
+    const SUB = { top: [['neck', 'Decote'], ['strap', 'Alças'], ['sleeve', 'Mangas'], ['bust', 'Busto'], ['bustDet', 'Detalhes']], waist: [['waist', 'Cintura'], ['waistH', 'Altura'], ['waistS', 'Corpete']], skirt: [['shape', 'Modelo'], ['len', 'Comprimento'], ['slit', 'Fenda e cauda']], fab: PARTS.slice(0, 3) };
+    const TABK = { top: { k: ['neck', 'strap', 'sleeve', 'bust', 'bustDet'], cols: ['bodice', 'sleeves'], fab: ['bodice', 'sleeves'] }, waist: { k: ['waist', 'waistH', 'waistS'], cols: ['waist'] }, skirt: { k: ['shape', 'len', 'slit', 'train'], cols: ['skirt'], fab: ['skirt'] },
+      det: { k: ['details'], cols: ['trim', 'bows'] }, fab: { fab: ['bodice', 'sleeves', 'skirt'] }, color: { cols: PARTS.map(function (p) { return p[0]; }) }, pat: { k: ['pat'] }, acc: { k: ['acc'] } };
+    const RECT = { neck: [10, 4, 28, 28], strap: [10, 4, 28, 28], bust: [8, 16, 32, 22], bustDet: [8, 16, 32, 22], sleeve: [4, 14, 40, 30], waist: [8, 20, 32, 22], waistH: [8, 20, 32, 22], waistS: [8, 16, 32, 30],
+      shape: [4, 32, 40, 42], len: [4, 32, 40, 42], slit: [4, 32, 40, 42], train: [4, 32, 40, 42], details: [4, 32, 40, 42], fabric: [8, 18, 32, 34], pattern: [8, 18, 32, 34],
+      sapatos: [8, 64, 32, 16], bolsa: [22, 28, 24, 24], colar: [10, 8, 28, 24], brincos: [10, 4, 28, 16], laco: [10, 0, 28, 16], chapeu: [4, 0, 40, 14], luvas: [26, 32, 22, 18], meias: [12, 44, 24, 34], pulseira: [26, 36, 22, 12] };
+    const clone = function (o) { return JSON.parse(JSON.stringify(o)); }, cache = {};
+    function part(c, t) { const s = TABK[t], o = { cols: {}, fab: {} }; (s.k || []).forEach(function (k) { o[k] = clone(c[k]); }); (s.cols || []).forEach(function (k) { o.cols[k] = c.cols[k]; }); (s.fab || []).forEach(function (k) { o.fab[k] = c.fab[k]; }); return o; }
+    function applyPart(c, t, o) { const s = TABK[t]; (s.k || []).forEach(function (k) { if (o[k] !== undefined) c[k] = clone(o[k]); }); (s.cols || []).forEach(function (k) { if (o.cols && o.cols[k]) c.cols[k] = o.cols[k]; }); (s.fab || []).forEach(function (k) { if (o.fab && o.fab[k]) c.fab[k] = o.fab[k]; }); }
+    function thumb(key, mut) {                           // prévia em pixel art da opção aplicada ao vestido atual (recortada)
+      const cc = clone(ed.cfg); mut(cc); const id = key + JSON.stringify(cc); if (cache[id]) return cache[id];
+      const r = RECT[key], cg = colors(paint(cc), palette(cc)).slice(r[1], r[1] + r[3]).map(function (row) { return row.slice(r[0], r[0] + r[2]); });
+      const cv = document.createElement('canvas'); cv.width = r[2]; cv.height = r[3]; drawC(cv.getContext('2d'), cg, 1, 0, 0);
+      if (Object.keys(cache).length > 500) Object.keys(cache).forEach(function (k) { delete cache[k]; }); return (cache[id] = cv.toDataURL());
+    }
+    const chip = function (a, at, l, on, cl) { return '<button class="chip ' + (cl || '') + (on ? ' active' : '') + '" data-action="atelie:' + a + '" ' + at + '>' + l + '</button>'; };
+    const pv = function (a, at, l, on, key, mut) { const r = RECT[key]; return '<button class="chip pv' + (on ? ' active' : '') + '" data-action="atelie:' + a + '" ' + at + '><img class="px" alt="" src="' + thumb(key, mut) + '" width="' + r[2] * 2 + '" height="' + r[3] * 2 + '"><span>' + l + '</span></button>'; };
     const sw = function (a, at, c, on) { return '<button class="sw s' + (on ? ' on' : '') + '" style="background:' + c + '" data-action="atelie:' + a + '" ' + at + ' aria-label="Cor ' + c + '"></button>'; };
     const grp = function (t, inner, note) { return '<div class="at-g"><b>' + t + '</b><div class="at-row">' + inner + '</div>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; };
-    const TABS = [['top', 'Cima'], ['waist', 'Cintura'], ['skirt', 'Saia'], ['det', 'Detalhes'], ['color', 'Cores'], ['pat', 'Estampas'], ['acc', 'Acessórios']];
+    const opts = function (k) { return OPT[k].map(function (o) { return pv('set', 'data-k="' + k + '" data-v="' + o[0] + '"', o[1], ed.cfg[k] === o[0], k, function (cc) { cc[k] = o[0]; }); }).join(''); };
+    const multi = function (k) { return OPT[k].map(function (o) { return pv('tog', 'data-k="' + k + '" data-v="' + o[0] + '"', o[1], ed.cfg[k].indexOf(o[0]) >= 0, k, function (cc) { cc[k] = [o[0]]; }); }).join(''); };
+    const swatches = function (a, at, cur) { return SWATCH.map(function (s) { return sw(a, at + ' data-v="' + s + '"', s, cur.toLowerCase() === s.toLowerCase()); }).join(''); };
+    const colorIn = function (path, v) { return '<input type="color" class="at-ci" data-ci="' + path + '" value="' + v + '" aria-label="Escolher cor">'; };
+    const favs = function () { const f = jget(FAVK, null) || {}; return { colors: Array.isArray(f.colors) ? f.colors.filter(function (x) { return HEX.test(x); }) : [], combos: Array.isArray(f.combos) ? f.combos : [] }; };
     function panel() {
-      const c = ed.cfg, set = function (k) { return OPT[k].map(function (o) { return chip('set', 'data-k="' + k + '" data-v="' + o[0] + '"', o[1], c[k] === o[0]); }).join(''); }; let h = '';
-      if (ed.tab === 'top') h = grp('Decote', set('neck')) + grp('Alças', set('strap'), covers(c.neck) ? 'Este decote já cobre os ombros; as alças aparecem nos decotes reto e coração.' : '') + grp('Mangas', set('sleeve'));
-      if (ed.tab === 'waist') h = grp('Cintura', set('waist'));
-      if (ed.tab === 'skirt') h = grp('Comprimento', set('len')) + grp('Forma', set('shape'));
-      if (ed.tab === 'det') h = grp('Detalhes (combine à vontade)', OPT.details.map(function (o) { return chip('tog', 'data-v="' + o[0] + '"', o[1], c.details.indexOf(o[0]) >= 0); }).join(''));
-      if (ed.tab === 'color') h = grp('Paletas', PALETTES.map(function (p, i) { return '<button class="chip pal" data-action="atelie:pal" data-i="' + i + '"><i style="background:' + p.a + '"></i><i style="background:' + p.b + '"></i>' + p.n + '</button>'; }).join('')) +
-        grp('Cor principal', SWATCH.map(function (s) { return sw('c1', 'data-v="' + s + '"', s, c.c1.toLowerCase() === s.toLowerCase()); }).join('') + '<input type="color" class="at-ci" data-ci="c1" value="' + c.c1 + '" aria-label="Escolher cor principal">') +
-        grp('Cor de detalhe', SWATCH.map(function (s) { return sw('c2', 'data-v="' + s + '"', s, c.c2.toLowerCase() === s.toLowerCase()); }).join('') + '<input type="color" class="at-ci" data-ci="c2" value="' + c.c2 + '" aria-label="Escolher cor de detalhe">', 'A cor de detalhe pinta faixas, cintos, laços e estampas.');
-      if (ed.tab === 'pat') h = grp('Estampa', set('pattern'), 'As estampas usam a cor de detalhe e mantêm cada pixel nítido.');
-      if (ed.tab === 'acc') {
-        const k = ed.acc, A = ACC[k], cur = c.acc[k];
-        h = grp('Acessório', Object.keys(ACC).map(function (q) { return chip('accsel', 'data-k="' + q + '"', ACC[q].l + (c.acc[q] ? ' ✓' : ''), q === k); }).join('')) +
-          grp(A.l, chip('acc', 'data-id=""', 'Nenhum', !cur) + A.o.map(function (o) { return chip('acc', 'data-id="' + o[0] + '"', o[1], cur && cur.id === o[0]); }).join('')) +
-          (cur ? grp('Cor', SWATCH.map(function (s) { return sw('acccolor', 'data-v="' + s + '"', s, cur.c.toLowerCase() === s.toLowerCase()); }).join('')) : '');
+      const c = ed.cfg, t = ed.tab, s = ed.sub[t], zn = { bodice: 'Corpete', sleeves: 'Mangas', skirt: 'Saia' }; let h = '';
+      if (SUB[t] || t === 'color') h += '<div class="at-sub">' + (t === 'color' ? PARTS.map(function (p) { return chip('sub', 'data-s="' + p[0] + '"', '<i class="dot" style="background:' + c.cols[p[0]] + '"></i>' + p[1], s === p[0], 'sm'); }).concat([chip('sub', 'data-s="fav"', '★ Favoritos', s === 'fav', 'sm')]).join('') : SUB[t].map(function (p) { return chip('sub', 'data-s="' + p[0] + '"', p[1], s === p[0], 'sm'); }).join('')) + '</div>';
+      if (t === 'top') h += s === 'neck' ? grp('Decote', opts('neck')) : s === 'strap' ? grp('Alças', opts('strap'), noStraps(c.neck) ? 'Este decote já cobre ou dispensa os ombros; as alças aparecem nos decotes reto e coração.' : '') : s === 'sleeve' ? grp('Mangas', opts('sleeve')) : s === 'bust' ? grp('Modelo do busto', opts('bust')) : grp('Detalhes do busto (combine à vontade)', multi('bustDet'));
+      if (t === 'waist') h += grp(s === 'waist' ? 'Cinto, faixa ou laço' : s === 'waistH' ? 'Altura da cintura' : 'Corpete', opts(s), s === 'waistS' ? 'Reta deixa o corpete e a saia em linha; marcada afina a cintura.' : '');
+      if (t === 'skirt') h += s === 'slit' ? grp('Fenda', opts('slit')) + grp('Cauda', opts('train')) : grp(s === 'shape' ? 'Modelo da saia' : 'Comprimento', opts(s));
+      if (t === 'det') h += grp('Acabamentos (combináveis)', multi('details'), 'As cores ficam em Cores › Acabamentos e Laços. Babados usam a cor da saia.');
+      if (t === 'fab') h += grp('Tecido: ' + zn[s], OPT.fabric.map(function (o) { return pv('fabset', 'data-z="' + s + '" data-v="' + o[0] + '"', o[1], c.fab[s] === o[0], 'fabric', function (cc) { cc.fab[s] = o[0]; }); }).join(''), s === 'sleeves' && c.sleeve === 'transparente' ? 'Mangas transparentes sempre usam efeito de tule.' : 'O tecido muda textura e brilho; as cores continuam suas.');
+      if (t === 'pat') h += grp('Estampa', OPT.pattern.map(function (o) { return pv('patset', 'data-f="id" data-v="' + o[0] + '"', o[1], c.pat.id === o[0], 'pattern', function (cc) { cc.pat.id = o[0]; }); }).join('')) +
+        grp('Onde aplicar', [['all', 'Vestido todo'], ['bodice', 'Corpete'], ['sleeves', 'Mangas'], ['skirt', 'Saia']].map(function (z) { return chip('patset', 'data-f="zone" data-v="' + z[0] + '"', z[1], c.pat.zone === z[0], 'sm'); }).join('')) +
+        grp('Escala e intensidade', [[1, 'Pequena'], [2, 'Grande']].map(function (z) { return chip('patset', 'data-f="scale" data-v="' + z[0] + '"', z[1], c.pat.scale === z[0], 'sm'); }).concat([[0, 'Forte'], [1, 'Suave']].map(function (z) { return chip('patset', 'data-f="soft" data-v="' + z[0] + '"', z[1], c.pat.soft === z[0], 'sm'); })).join('')) +
+        grp('Cor da estampa', swatches('patset', 'data-f="c"', c.pat.c) + colorIn('pat.c', c.pat.c));
+      if (t === 'color') {
+        const fv = favs();
+        h += grp('Paletas temáticas', THEMES.map(function (th, i) { return '<button class="chip pal" data-action="atelie:theme" data-i="' + i + '">' + ['bodice', 'skirt', 'waist'].map(function (p) { return '<i style="background:' + th.c[p] + '"></i>'; }).join('') + th.n + '</button>'; }).join(''));
+        if (s === 'fav') h += grp('Cores favoritas (aplicam em ' + PARTS.filter(function (p) { return p[0] === ed.part; })[0][1] + ')', fv.colors.map(function (x) { return sw('favapply', 'data-v="' + x + '"', x, false); }).join('') + chip('favcol', '', '★ Guardar cor atual', false, 'sm') + (fv.colors.length ? chip('favclear', '', 'Limpar', false, 'sm') : '')) +
+          grp('Combinações favoritas', fv.combos.map(function (cb, i) { return '<span class="at-fc"><button class="chip pv" data-action="atelie:comboapply" data-i="' + i + '"><img class="px" alt="" src="' + cb.img + '" width="40" height="78"><span>' + U.esc(cb.n) + '</span></button><button class="chip sm" data-action="atelie:combodel" data-i="' + i + '" aria-label="Remover">✕</button></span>'; }).join('') + chip('combosave', '', '★ Guardar este vestido', false, 'sm'));
+        else {
+          ed.part = s; const cur = c.cols[s];
+          h += grp('Cor: ' + PARTS.filter(function (p) { return p[0] === s; })[0][1], swatches('colset', '', cur) + colorIn('cols.' + s, cur)) +
+            grp('Copiar cor de', PARTS.filter(function (p) { return p[0] !== s; }).map(function (p) { return chip('colcopy', 'data-f="' + p[0] + '"', '<i class="dot" style="background:' + c.cols[p[0]] + '"></i>' + p[1], false, 'sm'); }).join('')) +
+            grp('Ações', chip('colall', '', 'Aplicar a todas as partes', false, 'sm') + chip('colreset', '', 'Restaurar esta parte', false, 'sm') + chip('colresetall', '', 'Restaurar todas', false, 'sm') + chip('favcol', '', '★ Favoritar cor', false, 'sm'));
+        }
       }
+      if (t === 'acc') {
+        const k = ed.acc, A2 = ACC[k], cur = c.acc[k];
+        h += grp('Acessório', Object.keys(ACC).map(function (q) { return chip('accsel', 'data-k="' + q + '"', ACC[q].l + (c.acc[q] ? ' ✓' : ''), q === k, 'sm'); }).join('')) +
+          grp(A2.l, chip('acc', 'data-id=""', 'Nenhum', !cur, 'sm') + A2.o.map(function (o) { return pv('acc', 'data-id="' + o[0] + '"', o[1], cur && cur.id === o[0], k, function (cc) { cc.acc[k] = { id: o[0], c: cur ? cur.c : '#7A3F2B' }; }); }).join('')) +
+          (cur ? grp('Cor', swatches('acccolor', '', cur.c) + colorIn('acc.' + k + '.c', cur.c)) : '');
+      }
+      const clip = jget(CLIPK, null);
+      h += '<div class="at-tools">' + chip('dice', '', '🎲 Sortear', false, 'sm') + chip('copy', '', 'Copiar parte', false, 'sm') + (clip && clip.t === t ? chip('paste', '', 'Colar parte', false, 'sm') : '') + chip('reset', '', 'Remover personalização', false, 'sm') + '</div>';
       $('at-panel').innerHTML = h;
-      $('at-tabs').innerHTML = TABS.map(function (t) { return '<button class="chip' + (ed.tab === t[0] ? ' active' : '') + '" data-action="atelie:tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
-      $('at-undo').disabled = !ed.hist.length;
+      $('at-tabs').innerHTML = TABS.map(function (q) { return '<button class="chip' + (ed.tab === q[0] ? ' active' : '') + '" data-action="atelie:tab" data-t="' + q[0] + '">' + q[1] + '</button>'; }).join('');
+      $('at-undo').disabled = !ed.hist.length; $('at-redo').disabled = !ed.redo.length;
     }
     function fit() {
       const st = $('at-stage'); if (!st) return; const r = st.getBoundingClientRect();
       ed.k = Math.max(2, Math.min(Math.floor((r.width - 8) / W), Math.floor((r.height - 8) / H), 8)); draw();
     }
     function draw() { const cv = $('at-cv'); if (!cv) return; cv.width = W * ed.k; cv.height = H * ed.k; drawC(cv.getContext('2d'), colors(paint(ed.cfg), palette(ed.cfg)), ed.k, 0, 0); cv.style.width = W * ed.k + 'px'; cv.style.height = H * ed.k + 'px'; }
-    function chg(fn) { ed.hist.push(JSON.stringify(ed.cfg)); if (ed.hist.length > 40) ed.hist.shift(); fn(ed.cfg); ed.cfg = sane(ed.cfg); draw(); panel(); }
+    function chg(fn) { ed.hist.push(JSON.stringify(ed.cfg)); if (ed.hist.length > 60) ed.hist.shift(); ed.redo = []; fn(ed.cfg); ed.cfg = sane(ed.cfg); draw(); panel(); }
     const dirty = function () { return JSON.stringify(ed.cfg) !== ed.saved; };
     function open(item, tab) {
       if (ed) return;
       const cfg = sane(item ? item.cfg : null);
-      ed = { id: item ? item.id : null, cfg: cfg, hist: [], saved: JSON.stringify(cfg), tab: tab || 'top', acc: 'sapatos', k: 4 };
+      ed = { id: item ? item.id : null, cfg: cfg, start: clone(cfg), hist: [], redo: [], saved: JSON.stringify(cfg), tab: tab || 'top', sub: { top: 'neck', waist: 'waist', skirt: 'shape', fab: 'bodice', color: 'bodice' }, acc: 'sapatos', part: 'bodice', k: 4 };
       const root = document.createElement('div'); root.className = 'studio'; root.id = 'at-ed';
-      root.innerHTML = '<div class="studio-in at-in"><div class="studio-top"><button class="icon-btn" data-action="atelie:close" aria-label="Fechar o ateliê">✕</button><input id="at-name" class="at-name" maxlength="40" placeholder="Nome do vestido" aria-label="Nome do vestido" value="' + U.esc(item ? item.name : '') + '"><div class="studio-tools"><button class="icon-btn" id="at-undo" data-action="atelie:undo" aria-label="Desfazer" disabled>↶</button><button class="icon-btn" data-action="atelie:surprise" aria-label="Surpreenda-me">🎲</button></div></div>' +
-        '<div class="at-stage" id="at-stage"><canvas id="at-cv" class="px" role="img" aria-label="Vestido no manequim"></canvas></div><div class="at-tabs" id="at-tabs"></div><div class="at-panel" id="at-panel"></div>' +
+      root.innerHTML = '<div class="studio-in at-in"><div class="studio-top at-top"><button class="icon-btn" data-action="atelie:close" aria-label="Fechar o ateliê">✕</button><input id="at-name" class="at-name" maxlength="40" placeholder="Nome do vestido" aria-label="Nome do vestido" value="' + U.esc(item ? item.name : '') + '"><div class="studio-tools"><button class="icon-btn" id="at-undo" data-action="atelie:undo" aria-label="Desfazer" disabled>↶</button><button class="icon-btn" id="at-redo" data-action="atelie:redo" aria-label="Refazer" disabled>↷</button><button class="icon-btn" data-action="atelie:preview" aria-label="Pré-visualizar">👁</button><button class="icon-btn" data-action="atelie:surprise" aria-label="Surpreenda-me">🎲</button></div></div>' +
+        '<div class="at-stage" id="at-stage" data-action="atelie:unpreview"><canvas id="at-cv" class="px" role="img" aria-label="Vestido no manequim"></canvas></div><div class="at-tabs" id="at-tabs"></div><div class="at-panel" id="at-panel"></div>' +
         '<div class="at-foot"><button class="btn block" data-action="atelie:save">' + (item ? 'Salvar alterações' : '🧵 Guardar no ateliê') + '</button></div></div>';
       document.getElementById('overlay-root').appendChild(root); document.body.classList.add('studio-open');
       panel(); requestAnimationFrame(fit);
     }
     function shut() { const el = $('at-ed'); if (el) el.remove(); document.body.classList.remove('studio-open'); ed = null; }
     function tryClose() { if (!ed) return; if (dirty()) UI.confirmBox('Sair sem guardar?', 'As mudanças deste vestido ainda não foram guardadas.', 'Sair sem guardar', shut); else shut(); }
-    document.addEventListener('input', function (e) { const t = e.target; if (!ed || !t.matches || !t.matches('[data-ci]')) return; if (!ed.pick) { ed.hist.push(JSON.stringify(ed.cfg)); ed.pick = 1; } ed.cfg[t.dataset.ci] = t.value; draw(); });
+    document.addEventListener('input', function (e) {
+      const t = e.target; if (!ed || !t.matches || !t.matches('[data-ci]')) return;
+      if (!ed.pick) { ed.hist.push(JSON.stringify(ed.cfg)); ed.redo = []; ed.pick = 1; }
+      const p = t.dataset.ci.split('.'); if (p.length === 2) ed.cfg[p[0]][p[1]] = t.value; else ed.cfg[p[0]][p[1]][p[2]] = t.value; draw();
+    });
     document.addEventListener('change', function (e) { if (ed && e.target.matches && e.target.matches('[data-ci]')) { ed.pick = 0; ed.cfg = sane(ed.cfg); panel(); } });
     document.addEventListener('hxm:section', function () { if (ed) tryClose(); });
-
+    const rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    function diceTab(c, t) {
+      const s = TABK[t]; if (t === 'color') { Object.assign(c.cols, rnd(THEMES).c); return; }
+      (s.k || []).forEach(function (k) {
+        if (k === 'acc') { c.acc = {}; Object.keys(ACC).forEach(function (q) { if (Math.random() < .45) c.acc[q] = { id: rnd(ACC[q].o)[0], c: rnd(SWATCH) }; }); }
+        else if (k === 'pat') { c.pat.id = rnd(OPT.pattern)[0]; c.pat.zone = rnd(['all', 'bodice', 'skirt', 'sleeves']); c.pat.scale = rnd([1, 2]); c.pat.c = rnd(SWATCH); }
+        else if (Array.isArray(c[k])) c[k] = OPT[k].filter(function () { return Math.random() < .3; }).map(function (o) { return o[0]; });
+        else c[k] = rnd(OPT[k])[0];
+      });
+      (s.cols || []).forEach(function (k) { c.cols[k] = rnd(SWATCH); }); (s.fab || []).forEach(function (k) { c.fab[k] = rnd(OPT.fabric)[0]; });
+    }
     /* ---------- vitrine / visualização ---------- */
     function viewItem(id) {
       const it = byId(id); if (!it) return;
@@ -3366,15 +3536,7 @@ HxM.Atelie = (function () {
         '<div class="btn-row"><button class="btn ghost" data-action="atelie:share" data-id="' + id + '">Compartilhar imagem</button><button class="btn danger" data-action="atelie:del" data-id="' + id + '">Excluir</button></div>',
         onMount: function () { const k = Math.max(2, Math.min(5, Math.floor(((window.innerHeight || 600) * .42) / H))), cv = $('at-vcv'); cv.width = W * k; cv.height = H * k; drawC(cv.getContext('2d'), colors(paint(it.cfg), palette(it.cfg)), k, 0, 0); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; } });
     }
-    const rand = function (a) { return a[Math.floor(Math.random() * a.length)]; };
-    function surprise() {
-      chg(function (c) {
-        ['neck', 'strap', 'sleeve', 'waist', 'len', 'shape', 'pattern'].forEach(function (k) { c[k] = rand(OPT[k])[0]; });
-        c.details = OPT.details.filter(function () { return Math.random() < .3; }).map(function (o) { return o[0]; });
-        const p = rand(PALETTES); c.c1 = p.a; c.c2 = p.b; c.acc = {};
-        Object.keys(ACC).forEach(function (k) { if (Math.random() < .45) c.acc[k] = { id: rand(ACC[k].o)[0], c: rand(SWATCH) }; });
-      });
-    }
+    const rand = rnd;
     function save() {
       const name = ($('at-name').value || '').trim() || 'Vestido sem nome', now = Date.now(); let it = ed.id && byId(ed.id);
       const img = canvasOf(ed.cfg, 2).toDataURL();
@@ -3399,10 +3561,29 @@ HxM.Atelie = (function () {
     }
     const A = {
       new: function () { open(null, 'top'); }, hot: function (el) { hot(el.dataset.k); }, filter: function (el) { state.filter = el.dataset.v; refresh(); },
-      view: function (el) { viewItem(el.dataset.id); }, close: tryClose, escape: tryClose, undo: function () { if (ed && ed.hist.length) { ed.cfg = sane(JSON.parse(ed.hist.pop())); draw(); panel(); } }, surprise: surprise, save: save,
-      tab: function (el) { ed.tab = el.dataset.t; panel(); }, set: function (el) { chg(function (c) { c[el.dataset.k] = el.dataset.v; }); },
-      tog: function (el) { chg(function (c) { const i = c.details.indexOf(el.dataset.v); if (i >= 0) c.details.splice(i, 1); else c.details.push(el.dataset.v); }); },
-      pal: function (el) { const p = PALETTES[+el.dataset.i]; chg(function (c) { c.c1 = p.a; c.c2 = p.b; }); }, c1: function (el) { chg(function (c) { c.c1 = el.dataset.v; }); }, c2: function (el) { chg(function (c) { c.c2 = el.dataset.v; }); },
+      view: function (el) { viewItem(el.dataset.id); }, close: tryClose, escape: tryClose, save: save,
+      undo: function () { if (ed && ed.hist.length) { ed.redo.push(JSON.stringify(ed.cfg)); ed.cfg = sane(JSON.parse(ed.hist.pop())); draw(); panel(); } },
+      redo: function () { if (ed && ed.redo.length) { ed.hist.push(JSON.stringify(ed.cfg)); ed.cfg = sane(JSON.parse(ed.redo.pop())); draw(); panel(); } },
+      surprise: function () { const all = TABS.map(function (q) { return q[0]; }), one = rnd(all); chg(function (c) { all.forEach(function (t) { if (t === one || Math.random() < .5) diceTab(c, t); }); }); },
+      dice: function () { const t = ed.tab; chg(function (c) { diceTab(c, t); }); }, tab: function (el) { ed.tab = el.dataset.t; panel(); }, sub: function (el) { ed.sub[ed.tab] = el.dataset.s; panel(); },
+      preview: function () { $('at-ed').classList.add('at-clean'); requestAnimationFrame(fit); }, unpreview: function () { const r = $('at-ed'); if (r && r.classList.contains('at-clean')) { r.classList.remove('at-clean'); requestAnimationFrame(fit); } },
+      set: function (el) { chg(function (c) { c[el.dataset.k] = el.dataset.v; }); },
+      tog: function (el) { chg(function (c) { const a = c[el.dataset.k], i = a.indexOf(el.dataset.v); if (i >= 0) a.splice(i, 1); else a.push(el.dataset.v); }); },
+      fabset: function (el) { chg(function (c) { c.fab[el.dataset.z] = el.dataset.v; }); },
+      patset: function (el) { const f = el.dataset.f, v = el.dataset.v; chg(function (c) { c.pat[f] = f === 'scale' || f === 'soft' ? +v : v; }); },
+      theme: function (el) { const th = THEMES[+el.dataset.i]; chg(function (c) { Object.assign(c.cols, th.c); }); },
+      colset: function (el) { const p = ed.part; chg(function (c) { c.cols[p] = el.dataset.v; }); },
+      colcopy: function (el) { const p = ed.part, f = el.dataset.f; chg(function (c) { c.cols[p] = c.cols[f]; }); },
+      colall: function () { const v = ed.cfg.cols[ed.part]; chg(function (c) { Object.keys(c.cols).forEach(function (k) { c.cols[k] = v; }); }); },
+      colreset: function () { const p = ed.part; chg(function (c) { c.cols[p] = ed.start.cols[p]; }); }, colresetall: function () { chg(function (c) { c.cols = clone(ed.start.cols); }); },
+      favcol: function () { const f = favs(), v = ed.cfg.cols[ed.part]; if (f.colors.indexOf(v) < 0) f.colors.unshift(v); f.colors = f.colors.slice(0, 18); jset(FAVK, f); UI.toast('Cor guardada nos favoritos ★'); panel(); },
+      favapply: function (el) { const p = ed.part; chg(function (c) { c.cols[p] = el.dataset.v; }); }, favclear: function () { const f = favs(); f.colors = []; jset(FAVK, f); panel(); },
+      combosave: function () { const f = favs(); f.combos.unshift({ n: ($('at-name').value || '').trim().slice(0, 14) || 'Combinação ' + (f.combos.length + 1), cfg: clone(ed.cfg), img: canvasOf(ed.cfg, 1).toDataURL() }); f.combos = f.combos.slice(0, 8); if (jset(FAVK, f)) UI.toast('Combinação guardada ★'); panel(); },
+      comboapply: function (el) { const cb = favs().combos[+el.dataset.i]; if (cb) chg(function (c) { Object.assign(c, sane(cb.cfg)); }); },
+      combodel: function (el) { const f = favs(); f.combos.splice(+el.dataset.i, 1); jset(FAVK, f); panel(); },
+      copy: function () { jset(CLIPK, { t: ed.tab, o: part(ed.cfg, ed.tab) }); UI.toast('Parte copiada: cole em qualquer vestido'); panel(); },
+      paste: function () { const cl = jget(CLIPK, null), t = ed.tab; if (cl && cl.t === t) chg(function (c) { applyPart(c, t, cl.o); }); },
+      reset: function () { const t = ed.tab; chg(function (c) { applyPart(c, t, part(DEF(), t)); }); },
       accsel: function (el) { ed.acc = el.dataset.k; panel(); },
       acc: function (el) { const k = ed.acc, id = el.dataset.id; chg(function (c) { if (!id) delete c.acc[k]; else c.acc[k] = { id: id, c: c.acc[k] ? c.acc[k].c : '#7A3F2B' }; }); },
       acccolor: function (el) { const k = ed.acc; chg(function (c) { if (c.acc[k]) c.acc[k].c = el.dataset.v; }); },
@@ -3416,7 +3597,7 @@ HxM.Atelie = (function () {
     return { render: render, actions: A };
   })();
 
-  return { view: view, paint: paint, sane: sane, OPT: OPT };
+  return { view: view, paint: paint, sane: sane, OPT: OPT, cg: function (c) { const q = sane(c); return colors(paint(q), palette(q)); } };
 })();
 HxM.views = HxM.views || {};
 HxM.views.atelie = HxM.Atelie.view;
