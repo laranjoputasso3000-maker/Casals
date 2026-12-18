@@ -508,6 +508,7 @@ body.studio-open .toast-hide { display: none; }
 .at-tools { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--line); margin-top: 4px; }
 .at-fc { display: inline-flex; align-items: flex-start; gap: 2px; } .at-fc img { width: 40px; height: 78px; }
 .at-tabs .chip { flex: none; } .icon-btn:disabled { opacity: .35; }
+.fl { font-style: normal; opacity: .85; margin-left: 2px; }
 .at-frb { margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid var(--sec); }
 .at-frb small { font-weight: 400; color: var(--muted); font-size: .72rem; }
 .chip.frm { background: linear-gradient(135deg, #5b4a7a, #3b2c55) !important; color: #F3E6C4 !important; font-weight: 700; }
@@ -3112,7 +3113,7 @@ HxM.Atelie = (function () {
 
   /* ================= Catalog ================= */
   const OPT = {
-    neck: [['reto', 'Reto'], ['coracao', 'Coração'], ['redondo', 'Redondo'], ['v', 'Em V'], ['quadrado', 'Quadrado'], ['assimetrico', 'Assimétrico'], ['bardot', 'Ombro a ombro']],
+    neck: [['reto', 'Reto'], ['coracao', 'Coração'], ['redondo', 'Redondo'], ['v', 'Em V'], ['quadrado', 'Quadrado'], ['assimetrico', 'Assimétrico'], ['bardot', 'Ombro a ombro'], ['amplo', 'Redondo amplo'], ['vfundo', 'V profundo'], ['alto', 'Alto']],
     strap: [['sem', 'Sem alças'], ['fina', 'Finas'], ['larga', 'Largas'], ['cruzada', 'Cruzadas'], ['assim', 'Assimétrica'], ['frente', 'Frente-única']],
     sleeve: [['sem', 'Sem mangas'], ['ombro', 'Ombro'], ['curta', 'Curtas'], ['longa', 'Longas'], ['bufante', 'Bufantes'], ['sino', 'Sino'], ['caida', 'Ombro caído'], ['transparente', 'Transparentes']],
     bust: [['simples', 'Simples'], ['estruturado', 'Estruturado'], ['corset', 'Corset'], ['drapeado', 'Drapeado'], ['sobreposicao', 'Sobreposição']],
@@ -3165,10 +3166,22 @@ HxM.Atelie = (function () {
     o.details = list(o.details, 'details'); o.bustDet = list(o.bustDet, 'bustDet');
     const d = DEF(); o.cols = Object.assign({}, d.cols, o.cols); Object.keys(d.cols).forEach(function (k) { if (!HEX.test(o.cols[k])) o.cols[k] = d.cols[k]; });
     o.fab = Object.assign({}, d.fab, o.fab); Object.keys(d.fab).forEach(function (k) { if (!has('fabric', o.fab[k])) o.fab[k] = d.fab[k]; });
-    const p = Object.assign({}, d.pat, o.pat); if (!has('pattern', p.id)) p.id = 'liso'; if (['all', 'bodice', 'sleeves', 'skirt'].indexOf(p.zone) < 0) p.zone = 'all';
+    const p = Object.assign({}, d.pat, o.pat); if (!has('pattern', p.id)) p.id = 'liso'; if (['all', 'dress', 'bodice', 'sleeves', 'skirt'].indexOf(p.zone) < 0) p.zone = 'all';
     p.scale = +p.scale === 2 ? 2 : 1; p.soft = p.soft ? 1 : 0; if (!HEX.test(p.c)) p.c = d.pat.c; o.pat = p;
     const acc = {}; Object.keys(ACC).forEach(function (k) { const a = o.acc && o.acc[k]; if (a && ACC[k].o.some(function (x) { return x[0] === a.id; })) acc[k] = { id: a.id, c: HEX.test(a.c) ? a.c : '#7A3F2B' }; });
-    o.acc = acc; o.fr = FR.sane(o.fr); return o;
+    o.acc = acc; o.fr = FR.sane(o.fr); migrate(o); return o;
+  }
+  /* Vestidos antigos com peça inferior histórica (F.u = côte-hardie / cotte): viram corpete + mangas + saia históricos DO MESMO vestido,
+     com as cores, tecidos e estampas indo para os campos normais (cols / fab / pat). Nada é perdido; só deixa de existir um "modo" à parte. */
+  function migrate(c) {
+    const F = c.fr; if (F.u !== 'cote' && F.u !== 'cotte') return;
+    const u = F.u, gu = F.gu, K = F.cols, pu = F.pat.un, ps = F.pat.us, on = function (p) { return p.id !== 'liso'; }, same = function (a, b) { return a.id === b.id && a.c === b.c && a.s === b.s && a.soft === b.soft; };
+    F.src = { b: u, m: 'fr', s: u, w: 'fr' }; F.u = 'atual';
+    c.neck = gu.nk; c.waistH = gu.wh; c.strap = 'sem'; c.sleeve = 'sem'; c.waist = 'simples'; c.bust = 'simples'; c.bustDet = []; c.details = []; c.slit = 'nao'; c.train = 'nao';
+    c.cols.bodice = c.cols.skirt = K.un; c.cols.sleeves = K.us;
+    c.fab.bodice = c.fab.skirt = F.fab.un; c.fab.sleeves = F.fab.us;
+    const q = on(pu) ? pu : on(ps) ? ps : null, zone = on(pu) && on(ps) ? (same(pu, ps) ? 'all' : 'dress') : on(pu) ? 'dress' : on(ps) ? 'sleeves' : 'all';
+    c.pat = q ? { id: q.id, zone: zone, scale: q.s === 2 ? 2 : 1, soft: q.soft ? 1 : 0, c: q.c } : { id: 'liso', zone: 'all', scale: 1, soft: 0, c: c.pat.c };
   }
 
   /* ================= Sprites ================= */
@@ -3190,7 +3203,7 @@ HxM.Atelie = (function () {
   function legs(g, c) { const m = c.acc.meias; if (!m) return; for (let y = 42; y <= 74; y++) [[20, 22], [25, 27]].forEach(function (r) { for (let x = r[0]; x <= r[1]; x++) put(g, x, y, m.id === 'listrada' && y % 4 < 2 ? 'M' : x === r[1] ? 'X' : 'x'); }); }
 
   /* ================= Compose ================= */
-  const CUT = { redondo: [3, 4, 4, 3, 2], v: [3, 3, 2, 2, 1, 1], quadrado: [4, 4, 4, 4] };
+  const CUT = { redondo: [3, 4, 4, 3, 2], v: [3, 3, 2, 2, 1, 1], quadrado: [4, 4, 4, 4], amplo: [5, 6, 6, 6, 5, 4, 2], vfundo: [5, 5, 5, 4, 4, 4, 3, 3, 2, 2, 1, 1], alto: [] };
   const covers = function (n) { return !!CUT[n]; }, noStraps = function (n) { return covers(n) || n === 'bardot' || n === 'assimetrico'; };
   const bHW = function (y, c) { const h = y < 19 ? 6 : y < 20 ? 8 : y < 25 ? 9 : y < 27 ? 8 : y < 30 ? 7 : 6; return c && c.waistS === 'reta' && y >= 25 ? Math.max(h, 8) : h; };
   function bodice(g, c) {
@@ -3276,9 +3289,10 @@ HxM.Atelie = (function () {
   };
   const ZONE = { bodice: 'bsl', sleeves: 'aAd', skirt: 'cCp' };
   function fabric(g, c) {
+    const S = c.fr.src, hist = { bodice: S.b !== 'atual', sleeves: S.m === 'fr', skirt: S.s !== 'atual' };   // peças históricas mantêm o veludo denso e fosco delas
     Object.keys(ZONE).forEach(function (z) {
-      const f = ZONE[z], fx = FX[z === 'sleeves' && c.sleeve === 'transparente' ? 'tule' : c.fab[z]]; if (fx === FX.algodao) return;
-      for (let y = SH; y < H; y++) for (let x = 0; x < W; x++) { const r = g[y + g.o], i = f.indexOf(r[x]); if (r[x] && i >= 0) { const n = fx(x, y, i); if (n >= 0) r[x] = n === 3 ? 'G' : f[n]; } }
+      const f = ZONE[z], k = z === 'sleeves' && c.sleeve === 'transparente' && !hist.sleeves ? 'tule' : c.fab[z], fx = k === 'veludo' && hist[z] ? FR.FXV : FX[k]; if (!fx || fx === FX.algodao) return;
+      for (let y = -g.o; y < H; y++) for (let x = 0; x < W; x++) { const r = g[y + g.o], i = f.indexOf(r[x]); if (r[x] && i >= 0) { const n = fx(x, y, i); if (n >= 0) r[x] = n === 3 ? 'G' : f[n]; } }
     });
   }
   /* ----- estampas: cada função devolve 0 (nada), 1 (cor da estampa) ou 2 (miolo dourado) ----- */
@@ -3295,12 +3309,12 @@ HxM.Atelie = (function () {
     geometrica: function (x, y) { return Math.abs(x % 8 - 4) + Math.abs(y % 8 - 4) === 3 ? 1 : 0; }
   };
   function pattern(g, c) {                             // troca só o papel do pixel: sombra e luz permanecem
-    const f = PAT[c.pat.id]; if (!f) return; const zs = c.pat.zone === 'all' ? ['bodice', 'sleeves', 'skirt'] : [c.pat.zone], s = c.pat.scale;
-    zs.forEach(function (z) { const fm = ZONE[z]; for (let y = SH; y < H; y++) for (let x = 0; x < W; x++) { const r = g[y + g.o], i = fm.indexOf(r[x]); if (r[x] && i >= 0) { const v = f(s === 2 ? x >> 1 : x, s === 2 ? y >> 1 : y); if (v) r[x] = v === 2 ? 'G' : v >= 3 ? FR.mf(v) : '678'[i]; } } });
+    const f = PAT[c.pat.id]; if (!f) return; const zs = c.pat.zone === 'all' ? ['bodice', 'sleeves', 'skirt'] : c.pat.zone === 'dress' ? ['bodice', 'skirt'] : [c.pat.zone], s = c.pat.scale;
+    zs.forEach(function (z) { const fm = ZONE[z]; for (let y = -g.o; y < H; y++) for (let x = 0; x < W; x++) { const r = g[y + g.o], i = fm.indexOf(r[x]); if (r[x] && i >= 0) { const v = f(s === 2 ? x >> 1 : x, s === 2 ? y >> 1 : y); if (v) r[x] = v === 2 ? 'G' : v >= 3 ? FR.mf(v) : '678'[i]; } } });
   }
   const BOW = ['.qq.qq.', 'qLQqQLq', '.qqQqq.', '..q.q..', '.q...q.'];
-  function waist(g, c) {
-    const w = c.waist, y1 = c.waistH === 'alta' ? 27 : 31, row = function (y) { fs(g, y, bHW(y, c), 'qQL'); };
+  function waist(g, c, ext) {
+    const w = c.waist, y1 = c.waistH === 'alta' ? 27 : 31, row = function (y) { fs(g, y, ext && ext[y] ? 24 - ext[y][0] : bHW(y, c), 'qQL'); };
     if (w === 'faixa') { row(y1 - 1); row(y1); row(y1 + 1); }
     if (w === 'cinto' || w === 'laco' || w === 'lacoTras') row(y1);
     if (w === 'cinto') [23, 24].forEach(function (x) { put(g, x, y1, 'G'); put(g, x, y1 + 1, 'G'); });
@@ -3386,12 +3400,13 @@ HxM.Atelie = (function () {
     const GD = function (m) { return Object.assign(GBASE(), GMOD[m] || {}); };
     const PAT0 = function (c) { return { id: 'liso', c: c || '#E8C16A', s: 1, soft: 0 }; };
     const DEFFR = function () {
-      return { chem: 0, cn: 'redondo', u: 'atual', o: 'nenhuma', gu: GD('cote'), go: GD('houppelande'),
+      return { chem: 0, cn: 'redondo', u: 'atual', o: 'nenhuma', src: { b: 'atual', m: 'atual', s: 'atual', w: 'atual' }, gu: GD('cote'), go: GD('houppelande'),
         fab: { chem: 'linho', un: 'la', us: 'la', ov: 'veludo', os: 'veludo', li: 'seda' },
         pat: { un: PAT0(), us: PAT0(), ov: PAT0(), os: PAT0(), li: PAT0() }, fur: 'arminho', furc: '', emb: [], embs: 'ouro',
         head: { hat: 'nenhum', nk: 'nenhum', vm: 'nenhum', vl: 'cintura', vp: 'tras', vt: 0, hair: 'nenhum', hnet: 0, hadorn: 0 },
         cols: { chem: '#F6EBD0', un: '#6E1422', us: '#6E1422', ov: '#8C1A2B', os: '#8C1A2B', li: '#E9C77A', emb: '#E8C16A', vei: '#FFF6E8', hat: '#8C1A2B', hair: '#5A3A2A' } };
     };
+    const BODS = ['atual', 'cote', 'cotte', 'houppelande', 'robe', 'franco'];     // peças que podem ser corpete ou saia do vestido principal (surcot e ouvert só existem como camada exterior)
     const pk = function (k, v, d) { return has(k, v) ? v : d; };
     function saneG(s, d) {
       s = s && typeof s === 'object' ? s : {}; const o = Object.assign({}, d);
@@ -3401,6 +3416,7 @@ HxM.Atelie = (function () {
     function sane(src) {
       const D = DEFFR(), s = src && typeof src === 'object' ? src : {}, o = D;
       o.chem = s.chem ? 1 : 0; o.cn = pk('Fcn', s.cn, D.cn); o.u = pk('Fu', s.u, D.u); o.o = pk('Fo', s.o, D.o);
+      const sr = s.src && typeof s.src === 'object' ? s.src : {}; o.src = { b: BODS.indexOf(sr.b) >= 0 ? sr.b : 'atual', m: sr.m === 'fr' ? 'fr' : 'atual', s: BODS.indexOf(sr.s) >= 0 ? sr.s : 'atual', w: sr.w === 'fr' ? 'fr' : 'atual' };
       o.gu = saneG(s.gu, GD(o.u === 'cotte' ? 'cotte' : 'cote')); o.go = saneG(s.go, GD(o.o !== 'nenhuma' ? o.o : 'houppelande'));
       const f = s.fab && typeof s.fab === 'object' ? s.fab : {}; Object.keys(D.fab).forEach(function (k) { o.fab[k] = pk('fabric', f[k], D.fab[k]); });
       const p = s.pat && typeof s.pat === 'object' ? s.pat : {};
@@ -3618,7 +3634,7 @@ HxM.Atelie = (function () {
       if (G.tr !== 'nao') trainFr(g, { f: f, len: G.tr, yh: yh, hwE: Math.round(hwE), lining: forroV });
       // 2 · anáguas aparentes
       if (camadas) {
-        const pf = L === 'o' ? (F.u === 'atual' ? 'cCp' : F.u === 'nenhuma' ? (F.chem ? C.chem : C.un) : C.un) : (F.chem ? C.chem : f);
+        const pf = L === 'o' ? (F.u === 'atual' ? (skHist(c) ? C.un : 'cCp') : F.u === 'nenhuma' ? (F.chem ? C.chem : C.un) : C.un) : (F.chem ? C.chem : f);
         for (let k = 0; k < 4; k++) { const y = yh - 1 + k, hw = Math.round(hwE) + 1; for (let x = 24 - hw; x <= 23 + hw; x++) { if (k === 3 && x % 2) continue; put(g, x, y, pf[k === 3 || x === 24 - hw ? 1 : (x + k) % 5 === 0 ? 2 : 0]); } }
       }
       // 3 · saia
@@ -3645,6 +3661,44 @@ HxM.Atelie = (function () {
       belt(g, G, ge, out, F);
       // 8 · mangas (surcots não têm mangas)
       if (!ge.panel) sleevesFr(g, F, G, fsl, li, {});
+      return out;
+    }
+
+    /* ---------- peça de baixo por encaixes: cada parte (saia, corpete, mangas, cinto) vem do catálogo clássico OU do histórico ---------- */
+    const rsub = function (rs, a, b) { const o = []; rs.forEach(function (r) { if (b < r[0] || a > r[1]) o.push(r); else { if (a > r[0]) o.push([r[0], a - 1]); if (b < r[1]) o.push([b + 1, r[1]]); } }); return o; };
+    function skirtPhase(g, G, ge, f, pf, li, out) {
+      const yh = out.yh, hwE = ge.hwE + (G.ln === 'espalha' ? 2 : 0), camadas = G.sx.indexOf('camadas') >= 0, forroV = G.sx.indexOf('forroV') >= 0;
+      if (G.tr !== 'nao') trainFr(g, { f: f, len: G.tr, yh: yh, hwE: Math.round(hwE), lining: forroV });
+      if (camadas) for (let k = 0; k < 4; k++) { const y = yh - 1 + k, hw = Math.round(hwE) + 1; for (let x = 24 - hw; x <= 23 + hw; x++) { if (k === 3 && x % 2) continue; put(g, x, y, pf[k === 3 || x === 24 - hw ? 1 : (x + k) % 5 === 0 ? 2 : 0]); } }
+      const yEnd = camadas ? yh - 3 : yh;
+      skirtFr(g, { f: f, y0: ge.ys, yh: yEnd, hw0: ge.hw0, hwE: hwE, curve: ge.curve, nf: ge.nf, gat: ge.gat, ring: ge.ring, wv: G.ln === 'espalha' ? 1 : 0 }, out);
+      if (G.sx.indexOf('erguida') >= 0) hitch(g, out, f, li, yEnd);
+    }
+    function torsoPhase(g, G, ge, nk, f, out, end) {      // decotes clássicos (reto, coração, assimétrico, ombro a ombro) também valem em corpetes históricos
+      for (let y = 18; y < end; y++) {
+        const w0 = ge.tw(y); let w = w0, rs = [[24 - w, 23 + w]];
+        if (nk === 'reto') { if (y < 21) rs = []; }
+        else if (nk === 'coracao') { if (y < 20) rs = []; else if (y === 20) rs = rsub(rs, 22, 25); else if (y === 21) rs = rsub(rs, 23, 24); }
+        else if (nk === 'assimetrico') { if (y < 21) rs = rsub(rs, 21, 47); }
+        else if (nk === 'bardot') { if (y < 19) rs = []; else if (y <= 21) { w = Math.max(w, 10); rs = [[24 - w, 23 + w]]; } }
+        else { const cut = cutAt(nk, y); if (cut) rs = rsub(rs, 24 - cut, 23 + cut); }
+        let lo = 99, hi = -1;
+        rs.forEach(function (p) { if (p[1] >= p[0]) { seg(g, y, p[0], p[1], f, ge.nfT && y > 22 ? ge.nfT : 0, 0); lo = Math.min(lo, p[0]); hi = Math.max(hi, p[1]); } });
+        if (hi >= 0) out.ext[y] = [Math.min(lo, 24 - w0), Math.max(hi, 23 + w0)];
+      }
+    }
+    function under(g, c, cls) {      // cls: funções clássicas {skirt, bodice, sleeves}; devolve a borda da saia e a largura do corpete
+      const F = c.fr, S = F.src, G = Object.assign({}, F.gu, { nk: c.neck, wh: c.waistH }), li = C.li;
+      const frS = S.s !== 'atual', frB = S.b !== 'atual', frM = S.m === 'fr', frW = S.w === 'fr';
+      const out = { bot: {}, ext: {}, G: G, yh: YH[G.ln] || 75, frB: frB }, geS = frS ? geom(S.s, G) : null, geB = frB ? geom(S.b, G) : null; out.ge = geS || geB;
+      if (frS) skirtPhase(g, G, geS, 'cCp', F.chem ? C.chem : 'cCp', li, out); else out.bot = cls.skirt(g, c);
+      if (frB) {
+        torsoPhase(g, G, geB, c.neck, 'bsl', out, Math.max(geB.ys, frS ? geS.ys : 33));
+        bodiceDet(g, G, 'bsl', geB, out); neckwork(g, F, G, 'bsl', li, out); if (hasFr(G, 'frente')) frontFur(g, F, geB, out);
+      } else { cls.bodice(g, c); for (let y = 18; y <= WA; y++) { const h = bHW(y, c); out.ext[y] = [24 - h, 23 + h]; } }
+      if (frS) hemwork(g, F, G, 'cCp', li, out);
+      if (frW) belt(g, G, { yb: frB ? geB.yb : (c.waistH === 'alta' ? 27 : 31), panel: 0 }, out, F);
+      if (frM) sleevesFr(g, F, G, 'aAd', li, {}); else cls.sleeves(g, c);
       return out;
     }
 
@@ -3751,11 +3805,13 @@ HxM.Atelie = (function () {
     }
 
     /* ---------- passes de tecido e estampa (por região, como no ateliê clássico) ---------- */
+    const skHist = function (c) { return c.fr.u === 'atual' && c.fr.src.s !== 'atual'; };       // saia histórica no vestido principal: as anáguas da peça exterior seguem o tecido e a estampa dela
+    const unPat = function (c) { const p = c.pat; return ['all', 'dress', 'skirt'].indexOf(p.zone) >= 0 ? { id: p.id, c: p.c, s: p.scale, soft: p.soft } : { id: 'liso', c: p.c, s: 1, soft: 0 }; };
     const FZ = [['chem', C.chem], ['un', C.un], ['us', C.us], ['ov', C.ov], ['os', C.os], ['li', C.li]];
     function fabricFr(g, c) {
       const F = c.fr;
       FZ.forEach(function (z) {
-        const fx = F.fab[z[0]] === 'veludo' ? FXV : FX[F.fab[z[0]]]; if (!fx || fx === FX.algodao) return;
+        const fk = z[0] === 'un' && skHist(c) ? c.fab.skirt : F.fab[z[0]], fx = fk === 'veludo' ? FXV : FX[fk]; if (!fx || fx === FX.algodao) return;
         for (let r = 0; r < g.length; r++) for (let x = 0; x < W; x++) { const v = g[r][x]; if (v === '') continue; const i = z[1].indexOf(v); if (i >= 0) { const n = fx(x, r - g.o, i); if (n >= 0) g[r][x] = n === 3 ? 'G' : z[1][n]; } }
       });
     }
@@ -3763,7 +3819,7 @@ HxM.Atelie = (function () {
     function patternFr(g, c) {
       const F = c.fr;
       PZ.forEach(function (z) {
-        const p = F.pat[z[0]], fn = PAT[p.id]; if (!fn || p.id === 'liso') return;
+        const p = z[0] === 'un' && skHist(c) ? unPat(c) : F.pat[z[0]], fn = PAT[p.id]; if (!fn || p.id === 'liso') return;
         for (let r = 0; r < g.length; r++) for (let x = 0; x < W; x++) { const v = g[r][x]; if (v === '') continue; const i = z[1].indexOf(v); if (i >= 0) { const y = r - g.o, q = fn(p.s === 2 ? x >> 1 : x, p.s === 2 ? y >> 1 : y); if (q) g[r][x] = q === 2 ? 'G' : q >= 3 ? C.mf[q - 3] : z[2][i]; } }
       });
     }
@@ -3856,8 +3912,7 @@ HxM.Atelie = (function () {
     }
 
     /* ---------- acessórios medievais ---------- */
-    const beltY = function (c) { const F = c.fr, h = function (m, G) { return G.wh === 'alta' ? 26 : 31; };
-      return F.o !== 'nenhuma' ? h(F.o, F.go) : F.u === 'cote' || F.u === 'cotte' ? h(F.u, F.gu) : c.waistH === 'alta' ? 27 : 31; };
+    const beltY = function (c) { const F = c.fr; return F.o !== 'nenhuma' ? (F.go.wh === 'alta' ? 26 : 31) : F.u === 'atual' && F.src.b !== 'atual' ? (c.waistH === 'alta' ? 26 : 31) : c.waistH === 'alta' ? 27 : 31; };
     function line(g, x0, y0, x1, y1, fn) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) fn(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), i); }
     function accsFr(g, c) {
       const a = c.acc, yb = beltY(c);
@@ -3891,16 +3946,16 @@ HxM.Atelie = (function () {
     }
     function palette(m, c) {
       const F = c.fr, K = F.cols, set = function (f, h) { const q = fam(h); f.split('').forEach(function (r, i) { m[r] = q[i]; }); };
-      set(C.chem, K.chem); set(C.un, K.un); set(C.us, K.us); set(C.ov, K.ov); set(C.os, K.os); set(C.li, K.li); set(C.emb, K.emb); set(C.vei, K.vei); set(C.hat, K.hat); set(C.hair, K.hair);
+      set(C.chem, K.chem); set(C.un, skHist(c) ? c.cols.skirt : K.un); set(C.us, K.us); set(C.ov, K.ov); set(C.os, K.os); set(C.li, K.li); set(C.emb, K.emb); set(C.vei, K.vei); set(C.hat, K.hat); set(C.hair, K.hair);
       furColors(F).forEach(function (h, i) { m[C.fur[i]] = h; });
-      PZ.forEach(function (z) { const p = F.pat[z[0]]; set(z[2], p.soft ? mixc(p.c, K[z[0]], .5) : p.c); });
+      PZ.forEach(function (z) { const hs = z[0] === 'un' && skHist(c), p = hs ? unPat(c) : F.pat[z[0]]; set(z[2], p.soft ? mixc(p.c, hs ? c.cols.skirt : K[z[0]], .5) : p.c); });
       ['#6E9A67', '#C4465A', '#4F74B8', '#FFF6E8', '#F0C85A'].forEach(function (h, i) { m[C.mf[i]] = h; });
       ['#C43A55', '#3E5FB5'].forEach(function (h, i) { m[C.jw[i]] = h; });
     }
     function summary(c) {                                  // cores e proporções para o mini-vestido pendurado na vitrine
-      const F = c.fr; if (!active(c)) return null;
-      const o = F.o !== 'nenhuma', K = F.cols, sk = o ? K.ov : F.u === 'atual' ? c.cols.skirt : K.un;
-      return { bodice: o ? K.ov : F.u === 'atual' ? c.cols.bodice : K.un, sleeves: o ? K.os : K.us, skirt: sk, waist: c.cols.waist, len: 'chao', shape: o && F.o !== 'surcot' ? 'gode' : 'rodada' };
+      const F = c.fr, o = F.o !== 'nenhuma', frSk = F.u === 'atual' && F.src.s !== 'atual'; if (!o && !frSk) return null;
+      const K = F.cols;
+      return { bodice: o ? K.ov : c.cols.bodice, sleeves: o ? K.os : c.cols.sleeves, skirt: o ? K.ov : c.cols.skirt, waist: c.cols.waist, len: 'chao', shape: o && F.o !== 'surcot' ? 'gode' : 'rodada' };
     }
     const mf = function (v) { return C.mf[v - 3]; };
 
@@ -3908,8 +3963,8 @@ HxM.Atelie = (function () {
     function applyModel(c, m) {
       const F = c.fr;
       if (m === 'cote' || m === 'cotte') { F.u = m; F.gu = GD(m); } else { F.o = m; F.go = GD(m); }
-      if (m === 'franco' && F.u === 'atual') F.u = 'nenhuma';
-      c.fr = sane(F);
+      if (m === 'franco' && F.u === 'atual' && F.src.b === 'atual' && F.src.s === 'atual' && F.src.m === 'atual') F.u = 'nenhuma';
+      c.fr = sane(F); migrate(c);
     }
     const PAL = [
       { n: 'Vermelho e dourado', un: '#6E1422', ov: '#8C1A2B', li: '#E9C77A', emb: '#E8C16A', waist: '#D8B04A', trim: '#E8C16A', hat: '#8C1A2B', vei: '#FFF3E0' },
@@ -3924,6 +3979,7 @@ HxM.Atelie = (function () {
     ];
     function applyPalette(c, p) {
       const K = c.fr.cols; K.un = K.us = p.un; K.ov = K.os = p.ov; K.li = p.li; K.emb = p.emb; K.hat = p.hat; K.vei = p.vei; c.cols.waist = p.waist; c.cols.trim = p.trim;
+      if (c.fr.u === 'atual') { c.cols.bodice = c.cols.sleeves = c.cols.skirt = p.un; }
     }
     const mix2 = function (a, b) { return Object.assign({}, a, b); };
     const PRE = [
@@ -3947,10 +4003,11 @@ HxM.Atelie = (function () {
       c.fr = sane(n); applyPalette(c, PAL[p.pal]);
       c.acc = {}; Object.keys(p.acc || {}).forEach(function (k) { c.acc[k] = { id: p.acc[k], c: k === 'fcolar' || k === 'broche' ? '#E8C16A' : '#7A3F2B' }; });
       c.cols.waist = PAL[p.pal].waist; if (['coifa', 'touca'].indexOf(c.fr.head.hat) >= 0) c.fr.cols.hat = '#F2EBDD';
+      migrate(c);
     }
 
     return { C: C, def: DEFFR, sane: sane, active: active, top: top, back: backLayers, layers: layers, accs: accsFr, palette: palette, summary: summary, mf: mf, GD: GD, applyModel: applyModel,
-      PAL: PAL, applyPalette: applyPalette, PRE: PRE, applyPreset: applyPreset, FURS: FURS, furColors: furColors };
+      PAL: PAL, applyPalette: applyPalette, PRE: PRE, applyPreset: applyPreset, FURS: FURS, furColors: furColors, under: under, FXV: FXV, BODS: BODS };
   })();
 
   /* ================= Acc ================= */
@@ -4000,13 +4057,13 @@ HxM.Atelie = (function () {
   function palette(c) {
     const m = {}, set = function (f, h) { const q = fam(h); f.split('').forEach(function (r, i) { m[r] = q[i]; }); }, K = c.cols;
     set('bsl', K.bodice); set('aAd', K.sleeves); set('cCp', K.skirt); set('qQL', K.waist); set('tTI', K.trim); set('rRB', K.bows);
-    set('kKj', '#E2CDB0'); set('oO_', '#7A5A44'); set('678', c.pat.soft ? mixc(c.pat.c, c.pat.zone === 'all' ? K.skirt : K[c.pat.zone], .5) : c.pat.c);
+    set('kKj', '#E2CDB0'); set('oO_', '#7A5A44'); set('678', c.pat.soft ? mixc(c.pat.c, c.pat.zone === 'all' || c.pat.zone === 'dress' ? K.skirt : K[c.pat.zone], .5) : c.pat.c);
     Object.keys(ACC).forEach(function (k) { if (c.acc[k]) set(ACC[k].r, c.acc[k].c); });
     FR.palette(m, c); m.W = '#FFF6E8'; m.G = '#E8C16A'; return m;
   }
   function paint(c) {
     const g = mk(FR.top(c)); mannequin(g); legs(g, c); FR.back(g, c);
-    if (c.fr.u === 'atual') { const bot = skirt(g, c); bodice(g, c); sleeves(g, c); fabric(g, c); pattern(g, c); straps(g, c); bustModel(g, c); waist(g, c); details(g, c, bot); }
+    if (c.fr.u === 'atual') { const u = FR.under(g, c, { skirt: skirt, bodice: bodice, sleeves: sleeves }); fabric(g, c); pattern(g, c); straps(g, c); bustModel(g, c); waist(g, c, u.frB ? u.ext : null); details(g, c, u.bot); }
     FR.layers(g, c); accs(g, c); FR.accs(g, c); return g;
   }
   const colors = function (g, pal) { const out = g.map(function (row) { return row.map(function (r) { return r ? pal[r] || '' : ''; }); }); out.o = g.o; return out; };
@@ -4133,25 +4190,29 @@ HxM.Atelie = (function () {
       return '<div class="h-title">Ateliê</div><div class="h-sub">Um cantinho para desenhar, costurar e guardar vestidos. Sem pressa e sem regras.</div>' +
         '<div class="at-scene"><img class="px at-img" alt="Pequeno ateliê de costura com máquina, manequim, arara, espelho e prateleiras de tecidos" src="' + sceneURL + '" width="' + SW + '" height="' + SHT + '" draggable="false">' +
         HOT.map(function (h) { return '<button class="at-hot" style="left:' + h[2] + '%;top:' + h[3] + '%;width:' + h[4] + '%;height:' + h[5] + '%" data-action="atelie:hot" data-k="' + h[0] + '" aria-label="' + h[1] + '"></button>'; }).join('') + '</div>' +
-        '<p class="muted at-hint">Toque nos objetos do ateliê</p><button class="btn block" data-action="atelie:new">✂️ Novo vestido</button>' +
-        '<button class="btn ghost block at-frb" data-action="atelie:newfr">⚜ França — Século XV<small>houppelandes, côte-hardies, hennins e véus</small></button>' + warn +
+        '<p class="muted at-hint">Toque nos objetos do ateliê</p><button class="btn block" data-action="atelie:new">✂️ Novo vestido</button>' + warn +
         '<div class="at-col" id="at-col"><div class="at-colh"><h3>Coleção <small>' + all.length + '</small></h3><div class="seg at-seg"><button class="' + (state.filter === 'all' ? 'active' : '') + '" data-action="atelie:filter" data-v="all">Todas</button><button class="' + (state.filter === 'fav' ? 'active' : '') + '" data-action="atelie:filter" data-v="fav">★ Favoritas</button></div></div>' +
         (cards ? '<div class="at-grid">' + cards + '</div>' : '<div class="note">' + (all.length ? 'Nenhuma favorita ainda.' : 'A coleção de vocês ainda está vazia. Quando guardarem um vestido, ele aparece aqui para os dois.') + '</div>') + '</div>';
     }
 
     /* ---------- editor ---------- */
-    const TABS = [['top', 'Cima'], ['waist', 'Cintura'], ['skirt', 'Saia'], ['det', 'Acabamentos'], ['fab', 'Tecidos'], ['color', 'Cores'], ['pat', 'Estampas'], ['acc', 'Acessórios']];
-    const SUB = { top: [['neck', 'Decote'], ['strap', 'Alças'], ['sleeve', 'Mangas'], ['bust', 'Busto'], ['bustDet', 'Detalhes']], waist: [['waist', 'Cintura'], ['waistH', 'Altura'], ['waistS', 'Corpete']], skirt: [['shape', 'Modelo'], ['len', 'Comprimento'], ['slit', 'Fenda e cauda']], fab: PARTS.slice(0, 3) };
-    const TABK = { top: { k: ['neck', 'strap', 'sleeve', 'bust', 'bustDet'], cols: ['bodice', 'sleeves'], fab: ['bodice', 'sleeves'] }, waist: { k: ['waist', 'waistH', 'waistS'], cols: ['waist'] }, skirt: { k: ['shape', 'len', 'slit', 'train'], cols: ['skirt'], fab: ['skirt'] },
-      det: { k: ['details'], cols: ['trim', 'bows'] }, fab: { fab: ['bodice', 'sleeves', 'skirt'] }, color: { cols: PARTS.map(function (p) { return p[0]; }) }, pat: { k: ['pat'] }, acc: { k: ['acc'] } };
+    const TABS = [['top', 'Cima'], ['waist', 'Cintura'], ['skirt', 'Saia'], ['det', 'Acabamentos'], ['lay', 'Camadas'], ['head', 'Cabeça'], ['fab', 'Tecidos'], ['color', 'Cores'], ['pat', 'Estampas'], ['acc', 'Acessórios'], ['sty', 'Estilos']];
+    const SUB = { top: [['body', 'Corpete'], ['neck', 'Decote'], ['fin', 'Gola e fechamento'], ['strap', 'Alças'], ['sleeve', 'Mangas'], ['bust', 'Busto'], ['bustDet', 'Detalhes']], waist: [['waist', 'Cintura'], ['waistH', 'Altura'], ['waistS', 'Corpete']], skirt: [['shape', 'Modelo'], ['len', 'Comprimento'], ['slit', 'Fenda, cauda e detalhes']],
+      det: [['details', 'Detalhes'], ['emb', 'Bordados'], ['fur', 'Peles']], lay: [['base', 'Base'], ['outer', 'Exterior'], ['omg', 'Mangas ext.'], ['osk', 'Saia ext.'], ['onk', 'Gola ext.'], ['ow', 'Cintura ext.']], head: [['cob', 'Coberturas'], ['veu', 'Véus'], ['cab', 'Cabelos']], sty: [['pronta', 'Composições'], ['modelo', 'Peças completas'], ['pal', 'Paletas históricas']] };
+    /* cada aba edita um conjunto de campos (caminhos com ponto) — usado por copiar, colar e remover personalização */
+    const TABK = { top: { k: ['neck', 'strap', 'sleeve', 'bust', 'bustDet', 'fr.src.b', 'fr.src.m', 'fr.gu.co', 'fr.gu.bd', 'fr.gu.cl', 'fr.gu.sl', 'fr.gu.sm'], cols: ['bodice', 'sleeves'], fab: ['bodice', 'sleeves'] }, waist: { k: ['waist', 'waistH', 'waistS', 'fr.src.w', 'fr.gu.wb'], cols: ['waist'] },
+      skirt: { k: ['shape', 'len', 'slit', 'train', 'fr.src.s', 'fr.gu.sk', 'fr.gu.ln', 'fr.gu.tr', 'fr.gu.sx'], cols: ['skirt'], fab: ['skirt'] }, det: { k: ['details', 'fr.emb', 'fr.embs', 'fr.fur', 'fr.furc'], cols: ['trim', 'bows'] }, lay: { k: ['fr.chem', 'fr.cn', 'fr.u', 'fr.o', 'fr.go'] }, head: { k: ['fr.head'] },
+      fab: { k: ['fr.fab'], fab: ['bodice', 'sleeves', 'skirt'] }, color: { k: ['fr.cols'], cols: PARTS.map(function (p) { return p[0]; }) }, pat: { k: ['pat', 'fr.pat'] }, acc: { k: ['acc'] }, sty: { k: [] } };
     const RECT = { neck: [10, 4, 28, 28], strap: [10, 4, 28, 28], bust: [8, 16, 32, 22], bustDet: [8, 16, 32, 22], sleeve: [4, 14, 40, 30], waist: [8, 20, 32, 22], waistH: [8, 20, 32, 22], waistS: [8, 16, 32, 30],
       shape: [4, 32, 40, 42], len: [4, 32, 40, 42], slit: [4, 32, 40, 42], train: [4, 32, 40, 42], details: [4, 32, 40, 42], fabric: [8, 18, 32, 34], pattern: [8, 18, 32, 34],
       sapatos: [8, 64, 32, 16], bolsa: [22, 28, 24, 24], colar: [10, 8, 28, 24], brincos: [10, 4, 28, 16], laco: [10, 0, 28, 16], chapeu: [4, 0, 40, 14], luvas: [26, 32, 22, 18], meias: [12, 44, 24, 34], pulseira: [26, 36, 22, 12],
       fmod: [0, -14, 48, 96, 1], fsl: [2, 14, 44, 46, 1.5], fsk: [2, 26, 44, 56, 1.25], fnk: [10, 8, 28, 28], fbd: [10, 16, 28, 26], fwb: [8, 16, 32, 36, 1.5], fhat: [6, -14, 36, 30, 1.5], fvl: [4, -14, 40, 96, 1], fhair: [6, 0, 36, 38, 1.5],
       ffab: [10, 26, 28, 34], ffsl: [30, 20, 16, 24, 3], fcolar: [10, 12, 28, 26], broche: [10, 14, 28, 16], bolsaC: [24, 28, 24, 30, 1.5], calc: [4, 68, 40, 14], patten: [4, 68, 40, 14] };
     const clone = function (o) { return JSON.parse(JSON.stringify(o)); }, cache = {};
-    function part(c, t) { const s = TABK[t], o = { cols: {}, fab: {} }; (s.k || []).forEach(function (k) { o[k] = clone(c[k]); }); (s.cols || []).forEach(function (k) { o.cols[k] = c.cols[k]; }); (s.fab || []).forEach(function (k) { o.fab[k] = c.fab[k]; }); return o; }
-    function applyPart(c, t, o) { const s = TABK[t]; (s.k || []).forEach(function (k) { if (o[k] !== undefined) c[k] = clone(o[k]); }); (s.cols || []).forEach(function (k) { if (o.cols && o.cols[k]) c.cols[k] = o.cols[k]; }); (s.fab || []).forEach(function (k) { if (o.fab && o.fab[k]) c.fab[k] = o.fab[k]; }); }
+    const pget = function (o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); };
+    const pset = function (o, p, v) { const a = p.split('.'), l = a.pop(); let t = o; a.forEach(function (k) { t = t[k]; }); t[l] = clone(v); };
+    function part(c, t) { const s = TABK[t], o = { k: {}, cols: {}, fab: {} }; (s.k || []).forEach(function (k) { o.k[k] = clone(pget(c, k)); }); (s.cols || []).forEach(function (k) { o.cols[k] = c.cols[k]; }); (s.fab || []).forEach(function (k) { o.fab[k] = c.fab[k]; }); return o; }
+    function applyPart(c, t, o) { const s = TABK[t]; (s.k || []).forEach(function (k) { if (o.k && o.k[k] !== undefined) pset(c, k, o.k[k]); }); (s.cols || []).forEach(function (k) { if (o.cols && o.cols[k]) c.cols[k] = o.cols[k]; }); (s.fab || []).forEach(function (k) { if (o.fab && o.fab[k]) c.fab[k] = o.fab[k]; }); }
     function thumb(key, mut) {                           // prévia em pixel art da opção aplicada ao vestido atual (recortada; aceita linhas acima do y=0)
       const cc = clone(ed.cfg); mut(cc); const q = sane(cc), id = key + JSON.stringify(q); if (cache[id]) return cache[id];
       const r = RECT[key], cg = colors(paint(q), palette(q)), cv = document.createElement('canvas'); cv.width = r[2]; cv.height = r[3]; drawC(cv.getContext('2d'), cg, 1, -r[0], -(r[1] + cg.o));
@@ -4182,130 +4243,152 @@ HxM.Atelie = (function () {
       });
     }
     function dropFavs(fn) { St().commit(function (d) { d.dressFavs = d.dressFavs.filter(function (k) { return !fn(k); }); }); }
-    function panelCl() {
-      const c = ed.cfg, t = ed.tab, s = ed.sub[t], zn = { bodice: 'Corpete', sleeves: 'Mangas', skirt: 'Saia' }; let h = '';
-      if (c.fr.u !== 'atual' && ['top', 'waist', 'skirt', 'det'].indexOf(t) >= 0) h += '<div class="at-note">Este vestido usa uma peça inferior histórica. As abas clássicas valem quando a peça inferior é o “Vestido clássico” (França XV › Inferior).</div>';
-      if (SUB[t] || t === 'color') h += '<div class="at-sub">' + (t === 'color' ? PARTS.map(function (p) { return chip('sub', 'data-s="' + p[0] + '"', '<i class="dot" style="background:' + c.cols[p[0]] + '"></i>' + p[1], s === p[0], 'sm'); }).concat([chip('sub', 'data-s="fav"', '★ Favoritos', s === 'fav', 'sm')]).join('') : SUB[t].map(function (p) { return chip('sub', 'data-s="' + p[0] + '"', p[1], s === p[0], 'sm'); }).join('')) + '</div>';
-      if (t === 'top') h += s === 'neck' ? grp('Decote', opts('neck')) : s === 'strap' ? grp('Alças', opts('strap'), noStraps(c.neck) ? 'Este decote já cobre ou dispensa os ombros; as alças aparecem nos decotes reto e coração.' : '') : s === 'sleeve' ? grp('Mangas', opts('sleeve')) : s === 'bust' ? grp('Modelo do busto', opts('bust')) : grp('Detalhes do busto (combine à vontade)', multi('bustDet'));
-      if (t === 'waist') h += grp(s === 'waist' ? 'Cinto, faixa ou laço' : s === 'waistH' ? 'Altura da cintura' : 'Corpete', opts(s), s === 'waistS' ? 'Reta deixa o corpete e a saia em linha; marcada afina a cintura.' : '');
-      if (t === 'skirt') h += s === 'slit' ? grp('Fenda', opts('slit')) + grp('Cauda', opts('train')) : grp(s === 'shape' ? 'Modelo da saia' : 'Comprimento', opts(s));
-      if (t === 'det') h += grp('Acabamentos (combináveis)', multi('details'), 'As cores ficam em Cores › Acabamentos e Laços. Babados usam a cor da saia.');
-      if (t === 'fab') h += grp('Tecido: ' + zn[s], OPT.fabric.map(function (o) { return pv('fabset', 'data-z="' + s + '" data-v="' + o[0] + '"', o[1], c.fab[s] === o[0], 'fabric', function (cc) { cc.fab[s] = o[0]; }); }).join(''), s === 'sleeves' && c.sleeve === 'transparente' ? 'Mangas transparentes sempre usam efeito de tule.' : 'O tecido muda textura e brilho; as cores continuam suas.');
-      if (t === 'pat') h += grp('Estampa', OPT.pattern.map(function (o) { return pv('patset', 'data-f="id" data-v="' + o[0] + '"', o[1], c.pat.id === o[0], 'pattern', function (cc) { cc.pat.id = o[0]; }); }).join('')) +
-        grp('Onde aplicar', [['all', 'Vestido todo'], ['bodice', 'Corpete'], ['sleeves', 'Mangas'], ['skirt', 'Saia']].map(function (z) { return chip('patset', 'data-f="zone" data-v="' + z[0] + '"', z[1], c.pat.zone === z[0], 'sm'); }).join('')) +
-        grp('Escala e intensidade', [[1, 'Pequena'], [2, 'Grande']].map(function (z) { return chip('patset', 'data-f="scale" data-v="' + z[0] + '"', z[1], c.pat.scale === z[0], 'sm'); }).concat([[0, 'Forte'], [1, 'Suave']].map(function (z) { return chip('patset', 'data-f="soft" data-v="' + z[0] + '"', z[1], c.pat.soft === z[0], 'sm'); })).join('')) +
-        grp('Cor da estampa', swatches('patset', 'data-f="c"', c.pat.c) + colorIn('pat.c', c.pat.c));
-      if (t === 'color') {
-        const fv = favs();
-        h += grp('Paletas temáticas', THEMES.map(function (th, i) { return '<button class="chip pal" data-action="atelie:theme" data-i="' + i + '">' + ['bodice', 'skirt', 'waist'].map(function (p) { return '<i style="background:' + th.c[p] + '"></i>'; }).join('') + th.n + '</button>'; }).join(''));
-        if (s === 'fav') h += grp('Cores favoritas (aplicam em ' + PARTS.filter(function (p) { return p[0] === ed.part; })[0][1] + ')', fv.colors.map(function (x) { return sw('favapply', 'data-v="' + x + '"', x, false); }).join('') + chip('favcol', '', '★ Guardar cor atual', false, 'sm') + (fv.colors.length ? chip('favclear', '', 'Limpar', false, 'sm') : '')) +
-          grp('Combinações favoritas', fv.combos.map(function (cb, i) { return '<span class="at-fc"><button class="chip pv" data-action="atelie:comboapply" data-i="' + i + '"><img class="px" alt="" src="' + cb.img + '" width="40"><span>' + U.esc(cb.n) + '</span></button><button class="chip sm" data-action="atelie:combodel" data-i="' + i + '" aria-label="Remover">✕</button></span>'; }).join('') + chip('combosave', '', '★ Guardar este vestido', false, 'sm'));
-        else {
-          ed.part = s; const cur = c.cols[s];
-          h += grp('Cor: ' + PARTS.filter(function (p) { return p[0] === s; })[0][1], swatches('colset', '', cur) + colorIn('cols.' + s, cur)) +
-            grp('Copiar cor de', PARTS.filter(function (p) { return p[0] !== s; }).map(function (p) { return chip('colcopy', 'data-f="' + p[0] + '"', '<i class="dot" style="background:' + c.cols[p[0]] + '"></i>' + p[1], false, 'sm'); }).join('')) +
-            grp('Ações', chip('colall', '', 'Aplicar a todas as partes', false, 'sm') + chip('colreset', '', 'Restaurar esta parte', false, 'sm') + chip('colresetall', '', 'Restaurar todas', false, 'sm') + chip('favcol', '', '★ Favoritar cor', false, 'sm'));
-        }
-      }
-      if (t === 'acc') {
-        if (ACC[ed.acc].fr === 1) ed.acc = 'sapatos'; const k = ed.acc, A2 = ACC[k], cur = c.acc[k];
-        h += grp('Acessório', Object.keys(ACC).filter(function (q) { return !ACC[q].fr || ACC[q].fr === 2; }).map(function (q) { return chip('accsel', 'data-k="' + q + '"', ACC[q].l + (c.acc[q] ? ' ✓' : ''), q === k, 'sm'); }).join('')) +
-          grp(A2.l, chip('acc', 'data-id=""', 'Nenhum', !cur, 'sm') + A2.o.map(function (o) { return pv('acc', 'data-id="' + o[0] + '"', o[1], cur && cur.id === o[0], k, function (cc) { cc.acc[k] = { id: o[0], c: cur ? cur.c : '#7A3F2B' }; }); }).join('')) +
-          (cur ? grp('Cor', swatches('acccolor', '', cur.c) + colorIn('acc.' + k + '.c', cur.c)) : '');
-      }
-      const clip = jget(CLIPK, null);
-      h += '<div class="at-tools">' + chip('dice', '', '🎲 Sortear', false, 'sm') + chip('copy', '', 'Copiar parte', false, 'sm') + (clip && clip.t === t ? chip('paste', '', 'Colar parte', false, 'sm') : '') + chip('reset', '', 'Remover personalização', false, 'sm') + '</div>';
-      $('at-panel').innerHTML = h;
-    }
-    /* ---------- França — Século XV: abas do editor ---------- */
-    const FTABS = [['fm', 'Modelos'], ['fi', 'Inferior'], ['fx', 'Exterior'], ['fs', 'Mangas'], ['fk', 'Saias'], ['fn', 'Golas e decotes'], ['fw', 'Cinturas'], ['fh', 'Cabeça'], ['fa', 'Acessórios'], ['ft', 'Tecidos e peles'], ['fp', 'Estampas e bordados'], ['fc', 'Cores e paletas']];
-    const FREG = [['un', 'Peça inferior'], ['us', 'Mangas inferiores'], ['ov', 'Peça exterior'], ['os', 'Mangas exteriores'], ['li', 'Forro e contraste']];
-    const FPART = [['chem', 'Chemise'], ['un', 'Peça inferior'], ['us', 'Mangas inferiores'], ['ov', 'Peça exterior'], ['os', 'Mangas exteriores'], ['li', 'Forro e contraste'], ['emb', 'Bordados'], ['vei', 'Véu e wimple'], ['hat', 'Cobertura de cabeça'], ['hair', 'Cabelo'], ['waist', 'Cinto e faixa'], ['trim', 'Gola contrastante']];
-    const MODN = { atual: 'Vestido clássico', nenhuma: 'nenhuma', cotte: 'Cotte simples', cote: 'Côte-hardie', houppelande: 'Houppelande', robe: 'Robe francesa', franco: 'Franco-borgonhês', surcot: 'Surcot', ouvert: 'Surcot ouvert' };
-    const FRK = ['fcolar', 'broche', 'bolsaC', 'calc', 'patten', 'luvas'];
-    const gOf = function () { return ed.cfg.fr[ed.fl]; };
-    function layerSel() {
-      const F = ed.cfg.fr, m = ed.fl === 'gu' ? F.u : F.o, b = function (l, lab, mm) { return chip('flayer', 'data-l="' + l + '"', lab + ': ' + MODN[mm], ed.fl === l, 'sm'); };
-      return grp('Peça que recebe as opções', b('gu', 'Inferior', F.u) + b('go', 'Exterior', F.o)) +
-        (m === 'nenhuma' || m === 'atual' ? '<div class="at-note">' + (m === 'atual' ? 'O vestido clássico tem as próprias abas no modo Clássico. Para usar estas opções, escolha uma peça histórica em “Inferior”.' : 'Esta camada está vazia. Escolha uma peça em “' + (ed.fl === 'gu' ? 'Inferior' : 'Exterior') + '”.') + '</div>' : '');
-    }
-    const fo = function (k, f, rk, plus) { const G = gOf(); return OPT[k].map(function (o) { return pv('fset', 'data-p="' + f + '" data-v="' + o[0] + '"', o[1], G[f] === o[0], rk, function (cc) { cc.fr[ed.fl][f] = o[0]; if (plus) plus(cc); }); }).join(''); };
-    const fm = function (k, f, rk) { const G = gOf(); return OPT[k].map(function (o) { return pv('ftog', 'data-p="' + f + '" data-v="' + o[0] + '"', o[1], G[f].indexOf(o[0]) >= 0, rk, function (cc) { const a = cc.fr[ed.fl][f]; if (a.indexOf(o[0]) < 0) a.push(o[0]); }); }).join(''); };
-    const ft1 = function (f, v, lab, on) { return chip('ftog', 'data-p="' + f + '" data-v="' + v + '"', lab, on, 'sm'); };
+    /* ---------- um único catálogo: peças clássicas e históricas (⚜ França — Século XV) na mesma lista ---------- */
+    const FRNECK = ['amplo', 'vfundo', 'alto'], FRFAB = ['la', 'brocado', 'damasco', 'metalico', 'dourado', 'bordado'], FRPAT = ['florMed', 'vegetal', 'heraldico', 'lis', 'brasao', 'ouroRep', 'bordOrn', 'tapecaria', 'millefleurs'];
+    const FRP = ['ov', 'os', 'li', 'chem', 'emb', 'vei', 'hat', 'hair'];
+    const frOf = { neck: FRNECK, fabric: FRFAB, pattern: FRPAT };
+    const MODN = { cote: 'Côte-hardie', cotte: 'Cotte simples', houppelande: 'Houppelande', robe: 'Robe francesa', franco: 'Franco-borgonhês' };
+    const SK = { cote: 'Saia côte-hardie', cotte: 'Saia de cotte', houppelande: 'Saia de houppelande', robe: 'Saia de robe', franco: 'Saia franco-borgonhesa' };
+    const SET = {
+      body: function (c, it) { const F = c.fr; F.src.b = it.v; if (it.v !== 'atual') { const d = FR.GD(it.v); c.neck = d.nk; F.gu.co = d.co; F.gu.bd = d.bd; F.gu.cl = d.cl; } },
+      sleeve: function (c, it) { if (it.fr) { c.fr.src.m = 'fr'; c.fr.gu.sl = it.v; } else { c.fr.src.m = 'atual'; c.sleeve = it.v; } },
+      waist: function (c, it) { if (it.fr) { c.fr.src.w = 'fr'; c.fr.gu.wb = it.v; c.waist = 'simples'; } else { c.fr.src.w = 'atual'; c.waist = it.v; } },
+      skirt: function (c, it) { const F = c.fr; if (it.fr) { F.src.s = it.v; const d = FR.GD(it.v); F.gu.sk = d.sk; F.gu.ln = d.ln; F.gu.tr = d.tr; F.gu.sx = d.sx.slice(); } else { F.src.s = 'atual'; c.shape = it.v; } }
+    };
+    const ON = {
+      body: function (c, it) { return c.fr.src.b === it.v; },
+      sleeve: function (c, it) { return it.fr ? c.fr.src.m === 'fr' && c.fr.gu.sl === it.v : c.fr.src.m === 'atual' && c.sleeve === it.v; },
+      waist: function (c, it) { const S = c.fr.src; return it.fr ? S.w === 'fr' && c.fr.gu.wb === it.v : it.v === 'simples' ? (S.w === 'atual' && c.waist === 'simples') || (S.w === 'fr' && c.fr.gu.wb === 'nenhum') : S.w === 'atual' && c.waist === it.v; },
+      skirt: function (c, it) { return it.fr ? c.fr.src.s === it.v : c.fr.src.s === 'atual' && c.shape === it.v; }
+    };
+    const ITEMS = {
+      body: function () { return [{ v: 'atual', l: 'Clássico', fr: 0, key: 'fmod' }].concat(Object.keys(MODN).map(function (k) { return { v: k, l: MODN[k], fr: 1, key: 'fmod' }; })); },
+      sleeve: function () { return OPT.sleeve.map(function (o) { return { v: o[0], l: o[1], fr: 0, key: 'sleeve' }; }).concat(OPT.Fsl.filter(function (o) { return o[0] !== 'sem'; }).map(function (o) { return { v: o[0], l: o[1], fr: 1, key: 'fsl' }; })); },
+      waist: function () { return OPT.waist.map(function (o) { return { v: o[0], l: o[1], fr: 0, key: 'waist' }; }).concat(OPT.Fwb.filter(function (o) { return o[0] !== 'nenhum'; }).map(function (o) { return { v: o[0], l: o[1], fr: 1, key: 'fwb' }; })); },
+      skirt: function () { return OPT.shape.map(function (o) { return { v: o[0], l: o[1], fr: 0, key: 'shape' }; }).concat(Object.keys(SK).map(function (k) { return { v: k, l: SK[k], fr: 1, key: 'fsk' }; })); }
+    };
+    const orgOk = function (fr) { return ed.org === 'all' || (ed.org === 'fr') === !!fr; };
+    const lab = function (l, fr) { return l + (fr ? ' <i class="fl">⚜</i>' : ''); };
+    const catalog = function (kind) { return ITEMS[kind]().filter(function (it) { return orgOk(it.fr) || ON[kind](ed.cfg, it); }).map(function (it) { return pv('pick', 'data-s="' + kind + '" data-fr="' + it.fr + '" data-v="' + it.v + '"', lab(it.l, it.fr), ON[kind](ed.cfg, it), it.key, function (cc) { SET[kind](cc, it); }); }).join(''); };
+    const optsO = function (k) { return OPT[k].filter(function (o) { return orgOk((frOf[k] || []).indexOf(o[0]) >= 0) || ed.cfg[k] === o[0]; }).map(function (o) { return pv('set', 'data-k="' + k + '" data-v="' + o[0] + '"', lab(o[1], (frOf[k] || []).indexOf(o[0]) >= 0), ed.cfg[k] === o[0], k, function (cc) { cc[k] = o[0]; }); }).join(''); };
+    const fo = function (k, f, rk, L) { return OPT[k].map(function (o) { return pv('gset', 'data-l="' + L + '" data-p="' + f + '" data-v="' + o[0] + '"', o[1], ed.cfg.fr[L][f] === o[0], rk, function (cc) { cc.fr[L][f] = o[0]; }); }).join(''); };
+    const fm = function (k, f, rk, L) { return OPT[k].map(function (o) { return pv('gtog', 'data-l="' + L + '" data-p="' + f + '" data-v="' + o[0] + '"', o[1], ed.cfg.fr[L][f].indexOf(o[0]) >= 0, rk, function (cc) { const a = cc.fr[L][f]; if (a.indexOf(o[0]) < 0) a.push(o[0]); }); }).join(''); };
+    const ft1 = function (f, v, l, on, L) { return chip('gtog', 'data-l="' + L + '" data-p="' + f + '" data-v="' + v + '"', l, on, 'sm'); };
     const ho = function (k, f, rk, plus) { const hd = ed.cfg.fr.head; return OPT[k].map(function (o) { return pv('fhead', 'data-f="' + f + '" data-v="' + o[0] + '"', o[1], hd[f] === o[0], rk, function (cc) { cc.fr.head[f] = o[0]; if (plus) plus(cc); }); }).join(''); };
     const subs = function (list, s) { return '<div class="at-sub">' + list.map(function (p) { return chip('sub', 'data-s="' + p[0] + '"', p[1], s === p[0], 'sm'); }).join('') + '</div>'; };
     const dots = function (cs) { return cs.map(function (x) { return '<i style="background:' + x + '"></i>'; }).join(''); };
     const showVeil = function (cc) { if (cc.fr.head.vm === 'nenhum') cc.fr.head.vm = 'solto'; };
-    function panelFr() {
-      const c = ed.cfg, F = c.fr, t = ed.tab, s = ed.sub[t], hd = F.head, FR_ = FR; let h = '';
-      if (t === 'fm') {
-        h += subs([['pronta', 'Composições prontas'], ['modelo', 'Modelos históricos']], s);
-        if (s === 'modelo') {
-          h += grp('Modelos (cada um tem construção própria)', [['cote', 'Côte-hardie'], ['houppelande', 'Houppelande'], ['robe', 'Robe francesa'], ['franco', 'Franco-borgonhês'], ['surcot', 'Surcot'], ['ouvert', 'Surcot ouvert'], ['cotte', 'Cotte simples']].map(function (m) {
-            const on = m[0] === 'cote' || m[0] === 'cotte' ? F.u === m[0] : F.o === m[0];
-            return pv('fmodel', 'data-m="' + m[0] + '"', m[1], on, 'fmod', function (cc) { FR_.applyModel(cc, m[0]); if (!cc.fr.chem) cc.fr.chem = 1; });
-          }).join(''), 'Côte-hardie e cotte entram como peça inferior; os demais, como peça exterior. Combine à vontade em Inferior e Exterior.');
-        } else {
-          [['Início do século (1400–1420)', 0], ['Meados do século (1420–1450)', 1], ['Final do século (1450–1500)', 2]].forEach(function (g) {
-            h += grp(g[0], FR_.PRE.map(function (p, i) { return p.per === g[1] ? pv('fpre', 'data-i="' + i + '"', p.n + '<br><small>' + p.y + '</small>', false, 'fmod', function (cc) { FR_.applyPreset(cc, p); }) : ''; }).join(''));
-          });
-          h += '<div class="at-note">As composições são ponto de partida: depois de escolher uma, ajuste cada peça, cor e acessório normalmente.</div>';
-        }
-        h += '<div class="at-tools">' + chip('fclear', '', 'Voltar ao vestido clássico', false, 'sm') + '</div>';
+    const cget = function (c, p) { return FRP.indexOf(p) >= 0 ? c.fr.cols[p] : c.cols[p]; };
+    const cset = function (c, p, v) { if (FRP.indexOf(p) >= 0) c.fr.cols[p] = v; else c.cols[p] = v; };
+    const cpath = function (p) { return (FRP.indexOf(p) >= 0 ? 'fr.cols.' : 'cols.') + p; };
+    function partsOf(c) {      // partes pintáveis: as clássicas sempre; as históricas quando existem no vestido
+      const F = c.fr, hd = F.head, L = PARTS.map(function (p) { return [p[0], p[1]]; }), hist = F.o !== 'nenhuma' || F.src.b !== 'atual' || F.src.s !== 'atual' || F.src.m === 'fr';
+      if (F.o !== 'nenhuma') L.push(['ov', 'Peça exterior'], ['os', 'Mangas exteriores']);
+      if (hist) L.push(['li', 'Forro e contraste']); if (F.chem) L.push(['chem', 'Chemise']); if (F.emb.length) L.push(['emb', 'Bordados']);
+      if (hd.vm !== 'nenhum' || hd.nk !== 'nenhum') L.push(['vei', 'Véu e wimple']); if (hd.hat !== 'nenhum') L.push(['hat', 'Cobertura de cabeça']); if (hd.hair !== 'nenhum') L.push(['hair', 'Cabelo']);
+      return L;
+    }
+    const orgBar = function () { return grp('Origem das peças', [['all', 'Todas'], ['cl', 'Original'], ['fr', '⚜ França XV']].map(function (o) { return chip('org', 'data-v="' + o[0] + '"', o[1], ed.org === o[0], 'sm'); }).join('')); };
+    const needOrg = function (t, s) { return t === 'fab' || t === 'pat' || t === 'acc' || (t === 'top' && (s === 'body' || s === 'neck' || s === 'sleeve')) || (t === 'waist' && s === 'waist') || (t === 'skirt' && s === 'shape'); };
+    const NOTE_OFF = function () { return ed.cfg.fr.u === 'nenhuma' ? '<div class="at-note">A peça de baixo está desligada (Camadas › Base): estas opções só aparecem com ela ligada. ' + chip('under', '', 'Ligar peça de baixo', false, 'sm') + '</div>' : ''; };
+    const REG = [['bodice', 'Corpete'], ['sleeves', 'Mangas'], ['skirt', 'Saia']];
+    function outerPanel(s, L) {
+      const F = ed.cfg.fr; if (F.o === 'nenhuma') return '<div class="at-note">Não há peça exterior. Escolha uma em Camadas › Exterior.</div>';
+      if (s === 'omg') return grp('Forma das mangas', fo('Fsl', 'sl', 'fsl', L)) + grp('Detalhes (combináveis)', fm('Fsm', 'sm', 'fsl', L) + ft1('fr', 'punho', 'Pele nos punhos', F[L].fr.indexOf('punho') >= 0, L), 'Surcots não têm mangas: as mangas aparecem na peça de baixo.');
+      if (s === 'osk') return grp('Modelo da saia', fo('Fsk', 'sk', 'fsk', L)) + grp('Comprimento', fo('Fln', 'ln', 'fsk', L)) + grp('Cauda', fo('Ftr', 'tr', 'fsk', L)) + grp('Detalhes (combináveis)', fm('Fsx', 'sx', 'fsk', L) + ft1('fr', 'barra', 'Barra de pele', F[L].fr.indexOf('barra') >= 0, L));
+      if (s === 'onk') return grp('Decote', fo('Fnk', 'nk', 'fnk', L)) + grp('Gola', fo('Fco', 'co', 'fnk', L) + ft1('fr', 'gola', 'Pele na gola', F[L].fr.indexOf('gola') >= 0, L)) + grp('Corpete', fo('Fbd', 'bd', 'fbd', L)) + grp('Fechamento', fo('Fcl', 'cl', 'fbd', L)) + grp('Acabamento', ft1('fr', 'frente', 'Pele na abertura frontal', F[L].fr.indexOf('frente') >= 0, L));
+      return grp('Altura da cintura', fo('Fwh', 'wh', 'fwb', L)) + grp('Cinto, faixa ou cordões', fo('Fwb', 'wb', 'fwb', L), 'A cor do cinto fica em Cores › Cintura.');
+    }
+    function panelMain() {
+      const c = ed.cfg, F = c.fr, S = F.src, G = F.gu, t = ed.tab, s = ed.sub[t], hd = F.head; let h = '';
+      if (SUB[t] && ['top', 'waist', 'skirt', 'det', 'lay', 'head'].indexOf(t) >= 0) h += subs(SUB[t], s);
+      if (needOrg(t, s)) h += orgBar();
+      if (t === 'top' || t === 'waist' || t === 'skirt') h += NOTE_OFF();
+      if (t === 'top') {
+        if (s === 'body') h += grp('Corpete', catalog('body'), 'Qualquer corpete combina com qualquer saia, manga, tecido e estampa.');
+        if (s === 'neck') h += grp('Decote', optsO('neck'));
+        if (s === 'fin') h += S.b === 'atual' ? '<div class="at-note">Golas, amarrações e botões pertencem aos corpetes ⚜ históricos. Escolha um em Corpete.</div>' :
+          grp('Gola', fo('Fco', 'co', 'fnk', 'gu') + ft1('fr', 'gola', 'Pele na gola', G.fr.indexOf('gola') >= 0, 'gu')) + grp('Corpete', fo('Fbd', 'bd', 'fbd', 'gu')) + grp('Fechamento', fo('Fcl', 'cl', 'fbd', 'gu'), 'Vale para corpetes com amarrações ou botões.') + grp('Acabamento', ft1('fr', 'frente', 'Pele na abertura frontal', G.fr.indexOf('frente') >= 0, 'gu'));
+        if (s === 'strap') h += grp('Alças', opts('strap'), noStraps(c.neck) ? 'Este decote já cobre ou dispensa os ombros; as alças aparecem nos decotes reto e coração.' : '');
+        if (s === 'sleeve') h += grp('Mangas', catalog('sleeve')) + (S.m === 'fr' ? grp('Detalhes das mangas (combináveis)', fm('Fsm', 'sm', 'fsl', 'gu') + ft1('fr', 'punho', 'Pele nos punhos', G.fr.indexOf('punho') >= 0, 'gu')) : '');
+        if (s === 'bust') h += grp('Modelo do busto', opts('bust'));
+        if (s === 'bustDet') h += grp('Detalhes do busto (combine à vontade)', multi('bustDet'));
       }
-      if (t === 'fi') {
-        h += grp('Chemise (camada de linho por baixo)', chip('fchem', 'data-v="0"', 'Sem chemise', !F.chem, 'sm') + chip('fchem', 'data-v="1"', 'Com chemise', !!F.chem, 'sm'));
-        if (F.chem) h += grp('Decote da chemise', OPT.Fcn.map(function (o) { return pv('fcn', 'data-v="' + o[0] + '"', o[1], F.cn === o[0], 'fnk', function (cc) { cc.fr.cn = o[0]; cc.fr.chem = 1; }); }).join(''));
-        h += grp('Peça inferior', OPT.Fu.map(function (o) { return pv('fu', 'data-v="' + o[0] + '"', o[1], F.u === o[0], 'fmod', function (cc) { cc.fr.u = o[0]; }); }).join(''), 'Vestido clássico usa as abas Cima, Cintura e Saia do modo Clássico. Cotte e côte-hardie são peças históricas ajustadas.');
+      if (t === 'waist') h += s === 'waist' ? grp('Cinto, faixa ou laço', catalog('waist'), 'A cor fica em Cores › Cintura.') : grp(s === 'waistH' ? 'Altura da cintura' : 'Corpete', opts(s), s === 'waistS' ? 'Reta deixa o corpete e a saia em linha; marcada afina a cintura.' : '');
+      if (t === 'skirt') {
+        if (s === 'shape') h += grp('Modelo da saia', catalog('skirt'));
+        if (s === 'len') h += S.s === 'atual' ? grp('Comprimento', opts('len')) : grp('Comprimento', fo('Fln', 'ln', 'fsk', 'gu'));
+        if (s === 'slit') h += S.s === 'atual' ? grp('Fenda', opts('slit')) + grp('Cauda', opts('train')) : grp('Cauda (peça independente)', fo('Ftr', 'tr', 'fsk', 'gu')) + grp('Detalhes da saia (combináveis)', fm('Fsx', 'sx', 'fsk', 'gu') + ft1('fr', 'barra', 'Barra de pele', G.fr.indexOf('barra') >= 0, 'gu'));
       }
-      if (t === 'fx') h += grp('Vestimenta exterior', OPT.Fo.map(function (o) { return pv('fo', 'data-v="' + o[0] + '"', o[1], F.o === o[0], 'fmod', function (cc) { FR_.applyModel(cc, o[0] === 'nenhuma' ? 'houppelande' : o[0]); if (o[0] === 'nenhuma') cc.fr.o = 'nenhuma'; }); }).join(''), 'Escolher um modelo aplica as características históricas dele; depois ajuste em Mangas, Saias, Golas e Cinturas.');
-      if (t === 'fs') { const G = gOf(); h += layerSel() + grp('Forma das mangas', fo('Fsl', 'sl', 'fsl')) + grp('Detalhes (combináveis)', fm('Fsm', 'sm', 'fsl') + ft1('fr', 'punho', 'Pele nos punhos', G.fr.indexOf('punho') >= 0), 'Surcots não têm mangas: as mangas aparecem na peça inferior.'); }
-      if (t === 'fk') { const G = gOf(); h += layerSel() + grp('Modelo da saia', fo('Fsk', 'sk', 'fsk')) + grp('Comprimento', fo('Fln', 'ln', 'fsk')) + grp('Cauda (peça independente)', fo('Ftr', 'tr', 'fsk')) + grp('Detalhes (combináveis)', fm('Fsx', 'sx', 'fsk') + ft1('fr', 'barra', 'Barra de pele', G.fr.indexOf('barra') >= 0)); }
-      if (t === 'fn') { const G = gOf(); h += layerSel() + grp('Decote', fo('Fnk', 'nk', 'fnk')) + grp('Gola', fo('Fco', 'co', 'fnk') + ft1('fr', 'gola', 'Pele na gola', G.fr.indexOf('gola') >= 0)) + grp('Corpete', fo('Fbd', 'bd', 'fbd')) + grp('Fechamento', fo('Fcl', 'cl', 'fbd'), 'Vale para corpetes com amarrações ou botões.') + grp('Acabamento', ft1('fr', 'frente', 'Pele na abertura frontal', G.fr.indexOf('frente') >= 0)); }
-      if (t === 'fw') h += layerSel() + grp('Altura da cintura', fo('Fwh', 'wh', 'fwb')) + grp('Cinto, faixa ou cordões', fo('Fwb', 'wb', 'fwb'), 'A cor do cinto fica em Cores › Cinto e faixa.');
-      if (t === 'fh') {
-        h += subs([['cob', 'Coberturas'], ['veu', 'Véus'], ['cab', 'Cabelos']], s);
+      if (t === 'det') {
+        if (s === 'details') h += grp('Acabamentos (combináveis)', multi('details'), 'As cores ficam em Cores › Acabamentos e Laços. Babados usam a cor da saia.');
+        if (s === 'emb') h += grp('Onde bordar (combináveis)', OPT.Femb.map(function (o) { return chip('fembt', 'data-v="' + o[0] + '"', o[1], F.emb.indexOf(o[0]) >= 0, 'sm'); }).join('')) + grp('Estilo do bordado', OPT.Fembs.map(function (o) { return chip('fembs', 'data-v="' + o[0] + '"', o[1], F.embs === o[0], 'sm'); }).join(''), 'Os bordados aparecem em peças ⚜ históricas e na camada exterior. A cor está em Cores › Bordados.');
+        if (s === 'fur') h += grp('Pele', OPT.Ffur.map(function (o) { return '<button class="chip pal' + (F.fur === o[0] ? ' active' : '') + '" data-action="atelie:ffur" data-v="' + o[0] + '">' + dots(FR.FURS[o[0]].c.slice(0, 3)) + o[1] + '</button>'; }).join('')) + grp('Tom da pele (opcional)', chip('ffurc', 'data-v=""', 'Natural', !F.furc, 'sm') + swatches('ffurc', '', F.furc || '#000000') + colorIn('fr.furc', F.furc || '#C0703A'), 'Gola, punhos, barras e frentes de pele usam esta pele.');
+      }
+      if (t === 'lay') {
+        if (s === 'base') h += grp('Chemise (camada de linho por baixo)', chip('fchem', 'data-v="0"', 'Sem chemise', !F.chem, 'sm') + chip('fchem', 'data-v="1"', 'Com chemise', !!F.chem, 'sm')) + (F.chem ? grp('Decote da chemise', OPT.Fcn.map(function (o) { return pv('fcn', 'data-v="' + o[0] + '"', o[1], F.cn === o[0], 'fnk', function (cc) { cc.fr.cn = o[0]; cc.fr.chem = 1; }); }).join('')) : '') +
+          grp('Peça de baixo (o vestido que você montou)', chip('fu', 'data-v="atual"', 'Presente', F.u === 'atual', 'sm') + chip('fu', 'data-v="nenhuma"', 'Sem peça de baixo', F.u === 'nenhuma', 'sm'), 'Sem peça de baixo, só a chemise e a peça exterior aparecem (como no franco-borgonhês).');
+        if (s === 'outer') h += grp('Peça exterior', OPT.Fo.map(function (o) { return pv('fo', 'data-v="' + o[0] + '"', o[1], F.o === o[0], 'fmod', function (cc) { FR.applyModel(cc, o[0] === 'nenhuma' ? 'houppelande' : o[0]); if (o[0] === 'nenhuma') cc.fr.o = 'nenhuma'; }); }).join(''), 'Escolher um modelo aplica as características históricas dele; depois ajuste em Mangas ext., Saia ext., Gola ext. e Cintura ext.');
+        if (['omg', 'osk', 'onk', 'ow'].indexOf(s) >= 0) h += outerPanel(s, 'go');
+      }
+      if (t === 'head') {
         if (s === 'cob') h += grp('Cobertura de cabeça', ho('Fhat', 'hat', 'fhat')) + grp('Pescoço', ho('Fhnk', 'nk', 'fhat', function (cc) { if (cc.fr.head.hat === 'nenhum') cc.fr.head.hat = 'touca'; }), 'Wimple cobre pescoço e queixo; gorget é o pano do pescoço. A cor está em Cores › Véu e wimple.');
         if (s === 'veu') h += grp('Véu (camada independente)', ho('Fvm', 'vm', 'fvl', function (cc) { if (cc.fr.head.vm === 'preso' && cc.fr.head.hat === 'nenhum') cc.fr.head.hat = 'hennin'; })) + grp('Comprimento', ho('Fvl', 'vl', 'fvl', showVeil)) + grp('Posição', ho('Fvp', 'vp', 'fvl', showVeil), 'Véu preso ao hennin cai atrás do cone.') +
           grp('Tecido', chip('fhead', 'data-f="vt" data-v="' + (hd.vt ? 0 : 1) + '"', 'Translúcido', !!hd.vt, 'sm') + chip('fembt', 'data-v="veu"', 'Borda bordada', F.emb.indexOf('veu') >= 0, 'sm'));
         if (s === 'cab') h += grp('Penteado', ho('Fhair', 'hair', 'fhair')) + grp('Ornamentos', chip('fhead', 'data-f="hnet" data-v="' + (hd.hnet ? 0 : 1) + '"', 'Rede de cabelo', !!hd.hnet, 'sm') + chip('fhead', 'data-f="hadorn" data-v="' + (hd.hadorn ? 0 : 1) + '"', 'Fios e adornos', !!hd.hadorn, 'sm'));
       }
-      if (t === 'fa') {
-        if (FRK.indexOf(ed.acc) < 0) ed.acc = 'fcolar'; const k = ed.acc, A2 = ACC[k], cur = c.acc[k];
-        h += grp('Acessório', FRK.map(function (q) { return chip('accsel', 'data-k="' + q + '"', ACC[q].l + (c.acc[q] ? ' ✓' : ''), q === k, 'sm'); }).join('')) +
-          grp(A2.l, chip('acc', 'data-id=""', 'Nenhum', !cur, 'sm') + A2.o.map(function (o) { return pv('acc', 'data-id="' + o[0] + '"', o[1], cur && cur.id === o[0], k, function (cc) { cc.acc[k] = { id: o[0], c: cur ? cur.c : '#E8C16A' }; }); }).join('')) +
-          (cur ? grp('Cor', swatches('acccolor', '', cur.c) + colorIn('acc.' + k + '.c', cur.c)) : '') + '<div class="at-note">Cintos ornamentados ficam em Cinturas.</div>';
+      if (t === 'fab') {
+        const zl = REG.concat(F.o !== 'nenhuma' ? [['ov', 'Exterior'], ['os', 'Mangas ext.']] : []).concat([['li', 'Forro']]).concat(F.chem ? [['chem', 'Chemise']] : []), z = zl.some(function (q) { return q[0] === s; }) ? s : 'bodice';
+        const cl = REG.some(function (q) { return q[0] === z; }), cur = cl ? c.fab[z] : F.fab[z];
+        h = subs(zl, z) + orgBar() + grp('Tecido: ' + zl.filter(function (q) { return q[0] === z; })[0][1], OPT.fabric.filter(function (o) { return orgOk(FRFAB.indexOf(o[0]) >= 0) || cur === o[0]; }).map(function (o) { return pv(cl ? 'fabset' : 'ffab', (cl ? 'data-z="' : 'data-r="') + z + '" data-v="' + o[0] + '"', lab(o[1], FRFAB.indexOf(o[0]) >= 0), cur === o[0], z === 'sleeves' || z === 'os' ? 'ffsl' : 'fabric', function (cc) { if (cl) cc.fab[z] = o[0]; else cc.fr.fab[z] = o[0]; }); }).join(''),
+          z === 'sleeves' && c.sleeve === 'transparente' && S.m === 'atual' ? 'Mangas transparentes sempre usam efeito de tule.' : 'O tecido muda textura e brilho; as cores continuam suas. Veludo, brocado, lã e seda valem em qualquer peça.');
       }
-      if (t === 'ft') {
-        h += subs(FREG.concat([['chem', 'Chemise'], ['fur', 'Peles']]), s);
-        if (s === 'fur') h += grp('Pele', OPT.Ffur.map(function (o) { return '<button class="chip pal' + (F.fur === o[0] ? ' active' : '') + '" data-action="atelie:ffur" data-v="' + o[0] + '">' + dots(FR_.FURS[o[0]].c.slice(0, 3)) + o[1] + '</button>'; }).join('')) +
-          grp('Tom da pele (opcional)', chip('ffurc', 'data-v=""', 'Natural', !F.furc, 'sm') + swatches('ffurc', '', F.furc || '#000000') + colorIn('fr.furc', F.furc || '#C0703A'), 'Gola, punhos, barras e frentes de pele usam esta pele. Cada pele tem o seu padrão.');
-        else h += grp('Tecido: ' + (FREG.concat([['chem', 'Chemise']]).filter(function (r) { return r[0] === s; })[0] || ['', ''])[1], OPT.fabric.map(function (o) { return pv('ffab', 'data-r="' + s + '" data-v="' + o[0] + '"', o[1], F.fab[s] === o[0], s === 'us' || s === 'os' ? 'ffsl' : 'ffab', function (cc) { cc.fr.fab[s] = o[0]; }); }).join(''), 'Veludo é denso e fosco, seda tem brilho delicado, brocado e damascado têm padrão tecido, lã é opaca.');
+      if (t === 'pat') {
+        const zl = [['cl', 'Vestido']].concat(F.o !== 'nenhuma' ? [['ov', 'Exterior'], ['os', 'Mangas ext.']] : []).concat([['li', 'Forro']]), z = zl.some(function (q) { return q[0] === s; }) ? s : 'cl';
+        h = subs(zl, z) + orgBar();
+        if (z === 'cl') h += grp('Estampa', OPT.pattern.filter(function (o) { return orgOk(FRPAT.indexOf(o[0]) >= 0) || c.pat.id === o[0]; }).map(function (o) { return pv('patset', 'data-f="id" data-v="' + o[0] + '"', lab(o[1], FRPAT.indexOf(o[0]) >= 0), c.pat.id === o[0], 'pattern', function (cc) { cc.pat.id = o[0]; }); }).join('')) +
+          grp('Onde aplicar', [['all', 'Vestido todo'], ['dress', 'Corpete e saia'], ['bodice', 'Corpete'], ['sleeves', 'Mangas'], ['skirt', 'Saia']].map(function (q) { return chip('patset', 'data-f="zone" data-v="' + q[0] + '"', q[1], c.pat.zone === q[0], 'sm'); }).join('')) +
+          grp('Escala e intensidade', [[1, 'Pequena'], [2, 'Grande']].map(function (q) { return chip('patset', 'data-f="scale" data-v="' + q[0] + '"', q[1], c.pat.scale === q[0], 'sm'); }).concat([[0, 'Forte'], [1, 'Suave']].map(function (q) { return chip('patset', 'data-f="soft" data-v="' + q[0] + '"', q[1], c.pat.soft === q[0], 'sm'); })).join('')) + grp('Cor da estampa', swatches('patset', 'data-f="c"', c.pat.c) + colorIn('pat.c', c.pat.c));
+        else { const p = F.pat[z];
+          h += grp('Estampa: ' + zl.filter(function (q) { return q[0] === z; })[0][1], OPT.pattern.filter(function (o) { return orgOk(FRPAT.indexOf(o[0]) >= 0) || p.id === o[0]; }).map(function (o) { return pv('fpat', 'data-r="' + z + '" data-f="id" data-v="' + o[0] + '"', lab(o[1], FRPAT.indexOf(o[0]) >= 0), p.id === o[0], z === 'os' ? 'ffsl' : 'ffab', function (cc) { cc.fr.pat[z].id = o[0]; }); }).join('')) +
+            grp('Escala e intensidade', [[1, 'Pequena'], [2, 'Grande']].map(function (q) { return chip('fpat', 'data-r="' + z + '" data-f="s" data-v="' + q[0] + '"', q[1], p.s === q[0], 'sm'); }).concat([[0, 'Forte'], [1, 'Suave']].map(function (q) { return chip('fpat', 'data-r="' + z + '" data-f="soft" data-v="' + q[0] + '"', q[1], p.soft === q[0], 'sm'); })).join('')) + grp('Cor da estampa', swatches('fpat', 'data-r="' + z + '" data-f="c"', p.c) + colorIn('fr.pat.' + z + '.c', p.c)); }
       }
-      if (t === 'fp') {
-        h += subs(FREG.concat([['emb', 'Bordados']]), s);
-        if (s === 'emb') h += grp('Onde bordar (combináveis)', OPT.Femb.map(function (o) { return chip('fembt', 'data-v="' + o[0] + '"', o[1], F.emb.indexOf(o[0]) >= 0, 'sm'); }).join('')) + grp('Estilo do bordado', OPT.Fembs.map(function (o) { return chip('fembs', 'data-v="' + o[0] + '"', o[1], F.embs === o[0], 'sm'); }).join(''), 'A cor do bordado está em Cores › Bordados.');
-        else { const p = F.pat[s];
-          h += grp('Estampa: ' + FREG.filter(function (r) { return r[0] === s; })[0][1], OPT.pattern.map(function (o) { return pv('fpat', 'data-r="' + s + '" data-f="id" data-v="' + o[0] + '"', o[1], p.id === o[0], s === 'us' || s === 'os' ? 'ffsl' : 'ffab', function (cc) { cc.fr.pat[s].id = o[0]; }); }).join('')) +
-            grp('Escala e intensidade', [[1, 'Pequena'], [2, 'Grande']].map(function (z) { return chip('fpat', 'data-r="' + s + '" data-f="s" data-v="' + z[0] + '"', z[1], p.s === z[0], 'sm'); }).concat([[0, 'Forte'], [1, 'Suave']].map(function (z) { return chip('fpat', 'data-r="' + s + '" data-f="soft" data-v="' + z[0] + '"', z[1], p.soft === z[0], 'sm'); })).join('')) +
-            grp('Cor da estampa', swatches('fpat', 'data-r="' + s + '" data-f="c"', p.c) + colorIn('fr.pat.' + s + '.c', p.c));
+      if (t === 'color') {
+        const fv = favs(), PL = partsOf(c); if (s && s !== 'fav') ed.part = s; if (!PL.some(function (p) { return p[0] === ed.part; })) ed.part = 'bodice';
+        h = '<div class="at-sub">' + PL.map(function (p) { return chip('sub', 'data-s="' + p[0] + '"', '<i class="dot" style="background:' + cget(c, p[0]) + '"></i>' + p[1], ed.part === p[0], 'sm'); }).concat([chip('sub', 'data-s="fav"', '★ Favoritos', s === 'fav', 'sm')]).join('') + '</div>';
+        h += grp('Paletas temáticas', THEMES.map(function (th, i) { return '<button class="chip pal" data-action="atelie:theme" data-i="' + i + '">' + ['bodice', 'skirt', 'waist'].map(function (p) { return '<i style="background:' + th.c[p] + '"></i>'; }).join('') + th.n + '</button>'; }).join(''));
+        if (s === 'fav') h += grp('Cores favoritas (aplicam em ' + PL.filter(function (p) { return p[0] === ed.part; })[0][1] + ')', fv.colors.map(function (x) { return sw('favapply', 'data-v="' + x + '"', x, false); }).join('') + chip('favcol', '', '★ Guardar cor atual', false, 'sm') + (fv.colors.length ? chip('favclear', '', 'Limpar', false, 'sm') : '')) +
+          grp('Combinações favoritas', fv.combos.map(function (cb, i) { return '<span class="at-fc"><button class="chip pv" data-action="atelie:comboapply" data-i="' + i + '"><img class="px" alt="" src="' + cb.img + '" width="40"><span>' + U.esc(cb.n) + '</span></button><button class="chip sm" data-action="atelie:combodel" data-i="' + i + '" aria-label="Remover">✕</button></span>'; }).join('') + chip('combosave', '', '★ Guardar este vestido', false, 'sm'));
+        else { const p = ed.part, cur = cget(c, p), nm = PL.filter(function (q) { return q[0] === p; })[0][1];
+          h += grp('Cor: ' + nm, swatches('colset', '', cur) + colorIn(cpath(p), cur)) + grp('Copiar cor de', PL.filter(function (q) { return q[0] !== p; }).map(function (q) { return chip('colcopy', 'data-f="' + q[0] + '"', '<i class="dot" style="background:' + cget(c, q[0]) + '"></i>' + q[1], false, 'sm'); }).join('')) +
+            grp('Ações', chip('colall', '', 'Aplicar a todas as partes', false, 'sm') + chip('colreset', '', 'Restaurar esta parte', false, 'sm') + chip('colresetall', '', 'Restaurar todas', false, 'sm') + chip('favcol', '', '★ Favoritar cor', false, 'sm')); }
+      }
+      if (t === 'acc') {
+        const k = ed.acc, A2 = ACC[k], cur = c.acc[k];
+        h += grp('Acessório', Object.keys(ACC).filter(function (q) { return orgOk(ACC[q].fr === 1) || q === k; }).map(function (q) { return chip('accsel', 'data-k="' + q + '"', lab(ACC[q].l, ACC[q].fr === 1) + (c.acc[q] ? ' ✓' : ''), q === k, 'sm'); }).join('')) +
+          grp(A2.l, chip('acc', 'data-id=""', 'Nenhum', !cur, 'sm') + A2.o.map(function (o) { return pv('acc', 'data-id="' + o[0] + '"', o[1], cur && cur.id === o[0], k, function (cc) { cc.acc[k] = { id: o[0], c: cur ? cur.c : ACC[k].fr === 1 ? '#E8C16A' : '#7A3F2B' }; }); }).join('')) + (cur ? grp('Cor', swatches('acccolor', '', cur.c) + colorIn('acc.' + k + '.c', cur.c)) : '');
+      }
+      if (t === 'sty') {
+        h = subs(SUB.sty, s);
+        if (s === 'modelo') h += grp('Peças completas (cada uma tem construção própria)', [['cote', 'Côte-hardie'], ['houppelande', 'Houppelande'], ['robe', 'Robe francesa'], ['franco', 'Franco-borgonhês'], ['surcot', 'Surcot'], ['ouvert', 'Surcot ouvert'], ['cotte', 'Cotte simples']].map(function (m) {
+          const on = m[0] === 'cote' || m[0] === 'cotte' ? S.b === m[0] && S.s === m[0] : F.o === m[0];
+          return pv('fmodel', 'data-m="' + m[0] + '"', lab(m[1], 1), on, 'fmod', function (cc) { FR.applyModel(cc, m[0]); if (!cc.fr.chem) cc.fr.chem = 1; });
+        }).join(''), 'Côte-hardie e cotte viram corpete, mangas e saia do vestido (trocáveis uma a uma nas abas); os demais entram como peça exterior.');
+        if (s === 'pal') h += grp('Paletas históricas', FR.PAL.map(function (p, i) { return '<button class="chip pal" data-action="atelie:fpal" data-i="' + i + '">' + dots([p.ov, p.un, p.li]) + p.n + '</button>'; }).join(''), 'Pintam o vestido e as camadas; todas as partes continuam livres em Cores.');
+        if (s === 'pronta') {
+          [['Início do século (1400–1420)', 0], ['Meados do século (1420–1450)', 1], ['Final do século (1450–1500)', 2]].forEach(function (g) {
+            h += grp(g[0], FR.PRE.map(function (p, i) { return p.per === g[1] ? pv('fpre', 'data-i="' + i + '"', p.n + '<br><small>' + p.y + '</small>', false, 'fmod', function (cc) { FR.applyPreset(cc, p); }) : ''; }).join(''));
+          });
+          h += '<div class="at-note">As composições são ponto de partida: depois troque qualquer peça, cor, tecido ou acessório, inclusive por itens originais.</div>';
         }
+        h += '<div class="at-tools">' + chip('fclear', '', 'Remover itens históricos', false, 'sm') + '</div>';
       }
-      if (t === 'fc') {
-        const part = ed.fpart, isCl = part === 'waist' || part === 'trim', cur = isCl ? c.cols[part] : F.cols[part], path = (isCl ? 'cols.' : 'fr.cols.') + part;
-        h += grp('Paletas históricas', FR_.PAL.map(function (p, i) { return '<button class="chip pal" data-action="atelie:fpal" data-i="' + i + '">' + dots([p.ov, p.un, p.li]) + p.n + '</button>'; }).join(''), 'Todas as partes continuam livres: escolha uma parte abaixo e mude a cor.') +
-          '<div class="at-sub">' + FPART.map(function (p) { const col = p[0] === 'waist' || p[0] === 'trim' ? c.cols[p[0]] : F.cols[p[0]]; return chip('fpart', 'data-s="' + p[0] + '"', '<i class="dot" style="background:' + col + '"></i>' + p[1], part === p[0], 'sm'); }).join('') + '</div>' +
-          grp('Cor: ' + FPART.filter(function (p) { return p[0] === part; })[0][1], swatches('fcolset', '', cur) + colorIn(path, cur)) +
-          grp('Ações', chip('fsleq', '', 'Mangas iguais às peças', false, 'sm') + chip('favcol2', '', '★ Favoritar cor', false, 'sm'));
-      }
-      h += '<div class="at-tools">' + chip('dice', '', '🎲 Sortear', false, 'sm') + '</div>';
       return h;
     }
-
     function panel() {
-      if (ed.mode === 'fr') $('at-panel').innerHTML = panelFr(); else panelCl();
-      const L = ed.mode === 'fr' ? FTABS : TABS, lead = ed.mode === 'fr' ? '<button class="chip frm" data-action="atelie:mode" data-m="cl">← Clássico</button>' : '<button class="chip frm" data-action="atelie:mode" data-m="fr">⚜ França XV</button>';
-      $('at-tabs').innerHTML = lead + L.map(function (q) { return '<button class="chip' + (ed.tab === q[0] ? ' active' : '') + '" data-action="atelie:tab" data-t="' + q[0] + '">' + q[1] + '</button>'; }).join('');
+      const t = ed.tab, h = panelMain(), clip = jget(CLIPK, null);
+      $('at-panel').innerHTML = h + (t === 'sty' ? '' : '<div class="at-tools">' + chip('dice', '', '🎲 Sortear', false, 'sm') + chip('copy', '', 'Copiar parte', false, 'sm') + (clip && clip.t === t ? chip('paste', '', 'Colar parte', false, 'sm') : '') + chip('reset', '', 'Remover personalização', false, 'sm') + '</div>');
+      $('at-tabs').innerHTML = TABS.map(function (q) { return '<button class="chip' + (ed.tab === q[0] ? ' active' : '') + '" data-action="atelie:tab" data-t="' + q[0] + '">' + q[1] + '</button>'; }).join('');
       $('at-undo').disabled = !ed.hist.length; $('at-redo').disabled = !ed.redo.length;
     }
     function fit() {
@@ -4317,9 +4400,9 @@ HxM.Atelie = (function () {
     const dirty = function () { return JSON.stringify(ed.cfg) !== ed.saved; };
     function open(item, tab, mode, init) {
       if (ed) return;
-      const cfg = sane(item ? item.cfg : init || null), fr = mode === 'fr' || (mode === undefined && !!item && FR.active(cfg));
-      ed = { id: item ? item.id : null, cfg: cfg, start: clone(cfg), hist: [], redo: [], saved: JSON.stringify(cfg), mode: fr ? 'fr' : 'cl', tab: fr ? (tab && tab[0] === 'f' ? tab : 'fm') : (tab && tab[0] !== 'f' ? tab : 'top'), top: FR.top(cfg),
-        sub: { top: 'neck', waist: 'waist', skirt: 'shape', fab: 'bodice', color: 'bodice', fm: 'pronta', fh: 'cob', ft: 'un', fp: 'un' }, acc: fr ? 'fcolar' : 'sapatos', part: 'bodice', fpart: 'ov', fl: cfg.fr.o !== 'nenhuma' ? 'go' : 'gu', k: 4 };
+      const cfg = sane(item ? item.cfg : init || null);
+      ed = { id: item ? item.id : null, cfg: cfg, start: clone(cfg), hist: [], redo: [], saved: JSON.stringify(cfg), tab: TABS.some(function (q) { return q[0] === tab; }) ? tab : 'top', top: FR.top(cfg), org: 'all',
+        sub: { top: 'body', waist: 'waist', skirt: 'shape', det: 'details', lay: 'base', head: 'cob', fab: 'bodice', color: 'bodice', pat: 'cl', sty: 'pronta' }, acc: 'sapatos', part: 'bodice', k: 4 };
       const root = document.createElement('div'); root.className = 'studio'; root.id = 'at-ed';
       root.innerHTML = '<div class="studio-in at-in"><div class="studio-top at-top"><button class="icon-btn" data-action="atelie:close" aria-label="Fechar o ateliê">✕</button><input id="at-name" class="at-name" maxlength="40" placeholder="Nome do vestido" aria-label="Nome do vestido" value="' + U.esc(item ? item.name : '') + '"><div class="studio-tools"><button class="icon-btn" id="at-undo" data-action="atelie:undo" aria-label="Desfazer" disabled>↶</button><button class="icon-btn" id="at-redo" data-action="atelie:redo" aria-label="Refazer" disabled>↷</button><button class="icon-btn" data-action="atelie:preview" aria-label="Pré-visualizar">👁</button><button class="icon-btn" data-action="atelie:surprise" aria-label="Surpreenda-me">🎲</button></div></div>' +
         '<div class="at-stage" id="at-stage" data-action="atelie:unpreview"><canvas id="at-cv" class="px" role="img" aria-label="Vestido no manequim"></canvas></div><div class="at-tabs" id="at-tabs"></div><div class="at-panel" id="at-panel"></div>' +
@@ -4338,29 +4421,18 @@ HxM.Atelie = (function () {
     document.addEventListener('hxm:section', function () { if (ed) tryClose(); });
     const rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
     function diceTab(c, t) {
-      const s = TABK[t]; if (t === 'color') { Object.assign(c.cols, rnd(THEMES).c); return; }
-      (s.k || []).forEach(function (k) {
-        if (k === 'acc') { c.acc = {}; Object.keys(ACC).forEach(function (q) { if (Math.random() < .45) c.acc[q] = { id: rnd(ACC[q].o)[0], c: rnd(SWATCH) }; }); }
-        else if (k === 'pat') { c.pat.id = rnd(OPT.pattern)[0]; c.pat.zone = rnd(['all', 'bodice', 'skirt', 'sleeves']); c.pat.scale = rnd([1, 2]); c.pat.c = rnd(SWATCH); }
-        else if (Array.isArray(c[k])) c[k] = OPT[k].filter(function () { return Math.random() < .3; }).map(function (o) { return o[0]; });
-        else c[k] = rnd(OPT[k])[0];
-      });
-      (s.cols || []).forEach(function (k) { c.cols[k] = rnd(SWATCH); }); (s.fab || []).forEach(function (k) { c.fab[k] = rnd(OPT.fabric)[0]; });
-    }
-    function diceFr(c, t) {
-      const F = c.fr, G = F[ed.fl], pick = function (k) { return rnd(OPT[k])[0]; }, some = function (k) { return OPT[k].filter(function () { return Math.random() < .3; }).map(function (o) { return o[0]; }); };
-      if (t === 'fm') FR.applyPreset(c, rnd(FR.PRE));
-      if (t === 'fi') { F.u = rnd(['cotte', 'cote', 'cote', 'nenhuma']); F.chem = 1; F.gu = FR.GD(F.u === 'cotte' ? 'cotte' : 'cote'); }
-      if (t === 'fx') FR.applyModel(c, rnd(['houppelande', 'robe', 'franco', 'surcot', 'ouvert']));
-      if (t === 'fs') { G.sl = pick('Fsl'); G.sm = some('Fsm'); if (Math.random() < .4 && G.fr.indexOf('punho') < 0) G.fr.push('punho'); }
-      if (t === 'fk') { G.sk = pick('Fsk'); G.ln = pick('Fln'); G.tr = pick('Ftr'); G.sx = some('Fsx'); }
-      if (t === 'fn') { G.nk = pick('Fnk'); G.co = pick('Fco'); G.bd = pick('Fbd'); G.cl = pick('Fcl'); }
-      if (t === 'fw') { G.wh = pick('Fwh'); G.wb = pick('Fwb'); }
-      if (t === 'fh') { F.head.hat = pick('Fhat'); F.head.nk = rnd(['nenhum', 'nenhum', 'wimple', 'gorget']); F.head.vm = pick('Fvm'); F.head.vl = pick('Fvl'); F.head.vp = pick('Fvp'); F.head.vt = rnd([0, 1]); F.head.hair = pick('Fhair'); F.head.hnet = rnd([0, 1]); F.head.hadorn = rnd([0, 1]); }
-      if (t === 'fa') { c.acc = Object.assign({}, c.acc); FRK.forEach(function (q) { delete c.acc[q]; if (Math.random() < .5) c.acc[q] = { id: rnd(ACC[q].o)[0], c: rnd(['#E8C16A', '#7A3F2B', '#FFF6E8', '#93032E']) }; }); }
-      if (t === 'ft') { Object.keys(F.fab).forEach(function (k) { F.fab[k] = pick('fabric'); }); F.fur = pick('Ffur'); }
-      if (t === 'fp') { const r = rnd(FREG)[0]; F.pat[r].id = pick('pattern'); F.pat[r].c = rnd(['#E8C16A', '#FFF3E0', '#93032E']); F.emb = some('Femb'); F.embs = pick('Fembs'); }
-      if (t === 'fc') { FR.applyPalette(c, rnd(FR.PAL)); }
+      const F = c.fr, sw = function () { return rnd(SWATCH); }, some = function (k) { return OPT[k].filter(function () { return Math.random() < .3; }).map(function (o) { return o[0]; }); }, any = function (k) { return rnd(ITEMS[k]()); };
+      if (t === 'top') { SET.body(c, any('body')); if (c.fr.src.b === 'atual') c.neck = rnd(OPT.neck.filter(function (o) { return FRNECK.indexOf(o[0]) < 0; }))[0]; SET.sleeve(c, any('sleeve')); c.strap = rnd(OPT.strap)[0]; c.bust = rnd(OPT.bust)[0]; c.bustDet = some('bustDet'); c.cols.bodice = sw(); c.cols.sleeves = sw(); }
+      if (t === 'waist') { SET.waist(c, any('waist')); c.waistH = rnd(OPT.waistH)[0]; c.waistS = rnd(OPT.waistS)[0]; c.cols.waist = sw(); }
+      if (t === 'skirt') { SET.skirt(c, any('skirt')); c.len = rnd(OPT.len)[0]; c.slit = rnd(OPT.slit)[0]; c.train = rnd(OPT.train)[0]; F.gu.ln = rnd(OPT.Fln)[0]; F.gu.tr = rnd(OPT.Ftr)[0]; c.cols.skirt = sw(); }
+      if (t === 'det') { c.details = some('details'); F.emb = some('Femb'); F.embs = rnd(OPT.Fembs)[0]; F.fur = rnd(OPT.Ffur)[0]; c.cols.trim = sw(); c.cols.bows = sw(); }
+      if (t === 'lay') { F.chem = rnd([0, 1]); if (Math.random() < .5) FR.applyModel(c, rnd(['houppelande', 'robe', 'franco', 'surcot', 'ouvert'])); else F.o = 'nenhuma'; }
+      if (t === 'head') { const h = F.head, p = function (k) { return rnd(OPT[k])[0]; }; h.hat = p('Fhat'); h.nk = rnd(['nenhum', 'nenhum', 'wimple', 'gorget']); h.vm = p('Fvm'); h.vl = p('Fvl'); h.vp = p('Fvp'); h.vt = rnd([0, 1]); h.hair = p('Fhair'); h.hnet = rnd([0, 1]); h.hadorn = rnd([0, 1]); }
+      if (t === 'fab') { REG.forEach(function (r) { c.fab[r[0]] = rnd(OPT.fabric)[0]; }); Object.keys(F.fab).forEach(function (k) { if (k !== 'un' && k !== 'us') F.fab[k] = rnd(OPT.fabric)[0]; }); }
+      if (t === 'color') Object.assign(c.cols, rnd(THEMES).c);
+      if (t === 'pat') { c.pat.id = rnd(OPT.pattern)[0]; c.pat.zone = rnd(['all', 'dress', 'bodice', 'skirt', 'sleeves']); c.pat.scale = rnd([1, 2]); c.pat.c = sw(); }
+      if (t === 'acc') { c.acc = {}; Object.keys(ACC).forEach(function (q) { if (Math.random() < .4) c.acc[q] = { id: rnd(ACC[q].o)[0], c: ACC[q].fr === 1 ? rnd(['#E8C16A', '#7A3F2B', '#FFF6E8', '#93032E']) : sw() }; }); }
+      if (t === 'sty') FR.applyPreset(c, rnd(FR.PRE));
     }
 
     /* ---------- vitrine / visualização ---------- */
@@ -4401,20 +4473,20 @@ HxM.Atelie = (function () {
       view: function (el) { viewItem(el.dataset.id); }, close: tryClose, escape: tryClose, save: save,
       undo: function () { if (ed && ed.hist.length) { ed.redo.push(JSON.stringify(ed.cfg)); ed.cfg = sane(JSON.parse(ed.hist.pop())); draw(); panel(); } },
       redo: function () { if (ed && ed.redo.length) { ed.hist.push(JSON.stringify(ed.cfg)); ed.cfg = sane(JSON.parse(ed.redo.pop())); draw(); panel(); } },
-      surprise: function () { if (ed.mode === 'fr') return chg(function (c) { FR.applyPreset(c, rnd(FR.PRE)); FTABS.forEach(function (q) { if (Math.random() < .3) diceFr(c, q[0]); }); }); const all = TABS.map(function (q) { return q[0]; }), one = rnd(all); chg(function (c) { all.forEach(function (t) { if (t === one || Math.random() < .5) diceTab(c, t); }); }); },
-      dice: function () { const t = ed.tab, fr = ed.mode === 'fr'; chg(function (c) { if (fr) diceFr(c, t); else diceTab(c, t); }); }, tab: function (el) { ed.tab = el.dataset.t; panel(); }, sub: function (el) { ed.sub[ed.tab] = el.dataset.s; panel(); },
+      surprise: function () { const all = TABS.map(function (q) { return q[0]; }), one = rnd(all); chg(function (c) { all.forEach(function (t) { if (t === one || Math.random() < .5) diceTab(c, t); }); }); },
+      dice: function () { const t = ed.tab; chg(function (c) { diceTab(c, t); }); }, tab: function (el) { ed.tab = el.dataset.t; panel(); }, sub: function (el) { ed.sub[ed.tab] = el.dataset.s; panel(); },
       preview: function () { $('at-ed').classList.add('at-clean'); requestAnimationFrame(fit); }, unpreview: function () { const r = $('at-ed'); if (r && r.classList.contains('at-clean')) { r.classList.remove('at-clean'); requestAnimationFrame(fit); } },
       set: function (el) { chg(function (c) { c[el.dataset.k] = el.dataset.v; }); },
       tog: function (el) { chg(function (c) { const a = c[el.dataset.k], i = a.indexOf(el.dataset.v); if (i >= 0) a.splice(i, 1); else a.push(el.dataset.v); }); },
       fabset: function (el) { chg(function (c) { c.fab[el.dataset.z] = el.dataset.v; }); },
       patset: function (el) { const f = el.dataset.f, v = el.dataset.v; chg(function (c) { c.pat[f] = f === 'scale' || f === 'soft' ? +v : v; }); },
       theme: function (el) { const th = THEMES[+el.dataset.i]; chg(function (c) { Object.assign(c.cols, th.c); }); },
-      colset: function (el) { const p = ed.part; chg(function (c) { c.cols[p] = el.dataset.v; }); },
-      colcopy: function (el) { const p = ed.part, f = el.dataset.f; chg(function (c) { c.cols[p] = c.cols[f]; }); },
-      colall: function () { const v = ed.cfg.cols[ed.part]; chg(function (c) { Object.keys(c.cols).forEach(function (k) { c.cols[k] = v; }); }); },
-      colreset: function () { const p = ed.part; chg(function (c) { c.cols[p] = ed.start.cols[p]; }); }, colresetall: function () { chg(function (c) { c.cols = clone(ed.start.cols); }); },
-      favcol: function () { addColor(ed.cfg.cols[ed.part]); UI.toast('Cor guardada nos favoritos ★'); panel(); },
-      favapply: function (el) { const p = ed.part; chg(function (c) { c.cols[p] = el.dataset.v; }); }, favclear: function () { dropFavs(function (k) { return k.kind === 'color'; }); panel(); },
+      colset: function (el) { const p = ed.part; chg(function (c) { cset(c, p, el.dataset.v); }); },
+      colcopy: function (el) { const p = ed.part, f = el.dataset.f; chg(function (c) { cset(c, p, cget(c, f)); }); },
+      colall: function () { const v = cget(ed.cfg, ed.part); chg(function (c) { partsOf(c).forEach(function (q) { cset(c, q[0], v); }); }); },
+      colreset: function () { const p = ed.part; chg(function (c) { cset(c, p, cget(ed.start, p)); }); }, colresetall: function () { chg(function (c) { c.cols = clone(ed.start.cols); c.fr.cols = clone(ed.start.fr.cols); }); },
+      favcol: function () { addColor(cget(ed.cfg, ed.part)); UI.toast('Cor guardada nos favoritos ★'); panel(); },
+      favapply: function (el) { const p = ed.part; chg(function (c) { cset(c, p, el.dataset.v); }); }, favclear: function () { dropFavs(function (k) { return k.kind === 'color'; }); panel(); },
       combosave: function () {
         const n = favs().combos.length, nm = ($('at-name').value || '').trim().slice(0, 14) || 'Combinação ' + (n + 1), cfg = sane(ed.cfg), img = canvasOf(cfg, 1).toDataURL(), now = Date.now();
         St().commit(function (d) {
@@ -4433,30 +4505,26 @@ HxM.Atelie = (function () {
       acc: function (el) { const k = ed.acc, id = el.dataset.id; chg(function (c) { if (!id) delete c.acc[k]; else c.acc[k] = { id: id, c: c.acc[k] ? c.acc[k].c : '#7A3F2B' }; }); },
       acccolor: function (el) { const k = ed.acc; chg(function (c) { if (c.acc[k]) c.acc[k].c = el.dataset.v; }); },
       edit: function (el) { const it = byId(el.dataset.id); UI.closeSheet(); if (it) open(it, 'top'); },
-      newfr: function () { const c = sane(null); FR.applyPreset(c, FR.PRE[7]); open(null, 'fm', 'fr', c); },
-      mode: function (el) { ed.mode = el.dataset.m; ed.tab = ed.mode === 'fr' ? 'fm' : 'top'; if (ed.mode === 'fr') ed.acc = 'fcolar'; else if (ACC[ed.acc].fr === 1) ed.acc = 'sapatos'; ed.top = FR.top(ed.cfg); panel(); requestAnimationFrame(fit); },
-      flayer: function (el) { ed.fl = el.dataset.l; panel(); },
-      fset: function (el) { const p = el.dataset.p, v = el.dataset.v, l = ed.fl; chg(function (c) { c.fr[l][p] = v; }); },
-      ftog: function (el) { const p = el.dataset.p, v = el.dataset.v, l = ed.fl; chg(function (c) { const a = c.fr[l][p], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); }); },
+      pick: function (el) { const k = el.dataset.s, it = { fr: +el.dataset.fr, v: el.dataset.v }; chg(function (c) { SET[k](c, it); }); },
+      org: function (el) { ed.org = el.dataset.v; panel(); },
+      gset: function (el) { const p = el.dataset.p, v = el.dataset.v, l = el.dataset.l; chg(function (c) { c.fr[l][p] = v; }); },
+      gtog: function (el) { const p = el.dataset.p, v = el.dataset.v, l = el.dataset.l; chg(function (c) { const a = c.fr[l][p], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); }); },
+      under: function () { chg(function (c) { c.fr.u = 'atual'; }); },
+      fu: function (el) { const v = el.dataset.v; chg(function (c) { c.fr.u = v; }); },
       fhead: function (el) { const f = el.dataset.f, v = el.dataset.v; chg(function (c) { c.fr.head[f] = f === 'vt' || f === 'hnet' || f === 'hadorn' ? +v : v; }); },
       fchem: function (el) { const v = +el.dataset.v; chg(function (c) { c.fr.chem = v; }); },
       fcn: function (el) { const v = el.dataset.v; chg(function (c) { c.fr.cn = v; c.fr.chem = 1; }); },
-      fu: function (el) { const v = el.dataset.v; chg(function (c) { c.fr.u = v; c.fr.gu = FR.GD(v === 'cotte' ? 'cotte' : 'cote'); }); },
-      fo: function (el) { const v = el.dataset.v; chg(function (c) { if (v === 'nenhuma') c.fr.o = 'nenhuma'; else FR.applyModel(c, v); }); ed.fl = v === 'nenhuma' ? 'gu' : 'go'; panel(); },
-      fmodel: function (el) { const m = el.dataset.m; chg(function (c) { FR.applyModel(c, m); if (!c.fr.chem) c.fr.chem = 1; }); ed.fl = m === 'cote' || m === 'cotte' ? 'gu' : 'go'; panel(); },
-      fpre: function (el) { const p = FR.PRE[+el.dataset.i]; chg(function (c) { FR.applyPreset(c, p); }); ed.fl = p.fr.o ? 'go' : 'gu'; panel(); },
-      fclear: function () { chg(function (c) { c.fr.u = 'atual'; c.fr.o = 'nenhuma'; c.fr.chem = 0; }); },
+      fo: function (el) { const v = el.dataset.v; chg(function (c) { if (v === 'nenhuma') c.fr.o = 'nenhuma'; else FR.applyModel(c, v); }); },
+      fmodel: function (el) { const m = el.dataset.m; chg(function (c) { FR.applyModel(c, m); if (!c.fr.chem) c.fr.chem = 1; }); },
+      fpre: function (el) { const p = FR.PRE[+el.dataset.i]; chg(function (c) { FR.applyPreset(c, p); }); },
+      fclear: function () { chg(function (c) { c.fr.u = 'atual'; c.fr.o = 'nenhuma'; c.fr.chem = 0; c.fr.src = { b: 'atual', m: 'atual', s: 'atual', w: 'atual' }; }); },
       ffab: function (el) { const r = el.dataset.r, v = el.dataset.v; chg(function (c) { c.fr.fab[r] = v; }); },
       fpat: function (el) { const r = el.dataset.r, f = el.dataset.f, v = el.dataset.v; chg(function (c) { c.fr.pat[r][f] = f === 's' || f === 'soft' ? +v : v; }); },
       ffur: function (el) { const v = el.dataset.v; chg(function (c) { c.fr.fur = v; }); },
       ffurc: function (el) { const v = el.dataset.v; chg(function (c) { c.fr.furc = v; }); },
       fembt: function (el) { const v = el.dataset.v; chg(function (c) { const a = c.fr.emb, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); }); },
       fembs: function (el) { const v = el.dataset.v; chg(function (c) { c.fr.embs = v; }); },
-      fpart: function (el) { ed.fpart = el.dataset.s; panel(); },
-      fcolset: function (el) { const p = ed.fpart, v = el.dataset.v; chg(function (c) { if (p === 'waist' || p === 'trim') c.cols[p] = v; else c.fr.cols[p] = v; }); },
       fpal: function (el) { const p = FR.PAL[+el.dataset.i]; chg(function (c) { FR.applyPalette(c, p); }); },
-      fsleq: function () { chg(function (c) { c.fr.cols.us = c.fr.cols.un; c.fr.cols.os = c.fr.cols.ov; }); },
-      favcol2: function () { const p = ed.fpart, v = p === 'waist' || p === 'trim' ? ed.cfg.cols[p] : ed.cfg.fr.cols[p]; addColor(v); UI.toast('Cor guardada nos favoritos ★'); },
 
       dup: function (el) {
         const it = byId(el.dataset.id); if (!it) return; const now = Date.now(), cp = JSON.parse(JSON.stringify(it));
