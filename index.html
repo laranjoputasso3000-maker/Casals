@@ -1991,7 +1991,7 @@ HxM.FloraData = (function () {
         [[9, 7], [9, 8], [9, 9]].forEach(function (d) { g[d[1]][c + d[0]] = '.'; });
       });
     } },
-    { id: 'cesto', n: 'Cesto', def: 'madeira', build: function () {
+    { id: 'cesto', n: 'Cesto', def: 'madeira', noPattern: true, build: function () {
       return pot([{ n: 1, w0: 27, w1: 27, kind: 'open' }, { n: 2, w0: 29, w1: 29, kind: 'rim' }, { n: 11, w0: 27, w1: 21, kind: 'body' }, { n: 1, w0: 21, w1: 21, kind: 'foot' }], 29, function (g, W, rows, c) {
         // trama de vime
         for (let y = 3; y < g.length - 1; y++) for (let x = 0; x < W; x++) {
@@ -2006,11 +2006,226 @@ HxM.FloraData = (function () {
 
   const PATTERNS = [{ id: 'none', n: 'Liso' }, { id: 'stripes', n: 'Listras' }, { id: 'dots', n: 'Bolinhas' }];
 
+  /* ================= Expansão Jardim ================= */
+  COLORS.vidro = { n: 'Vidro', p: '#BFDCE4', q: '#8DB4C4', r: '#E8F5F8' };
+
+  function stamp(g, spr, x0, y0) {
+    spr.forEach(function (row, j) { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch !== '.' && g[y0 + j] && x0 + i >= 0 && x0 + i < g[0].length) g[y0 + j][x0 + i] = ch; } });
+  }
+
+  function orchid() {
+    const g = grid(11, 15);
+    for (let y = 4; y < 15; y++) g[y][5] = 'G';
+    stamp(g, ['rpr', 'pkp', '.q.'], 4, 1); g[3][5] = 'G';
+    stamp(g, ['.rpr.', 'ppkpp', 'rpkpr', '.ppp.', '..q..'], 0, 3);
+    g[8][3] = 'G'; g[9][4] = 'G';
+    stamp(g, ['.rpr.', 'ppkpp', 'rpkpr', '.ppp.', '..q..'], 6, 7);
+    g[12][7] = 'G'; g[13][6] = 'G';
+    return toRows(g);
+  }
+  function peony() {
+    const w = 13, g = grid(w, w), c = 6;
+    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+      const dx = x - c, dy = y - c, r = Math.sqrt(dx * dx + dy * dy), th = Math.atan2(dy, dx);
+      const R = 6.1 + 0.5 * Math.cos(7 * th);
+      if (r > R) continue;
+      const sw = r * 1.15 + 1.4 * Math.sin(2 * th + r * 0.9);
+      let ch = ['p', 'r', 'p', 'q'][((Math.floor(sw) % 4) + 4) % 4];
+      if (r > R - 0.9) ch = 'q';
+      if (r < 1.3) ch = 'k';
+      if (dx + dy < -4.5 && ch === 'p') ch = 'r';
+      g[y][x] = ch;
+    }
+    return toRows(g);
+  }
+  function carnation() {
+    const g = grid(11, 13), cx = 5, cy = 4;
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 11; x++) {
+      const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy), th = Math.atan2(dy, dx);
+      const saw = ((th + Math.PI) / (Math.PI * 2) * 10) % 1;
+      const R = 3.3 + 2.1 * Math.abs(saw * 2 - 1) * (dy > 1.5 ? 0.7 : 1);
+      if (r > R) continue;
+      let ch = 'p'; const s = (dx + dy) / 5;
+      if (s < -0.3) ch = 'r'; else if (s > 0.35) ch = 'q';
+      if (r > 1.2 && r < 3.3 && ((Math.round(th * 5.5) % 2) === 0)) ch = ch === 'r' ? 'p' : 'q';
+      if (r < 1.1) ch = 'q';
+      g[y][x] = ch;
+    }
+    stamp(g, ['.GGGGG.', '..GgG..', '...G...', '...G...'], 2, 8);
+    return toRows(g);
+  }
+  function dahlia() {
+    const w = 13, g = grid(w, w), c = 6;
+    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+      const dx = x - c, dy = y - c, r = Math.sqrt(dx * dx + dy * dy), th = Math.atan2(dy, dx);
+      const a1 = Math.abs(Math.cos(6 * th)), a2 = Math.abs(Math.cos(6 * th + Math.PI / 2));
+      const R1 = 3.4 + 3.0 * Math.pow(a1, 0.9), R2 = 1.8 + 2.2 * Math.pow(a2, 0.9);
+      if (r > R1) continue;
+      let ch = 'p'; const s = (dx + dy) / 6;
+      if (s < -0.35) ch = 'r'; else if (s > 0.35) ch = 'q';
+      if (r <= R2 + 0.3 && r > 1.2) { ch = (dx + dy < 0) ? 'r' : 'p'; if (r > R2 - 0.3) ch = 'q'; }
+      if (r >= R1 - 0.9 && r > 3.8 && a1 < 0.5) ch = 'q';
+      if (r < 1.3) ch = 'k';
+      g[y][x] = ch;
+    }
+    return toRows(g);
+  }
+  const IRIS = [
+    '....rpr....',
+    '....ppq....',
+    '..r.ppq.r..',
+    '.rp.ppq.pq.',
+    '.rppppqppq.',
+    '..pppkqppq.',
+    '.rpq.k.rpq.',
+    'rppq.k..ppq',
+    'ppq..k..qpp',
+    'pq...G...qp',
+    '.q...G...q.',
+    '.....G.....',
+    '.....G.....'
+  ];
+
+  function monstera() {
+    const w = 11, h = 11, g = grid(w, h);
+    for (let y = 0; y < 10; y++) for (let x = 0; x < w; x++) {
+      const dx = (x - 5) / 5.3, dy = (4.2 - y) / 5.0 + 0.35;
+      const v = Math.pow(dx * dx + dy * dy - 1, 3) - dx * dx * dy * dy * dy;
+      if (v <= 0) g[y][x] = 'p';
+    }
+    for (let y = 0; y < 10; y++) {
+      for (let x = 0; x < w; x++) {
+        if (g[y][x] !== 'p') continue;
+        const dx = x - 5;
+        if (dx === 0 && y > 0) g[y][x] = 'q';
+        else if (Math.abs(dx) >= 3 && (y + (dx > 0 ? 0 : 1)) % 3 === 0) g[y][x] = '.';
+        else if (Math.abs(dx) === 2 && y === 4) g[y][x] = '.';
+        else if (dx < 0 && y < 5) g[y][x] = 'r';
+        else if (dx > 1 && y > 3) g[y][x] = 'q';
+      }
+    }
+    g[2][5] = 'p'; g[3][5] = 'q'; g[10][5] = 'G';
+    // contorno de sombra na base
+    return toRows(g);
+  }
+
+
+  function asparagus() {
+    const g = grid(11, 12);
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 11; x++) {
+      const dx = x - 5, w = 1.2 + 3.8 * Math.sin(Math.min(1, (y + 1) / 8) * Math.PI * 0.62) * (1 - y / 15);
+      if (Math.abs(dx) > w) continue;
+      const hsh = (x * 7 + y * 11 + x * y) % 5;
+      if (hsh === 0 || (hsh === 1 && Math.abs(dx) > 1)) continue;
+      g[y][x] = (dx + y * 0.3 < -1.2) ? 'r' : ((dx > 1.5 || hsh === 4) ? 'q' : 'p');
+    }
+    g[10][5] = 'G'; g[11][5] = 'G'; g[9][5] = 'q';
+    return toRows(g);
+  }
+  FLOWERS.push.apply(FLOWERS, [
+    { id: 'lily', n: 'Lírio', colors: ['branco', 'rosa', 'laranja', 'amarelo', 'rosaQueimado', 'coral'], center: { k: '#C98A2E', m: '#8F5A1E', n: '#E8B85A' },
+      spr: radial({ w: 13, h: 13, n: 6, rc: 1.4, r0: 2.0, r1: 6.3, pw: 1.5, rot: -Math.PI / 2, gapq: 0.3, gapr: 2.2 }) },
+    { id: 'orchid', n: 'Orquídea', colors: ['branco', 'rosa', 'lilas', 'roxo', 'rosaQueimado', 'amarelo'], center: { k: '#E9B93C', m: '#B98A22', n: '#F6D872' }, spr: orchid() },
+    { id: 'peony', n: 'Peônia', colors: ['rosa', 'branco', 'rosaQueimado', 'coral', 'lilas', 'vermelho'], center: { k: '#E9B93C', m: '#B98A22', n: '#F6D872' }, spr: peony() },
+    { id: 'carnation', n: 'Cravo', colors: ['vermelho', 'rosa', 'branco', 'coral', 'lilas', 'amarelo'], center: { k: '#8F2A3F', m: '#6A1E2E', n: '#C4475A' }, spr: carnation() },
+    { id: 'dahlia', n: 'Dália', colors: ['coral', 'laranja', 'rosa', 'vermelho', 'amarelo', 'lilas', 'branco'], center: { k: '#E9B93C', m: '#B98A22', n: '#F6D872' }, spr: dahlia() },
+    { id: 'iris', n: 'Íris', colors: ['roxo', 'lilas', 'azul', 'branco', 'amarelo'], center: { k: '#F0C75A', m: '#CC9C34', n: '#F9E08F' }, spr: IRIS }
+  ].map(function (f) { f.kind = 'f'; f.stem = '#6F8F5E'; f.leaf = true; return f; }));
+
+  FOLIAGE.push.apply(FOLIAGE, [
+    { id: 'monstera', n: 'Costela-de-Adão', colors: ['verdeEscuro', 'salvia', 'oliva', 'azulEuca'], stem: '#587A4B', spr: monstera() },
+    { id: 'ivy', n: 'Hera', colors: ['verdeEscuro', 'salvia', 'oliva'], stem: '#587A4B',
+      spr: ['...pp....', '..prpp...', '...pG.pp.', '..G.prpp.', '.ppG.pq..', 'prpGG.G..', '.pqG.....', '..G.pp...', '..GprpP.'.slice(0, 9), '..G.ppq..', '.pqG.....', '.ppGG....', '..pG.....', '...G.....'].map(function (r) { return (r + '.........').slice(0, 9); }) },
+    { id: 'ruscus', n: 'Ruscus', colors: ['verdeEscuro', 'salvia', 'azulEuca', 'oliva'], stem: '#587A4B',
+      spr: ['....p....', '...rpq...', '.p..G..p.', '.rp.G.pq.', '..pqGpq..', '.p..G..p.', '.rp.G.pq.', '..pqGpq..', '....G....', '....G....'] },
+    { id: 'olive', n: 'Oliveira', colors: ['azulEuca', 'salvia', 'oliva', 'verdeEscuro'], stem: '#7E8A6E',
+      spr: ['.......rp', '......rpq', '..rp.Gq..', '.rpqG....', '....Gpr..', '..rpGpq..', '.rpqG....', '....G.rp.', '..rpGpq..', '....G....', '....G....'] },
+    { id: 'asparagus', n: 'Aspargo-pluma', colors: ['salvia', 'verdeEscuro', 'oliva', 'creme'], stem: '#6F8F5E', spr: asparagus() },
+    { id: 'rosemary', n: 'Alecrim', colors: ['verdeEscuro', 'azulEuca', 'salvia', 'oliva'], stem: '#587A4B', fixed: { B: '#A38FD0' },
+      spr: ['...B...', '..pGp..', '.p.G.p.', '.pqGqp.', '..pGp..', '.p.G.p.', '.pqGqp.', '..pGp..', '.p.G.p.', '.pqGqp.', '..pGp..', '...G...', '...G...'] }
+  ].map(function (f) { f.kind = 'g'; f.center = { k: '#fff', m: '#ccc', n: '#fff' }; f.leaf = false; return f; }));
+
+  ORNAMENTS.push.apply(ORNAMENTS, [
+    { id: 'ribbon', n: 'Fita de Cetim', colors: ['rosa', 'branco', 'creme', 'lilas', 'azul', 'vermelho', 'salvia', 'rosaQueimado'],
+      spr: ['.......rp.pr.......', '......rppqppq......', '.rrrrrrpprpprrrrrr.', 'pppppppppqpppppppp.'.slice(0, 19), 'ppppppppqrqpppppppp'.slice(0, 19), 'qqqqqqqqppqpqqqqqq.'.slice(0, 19), '........pq.qp......', '.......pq...qp.....', '.......q.....q.....'].map(function (r) { return (r + '...................').slice(0, 19); }) },
+    { id: 'twine', n: 'Barbante', colors: ['dourado', 'creme', 'madeira', 'branco'],
+      spr: ['...................', 'rppqrppqrppqrppqrpp', 'qrppqrppqrppqrppqrp', '........rppr.......', '.......rpq.qpr.....', '.......pq...qp.....', '.......q.....q.....'].map(function (r) { return (r + '...................').slice(0, 19); }) },
+    { id: 'tag', n: 'Tag de Papel', colors: ['creme', 'branco', 'rosa', 'salvia', 'azulAcinz'], fixed: { t: '#B08A4E', h: '#6B4A36', x: '#9C8A72' },
+      spr: ['..t.t..', '...t...', '.qqhqq.', 'qrrtrrp', 'qprrppq', 'qpxxxpq', 'qpppppq', 'qpxxxpq', 'qppppqq', 'qqqqqqq'].map(function (r) { return (r + '.......').slice(0, 7); }) },
+    { id: 'pearls', n: 'Pérolas', colors: ['branco', 'creme', 'rosa', 'lilas'],
+      spr: ['rpp............', 'ppq.rpp..rpp...'.slice(0,15), 'pqq.ppq..ppq...'.slice(0,15), '.qq.pqq..pqq...'.slice(0,15), '....qq.........'].map(function (r) { return (r + '...............').slice(0, 15); }) },
+    { id: 'pebbles', n: 'Pedrinhas', colors: ['azulAcinz', 'creme', 'terracota', 'salvia', 'branco'],
+      spr: ['....rpp......', '..rpppq.rp...', '.rppppqrpppq.', 'rpppqpqpppqq.', '.qqqqq.qqqq..'] },
+    { id: 'moss', n: 'Musgo', colors: ['salvia', 'verdeEscuro', 'oliva', 'azulEuca'],
+      spr: ['....rpp.rp.....', '..rppppppppq...', '.rpppqpppppppq.', 'rppqpppppqpppqq', 'qqqqqqqqqqqqqqq'] }
+  ].map(function (o) { o.kind = 'd'; o.center = { k: '#3B2A33', m: '#241821', n: '#5A4350' }; return o; }));
+
+  /* Vasos novos */
+  POTS.push.apply(POTS, [
+    { id: 'ceramica', n: 'Cerâmica', def: 'dourado', build: function () {
+      return pot([{ n: 1, w0: 15, w1: 15, kind: 'open' }, { n: 2, w0: 17, w1: 17, kind: 'rim' }, { n: 4, w0: 17, w1: 23, kind: 'body', ease: 'bulge' },
+        { n: 4, w0: 23, w1: 23, kind: 'body' }, { n: 5, w0: 23, w1: 13, kind: 'body', ease: 'smooth' }, { n: 1, w0: 13, w1: 13, kind: 'foot' }], 23, function (g, W) {
+        for (let y = 3; y < g.length - 1; y++) for (let x = 0; x < W; x++) {
+          const ch = g[y][x]; if (ch === '.' || ch === 'd') continue;
+          if ((x * 7 + y * 13) % 19 === 0) g[y][x] = 'q';
+          else if ((x * 5 + y * 3) % 23 === 0 && ch !== 'q') g[y][x] = 'r';
+        }
+        for (let x = 3; x < W - 3; x += 4) { if (g[3][x] === 'p' || g[3][x] === 'r') { g[3][x] = 'r'; if (g[4][x] !== 'd') g[4][x] = 'r'; if ((x >> 2) % 2 && g[5][x] !== 'd') g[5][x] = 'r'; } }
+      });
+    } },
+    { id: 'vidro', n: 'Vidro', def: 'vidro', alpha: 0.62, noPattern: true,
+      fixed: { W: 'rgba(150,200,222,0.55)', V: 'rgba(110,160,184,0.85)', P: '#B9B4A8', L: '#E3DFD3', E: 'rgba(255,255,255,0.8)' },
+      build: function () {
+        return pot([{ n: 1, w0: 15, w1: 15, kind: 'open' }, { n: 1, w0: 17, w1: 17, kind: 'rim' }, { n: 12, w0: 15, w1: 13, kind: 'body' }, { n: 1, w0: 13, w1: 13, kind: 'foot' }], 17, function (g, W, rows, c) {
+          for (let y = 1; y < g.length; y++) for (let x = 0; x < W; x++) {
+            const ch = g[y][x]; if (ch === '.' || ch === 'd') continue;
+            g[y][x] = y < 5 ? 'p' : (y < 12 ? 'W' : 'p');
+          }
+          for (let y = 3; y < 13; y++) { for (let x = 0; x < W; x++) { if (g[y][x] === 'W' && g[y][x - 1] === 'd') { g[y][x + 1] = 'E'; } } }
+          [[4, 12], [6, 12], [9, 12], [11, 12], [5, 13], [10, 13], [7, 13]].forEach(function (d) { if (g[d[1]] && g[d[1]][d[0] + 0] !== '.' && g[d[1]][d[0]] !== 'd') g[d[1]][d[0]] = (d[0] % 2) ? 'P' : 'L'; });
+        });
+      } },
+    { id: 'porcelana', n: 'Porcelana', def: 'branco', build: function () {
+      return pot([{ n: 1, w0: 15, w1: 15, kind: 'open' }, { n: 2, w0: 19, w1: 19, kind: 'rim' }, { n: 11, w0: 17, w1: 15, kind: 'body' }, { n: 1, w0: 13, w1: 13, kind: 'foot' }], 19, function (g, W) {
+        for (let x = 0; x < W; x++) { const a = g[5][x], b = g[11][x]; if (a !== '.' && a !== 'd') g[5][x] = 'q'; if (b !== '.' && b !== 'd') g[11][x] = 'q'; }
+      });
+    } },
+    { id: 'suspenso', n: 'Suspenso', def: 'creme', noPattern: true, fixed: { M: '#C9A872', m: '#9C7A4B', h: '#E5CD9C' },
+      build: function () {
+        return pot([{ n: 1, w0: 15, w1: 15, kind: 'open' }, { n: 1, w0: 17, w1: 17, kind: 'rim' }, { n: 6, w0: 17, w1: 17, kind: 'body' }, { n: 5, w0: 17, w1: 7, kind: 'body', ease: 'smooth' }, { n: 5, w0: 7, w1: 7, kind: 'body' }], 17, function (g, W, rows, c) {
+          for (let y = 2; y < 13; y++) for (let x = 0; x < W; x++) {
+            const ch = g[y][x]; if (ch === '.' || ch === 'd') continue;
+            if (((x + y) % 6 === 0) || ((x - y + 60) % 6 === 0)) g[y][x] = ((x + y) % 12 === 0) ? 'h' : 'M';
+          }
+          for (let y = 13; y < g.length; y++) for (let x = 0; x < W; x++) g[y][x] = '.';
+          [[8, 13, 'M'], [7, 13, 'm'], [9, 13, 'm'], [8, 14, 'M'], [6, 14, 'M'], [10, 14, 'M'], [6, 15, 'm'], [8, 15, 'm'], [10, 15, 'm'], [6, 16, 'M'], [8, 16, 'M'], [10, 16, 'M']].forEach(function (d) { if (g[d[1]]) g[d[1]][d[0]] = d[2]; });
+        });
+      } },
+    { id: 'rustico', n: 'Rústico', def: 'madeira', noPattern: true, fixed: { T: '#D9C08E', t: '#A68B5B' },
+      build: function () {
+        return pot([{ n: 1, w0: 23, w1: 23, kind: 'open' }, { n: 1, w0: 25, w1: 25, kind: 'rim' }, { n: 12, w0: 23, w1: 19, kind: 'body' }, { n: 1, w0: 19, w1: 19, kind: 'foot' }], 25, function (g, W, rows, c) {
+          for (let y = 2; y < g.length - 1; y++) for (let x = 0; x < W; x++) {
+            const ch = g[y][x]; if (ch === '.' || ch === 'd') continue;
+            const col = x % 5; g[y][x] = col === 0 ? 'q' : (col === 1 ? 'r' : 'p');
+            if (y === 4 || y === 5 || y === 10 || y === 11) g[y][x] = (y % 2 === 0 || (y === 4)) ? 'T' : 't';
+          }
+        });
+      } },
+    { id: 'canelado', n: 'Canelado', def: 'azulEuca', build: function () {
+      return pot([{ n: 1, w0: 15, w1: 15, kind: 'open' }, { n: 2, w0: 19, w1: 19, kind: 'rim' }, { n: 12, w0: 17, w1: 13, kind: 'body' }, { n: 1, w0: 11, w1: 11, kind: 'foot' }], 19, function (g, W) {
+        for (let y = 3; y < g.length - 1; y++) for (let x = 0; x < W; x++) {
+          const ch = g[y][x]; if (ch === '.' || ch === 'd') continue;
+          g[y][x] = ['r', 'p', 'q'][x % 3];
+        }
+      });
+    } }
+  ]);
+
   /* ---------- Cenário ---------- */
   const STAGE = { w: 64, h: 72, potBottom: 68, cx: 32 };
 
   return { LEAF: LEAF, COLORS: COLORS, FLOWERS: FLOWERS, FOLIAGE: FOLIAGE, ORNAMENTS: ORNAMENTS, POTS: POTS, PATTERNS: PATTERNS, STAGE: STAGE,
-           POT_COLORS: ['terracota', 'creme', 'branco', 'salvia', 'rosaQueimado', 'azulAcinz', 'dourado', 'lilas', 'madeira'] };
+           POT_COLORS: ['terracota', 'creme', 'branco', 'salvia', 'rosaQueimado', 'azulAcinz', 'dourado', 'lilas', 'madeira', 'vidro'] };
 })();
 
 </script>
@@ -2063,8 +2278,10 @@ HxM.FloraArt = (function () {
     const base = cache.meta[def.id] || (cache.meta[def.id] = def.build());
     const col = D.COLORS[colorId] || D.COLORS[def.def];
     const pal = { p: col.p, q: col.q, r: col.r, d: mix(col.q, '#2A1A22', 0.5), s: '#4A3226', S: '#5E4233', w: '#F1E8D6' };
+    if (def.fixed) Object.assign(pal, def.fixed);
+    if (def.alpha) ['p', 'q', 'r'].forEach(function (k) { const c = hex2rgb(pal[k]); pal[k] = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + def.alpha + ')'; });
     let rows = base.rows;
-    if (pattern && pattern !== 'none' && def.id !== 'cesto') {
+    if (pattern && pattern !== 'none' && !def.noPattern) {
       rows = rows.map(function (r, y) {
         if (y < base.bodyY0 + 1 || y >= rows.length - 1) return r;
         const yy = y - base.bodyY0, chars = r.split('');
@@ -2521,6 +2738,10 @@ HxM.views.flora = (function () {
     if (kind === 'd') {
       const bodyY = top + Math.round(pm.h * 0.55), mid = ST.cx + (rnd(3) - 1) * 4;
       if (def.id === 'bow' || def.id === 'heart') return [mid, bodyY];
+      if (def.id === 'ribbon' || def.id === 'twine') return [ST.cx, top + Math.round(pm.h * 0.3)];
+      if (def.id === 'moss' || def.id === 'pebbles') return [ST.cx + (rnd(3) - 1) * 2, top + 1];
+      if (def.id === 'tag') return [ST.cx + Math.floor(pm.w / 2) - 4, top + Math.round(pm.h * 0.45)];
+      if (def.id === 'pearls') return [ST.cx, top + Math.round(pm.h * 0.4)];
       if (def.id === 'stake') return [ST.cx + Math.floor(pm.w / 2) - 2, top + 2];
       if (def.id === 'mushroom') return [ST.cx + Math.floor(pm.w / 2) + 6, ST.potBottom - 4];
       return [10 + rnd(44), Math.max(8, top - 30 + rnd(Math.max(4, top - 20)))];
@@ -2545,7 +2766,7 @@ HxM.views.flora = (function () {
   }
   function surprise() {
     pushUndo();
-    const pdef = pick(D.POTS), theme = pick(THEMES), pat = pdef.id === 'cesto' ? 'none' : pick(['none', 'none', 'stripes', 'dots']);
+    const pdef = pick(D.POTS), theme = pick(THEMES), pat = pdef.noPattern ? 'none' : pick(['none', 'none', 'stripes', 'dots']);
     const cfg = A.sanitize({ pot: { id: pdef.id, color: pick(D.POT_COLORS), pattern: pat }, items: [] });
     const pm = A.potSprite(cfg.pot.id, cfg.pot.color, cfg.pot.pattern), top = ST.potBottom - pm.h;
     const species = [pick(D.FLOWERS), pick(D.FLOWERS), pick(D.FLOWERS)];
@@ -2571,7 +2792,7 @@ HxM.views.flora = (function () {
         const m = A.potSprite(p.id, cfg.pot.color, cfg.pot.pattern);
         return opt('pot', 'data-id="' + p.id + '"', A.potThumbURL(p.id, cfg.pot.color, cfg.pot.pattern), m.w + 2, m.h + 2, m.w > 27 ? 2 : 2, p.n, cfg.pot.id === p.id);
       }).join('') + '</div><div class="tray-label">Cor do vaso</div><div class="sw-row">' + potCols + '</div>' +
-        (cfg.pot.id !== 'cesto' ? '<div class="tray-label">Estampa</div><div class="chips">' + pats + '</div>' : '');
+        (!(D.POTS.find(function (p) { return p.id === cfg.pot.id; }) || {}).noPattern ? '<div class="tray-label">Estampa</div><div class="chips">' + pats + '</div>' : '');
     }
     if (t === 'f' || t === 'g' || t === 'd') {
       const list = t === 'f' ? D.FLOWERS : (t === 'g' ? D.FOLIAGE : D.ORNAMENTS);
@@ -2686,7 +2907,7 @@ HxM.views.flora = (function () {
     remove: function (el) { remove(el.dataset.id); },
     notes: function () { openNotes(); },
     tab: function (el) { if (!studio) return; studio.tab = el.dataset.tab; renderTray(); if (studio.tab !== 'plaque') { const t = $('fl-tray'); if (t) t.scrollTop = 0; } },
-    pot: function (el) { pushUndo(); const p = D.POTS.find(function (x) { return x.id === el.dataset.id; }); studio.cfg.pot.id = p.id; if (p.id === 'cesto') studio.cfg.pot.pattern = 'none'; studio.cfg = A.sanitize(studio.cfg); afterChange(true); },
+    pot: function (el) { pushUndo(); const p = D.POTS.find(function (x) { return x.id === el.dataset.id; }); studio.cfg.pot.id = p.id; if (p.noPattern) studio.cfg.pot.pattern = 'none'; studio.cfg = A.sanitize(studio.cfg); afterChange(true); },
     potcolor: function (el) { pushUndo(); studio.cfg.pot.color = el.dataset.c; afterChange(true); },
     potpat: function (el) { pushUndo(); studio.cfg.pot.pattern = el.dataset.p; afterChange(true); },
     add: function (el) { addItem(el.dataset.k, el.dataset.id); },
