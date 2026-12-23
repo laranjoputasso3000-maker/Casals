@@ -770,7 +770,8 @@ html, body { background: var(--bg); }
 .dots { position: absolute; right: 16px; bottom: 14px; display: flex; gap: 6px; z-index: 2; }
 .dot { width: 22px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); padding: 0; transition: background .2s, width .2s; }
 .dot.on { background: #fff; width: 30px; }
-.tvhero { min-height: 260px; }
+.page.sdq.page-tv { padding: calc(env(safe-area-inset-top, 0px) + 54px) 0 0; overflow: hidden; background: #000; }
+#streaming-frame { display: block; width: 100%; height: 100%; border: 0; }
 
 .rows { padding: 10px 0 0; position: relative; z-index: 2; }
 body:not(.no-glow) .page.sdq:not(.page-sky) { background: var(--bg); }
@@ -959,8 +960,164 @@ blockquote[class^='mk-'] { margin: 8px 0; padding: 8px 12px; border-left: 3px so
 .pf-switch .sw { width: auto; height: auto; box-shadow: none; border: 0; transform: none; }
 .pf-switch .sw.on { border: 0; transform: none; }
 </style>
+<style id="lb-motion">
+/* ============ LoveBunny — Fluidez Artificial ============ */
+:root { --lb-fast: .16s; --lb-mid: .24s; --lb-ease: cubic-bezier(.22, .8, .24, 1); --lb-x: 0px; }
+@keyframes lbIn { from { opacity: 0; translate: var(--lb-x) 8px; scale: .994; } }
+@keyframes lbFade { from { opacity: 0; } }
+@keyframes lbOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lbRise { from { opacity: 0; translate: 0 10px; } }
+@keyframes lbPop { from { opacity: 0; scale: .96; } }
+@keyframes lbSheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes lbSpin { to { rotate: 1turn; } }
+@keyframes lbHop { 0%, 100% { translate: 0 0; } 45% { translate: 0 -6px; } }
+
+/* Troca de seções: a anterior some enquanto a nova entra */
+.page.sdq.enter { animation: lbIn .3s var(--lb-ease); }
+.page.legacy.enter { animation: lbFade .26s ease; }
+.page.leave:not(.on) { visibility: visible; animation: lbOut .22s ease both; pointer-events: none; }
+.page.enter { z-index: 1; }
+.page.enter .rows > .row:nth-child(-n+4) { animation: lbRise .34s var(--lb-ease) backwards; }
+.page.enter .rows > .row:nth-child(2) { animation-delay: .04s; }
+.page.enter .rows > .row:nth-child(3) { animation-delay: .08s; }
+.page.enter .rows > .row:nth-child(4) { animation-delay: .12s; }
+.lb-new { animation: lbPop .3s var(--lb-ease); }
+
+/* Janelas, menu, avisos e telas em tela cheia */
+.backdrop.swap { animation: none; }
+.sheet { animation-name: lbSheet; }
+@keyframes lbSheet { from { opacity: 0; translate: 0 36px; scale: .985; } }
+.menu { transform-origin: top right; transition: opacity var(--lb-fast), scale var(--lb-fast), display var(--lb-fast) allow-discrete; }
+.menu[hidden] { opacity: 0; scale: .95; }
+@starting-style { .menu:not([hidden]) { opacity: 0; scale: .95; } }
+.drawer:not(.open) { pointer-events: none; }
+#studio, #at-ed, #reader, .gc-mg, .rd-ask, .rd-panel:not([hidden]), .gate { animation: lbFade var(--lb-mid) ease; }
+.rd-ask .box { animation: lbPop var(--lb-mid) var(--lb-ease); }
+
+/* Resposta ao toque (usa "scale" para não brigar com os transforms existentes) */
+.btn { transition: transform .15s, scale .15s, filter var(--dur); }
+.card-s, .card-b, .card-c, .card-t, .pcard, .gal { transition: transform .22s var(--lb-ease), scale var(--lb-fast), filter .2s, box-shadow .22s; }
+.card-s:active, .card-b:active, .card-c:active, .card-t:active, .pcard:active, .gal:active { scale: .97; filter: brightness(1.1); }
+.icon-btn:active, .menu button:active, .tabs button:active, .lgt:active, .dot:active, .rail-btn:active { scale: .94; }
+.icon-btn { transition: background var(--dur), scale var(--lb-fast); }
+
+/* Carregamentos */
+img.lb-wait { background: linear-gradient(100deg, var(--surface) 40%, var(--surface2) 50%, var(--surface) 60%) 0 0 / 200% 100%; animation: lbSheen 1.6s linear infinite; }
+img.lb-shown { animation: lbFade .3s ease; }
+.rd-load::before { content: ""; display: block; width: 26px; height: 26px; margin: 0 auto 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); border-top-color: #FF1C54; animation: lbSpin .8s linear infinite; }
+.gate-sub:last-child::after { content: ""; display: block; width: 8px; height: 8px; margin: 16px auto 0; border-radius: 50%; background: #FF1C54; animation: lbHop .7s ease-in-out infinite; }
+
+/* Logo no destino inicial */
+.lb-logo { display: block; width: min(78%, 340px); height: auto; margin: 4px 0 10px; }
+
+/* Nada de animação rodando onde ninguém vê */
+.page:not(.on):not(.leave) *, .page:not(.on):not(.leave) *::before, .page:not(.on):not(.leave) *::after,
+html.lb-hidden *, html.lb-hidden *::before, html.lb-hidden *::after { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page.enter, .page.leave, .page.enter .row, .lb-new, .sheet, .backdrop, .rd-ask .box, #studio, #at-ed, #reader, .gc-mg, .rd-ask, .rd-panel, .gate, img.lb-shown, img.lb-wait, .rd-load::before, .gate-sub::after { animation: none !important; }
+  .menu, .btn, .card-s, .card-b, .card-c, .card-t, .pcard, .gal, .icon-btn { transition: none !important; }
+}
+</style>
 </head>
 <body>
+  <div id="lb-intro" aria-hidden="true" style="position:fixed;inset:0;z-index:1000;background:#17131B;touch-action:none"><canvas style="display:block;width:100%;height:100%"></canvas></div>
+  <script>
+/* lovebunny-intro.js — logo vetorizada a partir da arte original + abertura em canvas. */
+(function () {
+  var L = [{"c":"p","d":"M281.5 381.0C281.5 381.0 280.6 420.0 280.5 439.5L281.0 550.0L410.5 550.0L411.0 501.5L410.0 500.5L337.5 500.5L336.5 499.5L336.5 381.5L281.5 381.0Z"},{"c":"p","d":"M626.0 249.5C624.2 248.3 622.1 247.5 620.0 247.0C617.6 246.5 615.0 246.1 612.5 246.5C607.5 247.3 602.7 248.7 598.0 250.5C594.6 251.8 591.6 253.6 588.5 255.5C584.7 257.8 580.8 260.0 577.5 263.0C570.6 269.2 564.1 276.0 558.0 283.0C554.2 287.3 551.1 292.2 548.0 297.0C546.1 299.9 544.5 302.9 543.0 306.0C539.5 313.1 536.1 320.2 533.0 327.5C531.6 330.9 530.5 334.4 529.5 338.0C527.0 347.4 524.3 356.9 522.5 366.5C521.0 374.4 520.2 382.5 519.5 390.5C519.2 394.3 519.5 402.0 519.5 402.0L515.5 406.5L514.5 406.5C514.5 406.5 510.5 401.0 509.0 398.0C508.3 396.5 508.0 393.0 508.0 393.0L506.0 393.0C506.0 393.0 502.7 395.7 501.5 397.5C500.2 399.5 499.2 401.7 498.5 404.0C497.9 405.9 497.6 408.0 497.5 410.0C497.4 413.5 498.0 420.5 498.0 420.5L497.0 421.5C497.0 421.5 495.7 420.3 495.5 419.5C493.0 410.6 491.9 401.3 489.0 392.5C485.9 383.2 482.2 374.1 477.5 365.5C473.3 357.7 468.1 350.3 462.5 343.5C457.9 338.0 452.7 332.9 447.0 328.5C440.5 323.5 433.2 319.4 426.0 315.5C421.9 313.3 417.5 311.3 413.0 310.0C406.3 308.1 399.4 306.7 392.5 306.0C388.0 305.5 383.5 305.8 379.0 306.5C376.5 306.9 374.1 307.7 372.0 309.0C370.2 310.1 368.7 311.7 367.5 313.5C366.1 315.6 365.2 318.1 364.5 320.5C363.7 323.4 363.1 326.5 363.0 329.5C362.9 335.8 363.0 342.2 364.0 348.5C365.2 355.8 367.0 363.0 369.5 370.0C372.0 376.9 375.5 383.5 379.0 390.0C381.7 394.9 384.5 399.7 388.0 404.0C392.7 409.9 397.8 415.5 403.5 420.5C409.1 425.4 415.2 429.6 421.5 433.5C427.4 437.1 440.0 443.0 440.0 443.0C440.0 443.0 430.9 451.6 427.0 456.5C424.2 460.0 421.8 463.9 420.0 468.0C418.1 472.5 416.7 477.2 416.0 482.0C415.3 487.0 415.6 492.0 416.0 497.0C416.3 500.4 416.8 503.8 418.0 507.0C419.8 511.9 422.1 516.7 425.0 521.0C428.6 526.3 432.9 531.0 437.5 535.5C440.1 538.1 443.3 540.2 446.5 542.0C452.0 545.1 457.6 547.8 463.5 550.0C468.0 551.7 472.7 552.9 477.5 553.5C484.3 554.4 491.2 554.6 498.0 554.5C501.9 554.4 505.7 553.9 509.5 553.0C514.9 551.7 520.4 550.2 525.5 548.0C530.2 546.0 534.9 543.6 539.0 540.5C543.9 536.8 548.4 532.5 552.5 528.0C555.2 525.0 557.7 521.6 559.5 518.0C562.0 513.1 563.9 507.8 565.5 502.5C566.4 499.4 566.8 496.2 567.0 493.0C567.3 488.8 567.6 484.6 567.0 480.5C566.1 474.1 564.3 467.8 562.5 461.5C561.8 459.1 560.7 456.7 559.5 454.5C558.2 452.1 556.3 450.0 555.0 447.5C554.8 447.1 555.0 446.0 555.0 446.0L561.0 441.5C561.0 441.5 560.1 439.9 560.0 439.0C559.8 437.5 560.0 434.5 560.0 434.5L561.0 433.5L574.5 433.5C574.5 433.5 585.1 423.5 590.0 418.0C594.8 412.6 599.3 406.9 603.5 401.0C607.1 396.0 610.4 390.8 613.5 385.5C617.1 379.3 620.5 373.0 623.5 366.5C626.2 360.7 628.4 354.6 630.5 348.5C632.4 342.9 634.1 337.2 635.5 331.5C636.8 325.9 638.0 320.2 638.5 314.5C639.3 305.2 639.6 295.8 639.5 286.5C639.5 282.6 638.8 278.8 638.0 275.0C637.1 270.4 636.0 265.9 634.5 261.5C633.7 259.0 632.5 256.6 631.0 254.5C629.6 252.6 627.9 250.8 626.0 249.5ZM484.5 461.5C485.9 461.0 487.5 460.6 489.0 460.5C492.7 460.3 496.4 460.0 500.0 460.5C504.3 461.1 508.5 462.4 512.5 464.0C514.7 464.9 516.6 466.5 518.5 468.0C520.1 469.3 521.8 470.8 523.0 472.5C524.8 475.0 526.5 477.6 527.5 480.5C528.7 483.7 529.2 487.1 529.5 490.5C529.7 493.0 529.4 495.5 529.0 498.0C528.7 499.7 528.3 501.5 527.5 503.0C525.8 506.3 523.9 509.6 521.5 512.5C519.6 514.8 517.4 516.8 515.0 518.5C513.0 520.0 510.8 521.2 508.5 522.0C504.1 523.4 499.6 524.8 495.0 525.0C490.5 525.2 485.9 524.3 481.5 523.0C477.9 521.9 474.5 520.2 471.5 518.0C468.6 515.8 466.2 512.9 464.0 510.0C462.5 507.9 461.4 505.5 460.5 503.0C459.7 500.8 459.3 498.4 459.0 496.0C458.8 493.8 458.6 491.6 459.0 489.5C459.8 485.7 460.6 481.9 462.5 478.5C464.4 475.1 467.2 472.2 470.0 469.5C471.9 467.7 474.2 466.3 476.5 465.0C479.0 463.6 481.8 462.5 484.5 461.5Z","dark":"M407.5 352.5C407.5 352.5 406.8 357.8 407.0 360.5C407.3 364.1 408.1 367.5 409.0 371.0C410.5 376.7 412.0 382.4 414.0 388.0C415.4 391.9 417.0 395.8 419.0 399.5C423.3 407.4 427.8 415.2 433.0 422.5C436.6 427.6 445.5 436.5 445.5 436.5C445.5 436.5 447.9 437.0 449.0 436.5C452.4 434.9 455.2 432.3 458.5 430.5C461.4 428.9 464.4 427.5 467.5 426.5C474.6 424.3 489.0 421.0 489.0 421.0C489.0 421.0 489.5 418.6 489.0 417.5C486.6 412.0 483.7 406.6 480.5 401.5C477.7 396.9 474.5 392.6 471.0 388.5C467.3 384.1 463.4 379.8 459.0 376.0C453.5 371.2 447.6 367.0 441.5 363.0C437.9 360.6 434.0 358.7 430.0 357.0C424.5 354.7 418.8 352.7 413.0 351.0C411.9 350.7 410.6 350.7 409.5 351.0C408.7 351.2 407.5 352.5 407.5 352.5ZM590.0 302.0C590.0 302.0 586.9 301.5 585.5 302.0C581.3 303.7 577.3 306.0 573.5 308.5C569.6 311.1 565.9 314.2 562.5 317.5C558.7 321.2 555.2 325.3 552.0 329.5C549.4 333.0 547.1 336.7 545.0 340.5C542.6 344.7 540.3 349.0 538.5 353.5C535.8 360.0 533.4 366.7 531.5 373.5C529.7 379.9 528.5 386.4 527.5 393.0C527.2 395.1 527.5 399.5 527.5 399.5C527.5 399.5 529.6 399.6 530.5 400.0C531.1 400.3 532.0 401.5 532.0 401.5L532.5 423.0C532.5 423.0 541.6 421.7 546.0 422.5C549.3 423.1 552.2 425.1 555.0 427.0C556.5 428.0 558.5 431.0 558.5 431.0L561.5 431.0C561.5 431.0 571.8 407.8 576.5 396.0C578.8 390.1 580.8 384.1 582.5 378.0C584.6 370.6 586.6 363.1 588.0 355.5C590.0 344.7 591.5 333.9 592.5 323.0C593.0 318.0 593.1 313.0 592.5 308.0C592.2 305.8 590.0 302.0 590.0 302.0Z"},{"c":"w","d":"M562.0 435.0C562.0 435.0 561.2 437.0 561.5 438.0C562.1 440.3 563.7 442.2 564.5 444.5C568.6 456.3 571.9 468.3 576.0 480.0L601.0 549.5C601.0 549.5 613.3 550.4 619.5 550.5C625.2 550.6 636.5 550.0 636.5 550.0L663.5 482.0C664.4 479.7 664.6 477.3 665.5 475.0C670.3 462.6 675.8 450.4 680.5 438.0C680.8 437.2 680.5 435.5 680.5 435.5L644.0 435.0L621.0 496.0C620.8 496.6 619.5 497.0 619.5 497.0C619.5 497.0 614.6 485.4 612.5 479.5C607.4 464.9 598.0 435.5 598.0 435.5C598.0 435.5 586.7 434.6 581.0 434.5C574.7 434.4 562.0 435.0 562.0 435.0Z"},{"c":"w","d":"M716.0 434.0C712.1 435.0 708.2 436.3 704.5 438.0C701.0 439.6 697.6 441.6 694.5 444.0C690.5 447.1 686.9 450.8 683.5 454.5C681.7 456.4 680.2 458.7 679.0 461.0C677.0 464.7 675.2 468.5 674.0 472.5C672.5 477.7 671.6 483.1 671.0 488.5C670.6 491.5 670.6 494.5 671.0 497.5C671.6 502.4 672.5 507.3 674.0 512.0C675.3 516.2 677.3 520.2 679.5 524.0C681.2 526.9 683.2 529.6 685.5 532.0C688.2 534.9 691.2 537.7 694.5 540.0C698.4 542.7 702.6 545.1 707.0 547.0C710.7 548.6 714.6 549.6 718.5 550.5C721.3 551.1 724.1 551.4 727.0 551.5C732.3 551.6 737.7 551.5 743.0 551.0C746.1 550.7 749.1 549.9 752.0 549.0C755.3 547.9 758.4 546.5 761.5 545.0C764.1 543.7 766.6 542.2 769.0 540.5C771.5 538.7 773.8 536.7 776.0 534.5C777.7 532.8 780.5 529.0 780.5 529.0L757.0 511.5C757.0 511.5 752.3 516.2 749.5 518.0C747.2 519.5 744.6 520.5 742.0 521.5C740.6 522.0 739.0 522.5 737.5 522.5C733.2 522.6 728.7 523.0 724.5 522.0C720.9 521.1 717.5 519.3 714.5 517.0C711.9 515.0 709.8 512.3 708.0 509.5C707.1 508.0 706.5 504.5 706.5 504.5L707.5 503.5L786.0 503.0C786.0 503.0 787.2 493.0 787.0 488.0C786.7 482.4 785.7 476.9 784.5 471.5C783.9 468.7 782.7 466.1 781.5 463.5C780.4 461.1 779.0 458.7 777.5 456.5C775.5 453.7 773.4 450.9 771.0 448.5C768.2 445.7 765.3 443.1 762.0 441.0C758.7 438.9 755.1 437.3 751.5 436.0C747.8 434.6 743.9 433.5 740.0 433.0C735.2 432.4 730.3 432.3 725.5 432.5C722.3 432.6 719.1 433.2 716.0 434.0ZM707.0 476.5C707.0 476.5 708.2 472.6 709.5 471.0C711.8 468.2 714.4 465.4 717.5 463.5C720.2 461.8 723.4 461.0 726.5 460.5C729.1 460.0 731.8 460.3 734.5 460.5C736.0 460.6 737.6 461.0 739.0 461.5C741.1 462.3 743.2 463.2 745.0 464.5C747.1 466.0 749.1 467.8 750.5 470.0C752.1 472.4 754.0 478.0 754.0 478.0L752.5 479.5L708.0 479.5L707.0 476.5Z"},{"c":"p","d":"M793.5 379.5L793.5 553.0L903.0 553.0C908.7 552.8 914.1 550.6 919.5 549.0C921.8 548.3 923.9 547.2 926.0 546.0C928.5 544.5 930.8 542.9 933.0 541.0C935.8 538.5 938.7 536.0 941.0 533.0C943.0 530.4 944.8 527.6 946.0 524.5C947.9 519.7 949.2 514.6 950.0 509.5C950.5 506.2 950.4 502.8 950.0 499.5C949.4 495.1 948.7 490.6 947.0 486.5C945.2 482.2 942.5 478.1 939.5 474.5C937.1 471.7 934.0 469.6 931.0 467.5C929.0 466.1 926.8 465.0 924.5 464.0C923.2 463.5 921.8 463.6 920.5 463.0C919.9 462.7 919.0 461.5 919.0 461.5C919.0 461.5 926.8 455.6 930.0 452.0C932.2 449.5 933.7 446.5 935.0 443.5C936.4 440.1 937.4 436.6 938.0 433.0C938.6 429.2 938.7 425.3 938.5 421.5C938.3 418.1 938.2 414.7 937.0 411.5C935.1 406.4 932.5 401.5 929.5 397.0C927.8 394.5 925.4 392.4 923.0 390.5C920.4 388.4 917.6 386.3 914.5 385.0C909.4 382.8 904.1 380.3 898.5 380.0L793.5 379.5ZM847.0 485.5L848.0 484.5C848.0 484.5 874.7 484.1 888.0 484.5C889.7 484.6 891.5 485.2 893.0 486.0C894.9 487.0 896.6 488.4 898.0 490.0C899.0 491.1 899.7 492.5 900.0 494.0C900.6 497.1 900.6 500.3 900.5 503.5C900.5 504.6 900.1 505.6 899.5 506.5C898.2 508.5 896.9 510.6 895.0 512.0C892.8 513.6 890.2 514.8 887.5 515.0C874.4 515.8 848.0 515.0 848.0 515.0C848.0 515.0 847.0 514.1 847.0 513.5C846.7 504.2 847.0 485.5 847.0 485.5ZM847.0 418.5C847.0 418.5 847.9 417.5 848.5 417.5C859.0 417.3 869.5 417.4 880.0 418.0C881.6 418.1 883.2 418.7 884.5 419.5C886.7 420.9 888.9 422.5 890.5 424.5C891.6 425.9 892.2 427.7 892.5 429.5C892.9 431.6 892.9 433.9 892.5 436.0C892.1 438.3 891.4 440.6 890.0 442.5C888.6 444.4 886.5 445.7 884.5 447.0C883.6 447.6 882.6 448.0 881.5 448.0C870.3 448.3 848.0 448.0 848.0 448.0L847.0 447.0L847.0 418.5Z"},{"c":"w","d":"M957.0 435.0L956.5 505.0C956.6 509.4 957.7 513.8 959.0 518.0C960.1 521.6 961.8 525.1 963.5 528.5C964.6 530.6 965.9 532.7 967.5 534.5C969.8 537.2 972.3 539.7 975.0 542.0C977.0 543.7 979.2 545.2 981.5 546.5C984.7 548.3 988.0 549.9 991.5 551.0C996.2 552.4 1001.1 553.5 1006.0 554.0C1010.3 554.5 1014.7 554.3 1019.0 554.0C1023.2 553.7 1027.4 553.1 1031.5 552.0C1035.1 551.1 1038.7 549.8 1042.0 548.0C1046.2 545.7 1050.3 543.0 1054.0 540.0C1056.3 538.2 1058.2 535.8 1060.0 533.5C1061.3 531.8 1062.5 529.9 1063.5 528.0C1065.4 524.3 1067.1 520.4 1068.5 516.5C1069.3 514.4 1069.9 512.2 1070.0 510.0L1070.5 435.5L1035.0 435.5L1035.0 501.5C1035.0 502.9 1034.5 504.2 1034.0 505.5C1033.2 507.6 1032.3 509.7 1031.0 511.5C1029.6 513.4 1027.9 515.1 1026.0 516.5C1024.4 517.7 1022.5 518.5 1020.5 519.0C1017.7 519.7 1014.9 520.1 1012.0 520.0C1009.6 519.9 1007.3 519.3 1005.0 518.5C1003.4 517.9 1001.8 517.2 1000.5 516.0C998.2 513.9 996.1 511.6 994.5 509.0C993.4 507.2 992.6 505.1 992.5 503.0L992.0 435.5C992.0 435.5 981.7 434.6 976.5 434.5C970.0 434.4 957.0 435.0 957.0 435.0Z"},{"c":"w","d":"M1181.0 445.0C1177.3 441.4 1172.7 438.6 1168.0 436.5C1163.1 434.4 1157.8 433.4 1152.5 432.5C1150.0 432.1 1147.5 432.3 1145.0 432.5C1142.1 432.8 1139.3 433.2 1136.5 434.0C1133.2 435.0 1130.0 436.3 1127.0 438.0C1124.6 439.3 1120.5 443.0 1120.5 443.0C1120.5 443.0 1119.6 442.5 1119.5 442.0C1118.9 439.7 1118.5 435.0 1118.5 435.0L1083.5 435.5L1084.0 550.0L1119.5 549.5L1119.5 481.5C1119.6 479.0 1120.8 476.6 1122.0 474.5C1123.1 472.6 1124.8 471.0 1126.5 469.5C1127.7 468.5 1129.1 467.6 1130.5 467.0C1132.3 466.3 1134.1 465.7 1136.0 465.5C1138.3 465.2 1140.7 465.0 1143.0 465.5C1145.8 466.1 1148.6 467.0 1151.0 468.5C1152.8 469.6 1154.3 471.3 1155.5 473.0C1156.7 474.6 1157.9 476.5 1158.0 478.5L1158.5 550.0L1194.5 549.5L1194.5 476.0C1194.4 472.1 1193.5 468.3 1192.5 464.5C1191.8 461.9 1190.9 459.3 1189.5 457.0C1187.0 452.8 1184.5 448.4 1181.0 445.0Z"},{"c":"w","d":"M1299.0 443.5C1296.1 440.8 1292.6 438.7 1289.0 437.0C1284.9 435.1 1280.5 433.7 1276.0 433.0C1271.2 432.3 1266.3 432.8 1261.5 433.0C1259.8 433.1 1258.1 433.4 1256.5 434.0C1252.7 435.4 1249.0 437.0 1245.5 439.0C1244.0 439.9 1241.5 442.5 1241.5 442.5C1241.5 442.5 1240.3 440.9 1240.0 440.0C1239.6 438.4 1239.5 435.0 1239.5 435.0L1205.0 435.5L1205.5 550.0L1240.0 549.5L1240.5 480.0C1240.6 478.1 1241.5 476.2 1242.5 474.5C1243.4 473.0 1244.6 471.6 1246.0 470.5C1248.0 468.9 1250.2 467.6 1252.5 466.5C1253.7 465.9 1255.1 465.6 1256.5 465.5C1259.2 465.3 1261.9 465.1 1264.5 465.5C1266.4 465.8 1268.4 466.4 1270.0 467.5C1272.5 469.1 1274.6 471.2 1276.5 473.5C1277.5 474.8 1278.0 476.4 1278.5 478.0C1279.0 479.8 1279.5 481.6 1279.5 483.5L1279.5 549.5C1279.5 549.5 1286.2 550.5 1289.5 550.5C1298.0 550.5 1315.0 549.5 1315.0 549.5L1314.5 472.5C1314.3 468.2 1312.4 464.1 1311.0 460.0C1310.4 458.2 1309.6 456.5 1308.5 455.0C1305.6 451.0 1302.7 446.9 1299.0 443.5Z"},{"c":"w","d":"M1430.0 435.0L1394.5 435.0C1394.5 435.0 1391.2 439.9 1390.0 442.5C1386.5 450.0 1383.9 457.9 1380.5 465.5C1377.2 472.8 1370.0 487.0 1370.0 487.0C1370.0 487.0 1368.4 485.8 1368.0 485.0C1360.1 468.5 1345.0 435.0 1345.0 435.0L1308.5 435.0C1308.5 435.0 1314.9 450.8 1318.5 458.5L1351.5 527.0C1351.5 527.0 1350.4 531.1 1349.5 533.0L1319.0 598.5L1356.5 598.0L1426.0 446.0C1427.6 442.4 1430.0 435.0 1430.0 435.0Z"}];                       // L, O com orelhas, v, e, B, u, n, n, y
+  var PINK = '#FF1C54', DARK = '#B00338', WHITE = '#FAF9FA', BG = '#17131B';
+  var HOLE = { x: 494.5, y: 492.6, r: 34.5 };   // centro do "O"
+  var BOX = { x: 280, y: 246, w: 1212, h: 353 };
+  window.LBLogo = {
+    svg: function (cls) {
+      return '<svg class="' + cls + '" viewBox="278 244 1155 357" role="img" aria-label="LoveBunny">' + L.map(function (p) {
+        return '<path fill="' + (p.c === 'w' ? WHITE : PINK) + '" fill-rule="evenodd" d="' + p.d + '"/>' + (p.dark ? '<path fill="' + DARK + '" d="' + p.dark + '"/>' : '');
+      }).join('') + '</svg>';
+    }
+  };
+
+  var root = document.getElementById('lb-intro'); if (!root) return;
+  var cv = root.querySelector('canvas'), x = cv.getContext('2d');
+  if (!x || !window.Path2D) { root.remove(); return; }
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { calm = calm || !!JSON.parse(localStorage.getItem('hxm:device:v1') || '{}').reduceMotion; } catch (e) { }
+  var P = L.map(function (p) { return { c: p.c === 'w' ? WHITE : PINK, d: new Path2D(p.d), dark: p.dark ? new Path2D(p.dark) : null }; });
+  var W, H, K, dpr, raf = 0, t = 0, last = 0, out = -1, done = false;
+
+  function size() {
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    K = Math.min(W * 0.8, 520) / BOX.w;
+    if (calm) draw();
+  }
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var outC = function (v) { return 1 - Math.pow(1 - v, 3); };
+  var inOut = function (v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+
+  function draw() {
+    var fade = out < 0 ? 0 : clamp(out / .34);             // fase 3: letreiro some
+    var pan = out < 0 ? 0 : inOut(clamp(out / .46));       // símbolo vai ao centro
+    var zoom = out < 0 ? 0 : clamp((out - .42) / .9);      // fase 4: atravessa o "O"
+    var end = Math.hypot(W, H) / 2 / HOLE.r * 1.08;
+    var k = K * Math.pow(end / K, Math.pow(zoom, 1.7));
+    var bx = BOX.x + BOX.w / 2, by = BOX.y + BOX.h / 2;
+    var cx = bx + (HOLE.x - bx) * pan, cy = by + (HOLE.y - by) * pan;   // ponto da logo no centro da tela
+
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    x.fillStyle = BG; x.fillRect(0, 0, cv.width, cv.height);
+    var base = function (dy) { x.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k + (dy || 0))); };
+
+    if (zoom > 0) {                                        // a página nasce dentro do "O"
+      base(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = clamp(zoom / .45);
+      x.beginPath(); x.arc(HOLE.x, HOLE.y, HOLE.r + 1, 0, Math.PI * 2); x.fill();
+      x.globalCompositeOperation = 'source-over';
+    }
+    P.forEach(function (p, i) {
+      var a = calm ? 1 : outC(clamp((t - .12 - i * .085) / .34));
+      var symbol = i === 1;
+      var alpha = a * (symbol ? 1 - clamp((zoom - .82) / .18) : 1 - fade);
+      if (alpha <= 0) return;
+      base((1 - a) * 14); x.globalAlpha = alpha;
+      x.fillStyle = p.c; x.fill(p.d, 'evenodd');
+      if (p.dark) { x.fillStyle = DARK; x.fill(p.dark); }
+    });
+    var shown = calm ? 1 : clamp((t - 1.12) / .18);        // fase 2: ponto saltando
+    if (shown > 0 && fade < 1) {
+      var hop = calm ? 0 : Math.abs(Math.sin((t - 1.12) * Math.PI / .46)) * 34;
+      base(); x.globalAlpha = shown * (1 - fade); x.fillStyle = PINK;
+      x.beginPath(); x.arc(1468, 527 - hop, 23, 0, Math.PI * 2); x.fill();
+    }
+  }
+
+  function finish() {
+    if (done) return; done = true;
+    cancelAnimationFrame(raf); window.removeEventListener('resize', size); root.remove();
+    document.dispatchEvent(new CustomEvent('lb:introdone'));
+  }
+  function soft() {                                        // saída sem zoom (movimento reduzido)
+    root.style.transition = 'opacity .25s'; root.style.opacity = '0'; root.style.pointerEvents = 'none';
+    setTimeout(finish, 260);
+  }
+  var born = performance.now();
+  function frame(now) {
+    var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    if (t > 0 || window.lbReady || now - born > 1200) t += dt;   // começa depois que o app monta, para não engasgar
+    var ready = window.lbReady || now - born > 9000;
+    if (out < 0 && t >= 2 && ready) out = 0; else if (out >= 0) out += dt;
+    draw();
+    if (out >= 1.32) return finish();
+    raf = requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', size);
+  size(); draw();
+  root.style.background = 'transparent';
+  if (calm) (function wait(n) { if ((window.lbReady && n > 6) || n > 90) soft(); else setTimeout(function () { wait(n + 1); }, 100); })(0);
+  else raf = requestAnimationFrame(frame);
+  // rede de segurança: a abertura nunca fica presa na tela
+  setTimeout(finish, 14000);
+})();
+</script>
   <div id="app">
     <div id="pager" class="pager"><div id="track" class="track"></div></div>
     <header class="topbar">
@@ -1529,9 +1686,10 @@ HxM.UI = (function () {
 
   /* opts: { title, html, onMount(body, close) } */
   function sheet(opts) {
+    const swap = !!current;
     if (current) { current.remove(); current = null; }
     const back = document.createElement('div');
-    back.className = 'backdrop';
+    back.className = swap ? 'backdrop swap' : 'backdrop';
     back.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-head"><h2>' + U.esc(opts.title) +
       '</h2><button class="icon-btn" data-action="ui:close" aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-body">' + opts.html + '</div></div>';
     back.addEventListener('mousedown', function (e) { if (e.target === back) closeSheet(); });
@@ -8169,7 +8327,7 @@ HxM.SDQ = (function () {
   const icon = function (n, s) { return '<svg class="ic" viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[n] || '') + '</svg>'; };
 
   const NAV = [
-    { id: 'profile', label: 'Meu Perfil', ic: 'profile' }, { id: 'tv', label: 'CasalTV', ic: 'tv' }, { id: 'books', label: 'Books', ic: 'books' },
+    { id: 'profile', label: 'Meu Perfil', ic: 'profile' }, { id: 'tv', label: 'Streaming', ic: 'tv' }, { id: 'books', label: 'Books', ic: 'books' },
     { id: 'mood', label: 'Escrivaninha', ic: 'mood' }, { id: 'gochi', label: 'Gochi', ic: 'gochi' }, { id: 'flora', label: 'Floricultura', ic: 'flora' },
     { id: 'atelie', label: 'Ateliê', ic: 'atelie' }, { id: 'gastro', label: 'Cozinha', ic: 'gastro' }, { id: 'sky', label: 'Nosso Céu', ic: 'sky' },
     { id: 'missions', label: 'Missões', ic: 'missions' }, { id: 'space', label: 'Datas & Gostos', ic: 'space' }
@@ -9308,7 +9466,7 @@ HxM.App = (function () {
   const S = HxM.Store, UI = HxM.UI, SQ = HxM.SDQ, U = HxM.Utils;
   const WIDE = { home: 1, profile: 1, books: 1, tv: 1 };
   const SECTIONS = [
-    { id: 'home', label: SQ.BRAND }, { id: 'profile', label: 'Meu Perfil' }, { id: 'tv', label: 'CasalTV' }, { id: 'books', label: 'Books' }, { id: 'mood', label: 'Escrivaninha', legacy: 1 },
+    { id: 'home', label: SQ.BRAND }, { id: 'profile', label: 'Meu Perfil' }, { id: 'tv', label: 'Streaming' }, { id: 'books', label: 'Books' }, { id: 'mood', label: 'Escrivaninha', legacy: 1 },
     { id: 'gochi', label: 'Gochi', legacy: 1 }, { id: 'flora', label: 'Floricultura', legacy: 1 }, { id: 'atelie', label: 'Ateliê', legacy: 1 }, { id: 'gastro', label: 'Cozinha', legacy: 1 },
     { id: 'sky', label: 'Nosso Céu', legacy: 1 }, { id: 'missions', label: 'Missões', legacy: 1 }, { id: 'space', label: 'Datas & Gostos', legacy: 1 }
   ];
@@ -9326,7 +9484,7 @@ HxM.App = (function () {
     drawer.innerHTML = '<div class="drawer-scrim" data-action="app:drawerClose"></div><nav class="drawer-panel" aria-label="Menu principal">' +
       '<button class="drawer-brand" data-action="app:home"><span class="brand-mark">' + SQ.icon('home', 20) + '</span><span class="brand-name">' + U.esc(SQ.BRAND) + '</span></button>' +
       '<div class="drawer-who" id="drawer-who"></div><ul class="drawer-list">' + SQ.NAV.map(function (n) {
-        return '<li><button class="drawer-item" data-action="app:go" data-id="' + n.id + '">' + SQ.icon(n.ic, 22) + '<span>' + U.esc(n.label) + '</span>' + (n.id === 'tv' ? '<em>em breve</em>' : '') + '</button></li>';
+        return '<li><button class="drawer-item" data-action="app:go" data-id="' + n.id + '">' + SQ.icon(n.ic, 22) + '<span>' + U.esc(n.label) + '</span>' + '</button></li>';
       }).join('') + '</ul></nav>';
   }
 
@@ -9349,7 +9507,13 @@ HxM.App = (function () {
       const html = v.render();
       if (html === last[s.id]) return;
       const keep = pages[s.id].scrollTop;
+      const key = function (el) { return el.dataset.action + '|' + el.dataset.id + '|' + (el.dataset.kind || ''); };
+      const before = s.id === current && last[s.id] ? new Set(Array.from(pages[s.id].querySelectorAll('[data-id]'), key)) : null;
       pages[s.id].innerHTML = html; last[s.id] = html;
+      if (before && before.size) {   // só o que é novo aparece animado; o resto fica parado
+        const fresh = Array.from(pages[s.id].querySelectorAll('[data-id]')).filter(function (el) { return !before.has(key(el)); });
+        if (fresh.length <= 6) fresh.forEach(function (el) { el.classList.add('lb-new'); el.addEventListener('animationend', function () { el.classList.remove('lb-new'); }, { once: true }); });
+      }
       pages[s.id].scrollTop = keep;
       if (v.mount) v.mount(pages[s.id]);
     });
@@ -9365,11 +9529,22 @@ HxM.App = (function () {
     const id = SECTIONS[index].id, prev = current; current = id;
     app.dataset.wide = WIDE[id] ? '1' : '0';
     Object.keys(pages).forEach(function (k) { pages[k].classList.toggle('on', k === id); });
-    menu.hidden = true; closeDrawer(true);
+    menu.hidden = true; closeDrawer();
     app.dataset.section = id;
-    if (prev !== id) { pages[id].classList.remove('enter'); void pages[id].offsetWidth; pages[id].classList.add('enter'); }
+    if (prev !== id) transition(prev, id);
     chrome();
     document.dispatchEvent(new CustomEvent('hxm:section', { detail: id }));
+  }
+  /* Fluidez Artificial: a seção anterior sai enquanto a nova entra, no sentido do menu */
+  const timers = {};
+  function transition(prev, id) {
+    const order = function (k) { return SECTIONS.findIndex(function (s) { return s.id === k; }); };
+    app.style.setProperty('--lb-x', order(id) > order(prev) ? '16px' : '-16px');
+    Object.keys(pages).forEach(function (k) { clearTimeout(timers[k]); pages[k].classList.remove('enter', 'leave'); });
+    void pages[id].offsetWidth;
+    pages[id].classList.add('enter'); pages[prev].classList.add('leave');
+    timers[prev] = setTimeout(function () { pages[prev].classList.remove('leave'); }, 240);
+    timers[id] = setTimeout(function () { pages[id].classList.remove('enter'); }, 520);
   }
   function go(id) { const i = SECTIONS.findIndex(function (s) { return s.id === id; }); if (i >= 0) setIndex(i); }
 
@@ -9437,10 +9612,11 @@ HxM.Gate = (function () {
     if (p.accent && /^#[0-9a-f]{6}$/i.test(p.accent)) S.setDevice({ accent: p.accent });
     try { sessionStorage.setItem('sdq:profile', slot); } catch (e) { }
     HxM.Ach.adopt(slot);
+    HxM.views.tv.perfil();
     const el = document.getElementById('pgate'); if (el) { el.classList.add('out'); setTimeout(function () { el.remove(); }, 380); }
     if (HxM.Reader && HxM.Reader.isOpen()) HxM.Reader.close();
     if (HxM.views.profile && HxM.views.profile.show) HxM.views.profile.show(null);
-    HxM.App.go('home'); HxM.App.refresh();
+    HxM.App.go(el && !el.classList.contains('again') ? 'tv' : 'home'); HxM.App.refresh();
     setTimeout(HxM.Ach.check, 900);
     return prev;
   }
@@ -9542,7 +9718,7 @@ HxM.views.home = (function () {
   }
   function secCard(n) {
     const art = ART.scene(n.id === 'tv' ? 'tv' : n.id);
-    return '<button class="card-s" data-action="app:go" data-id="' + n.id + '"><img class="px" alt="" src="' + art + '" loading="lazy"><span class="cap"><b>' + esc(n.label) + '</b>' + (n.id === 'tv' ? '<small>Em breve</small>' : '') + '</span></button>';
+    return '<button class="card-s" data-action="app:go" data-id="' + n.id + '"><img class="px" alt="" src="' + art + '" loading="lazy"><span class="cap"><b>' + esc(n.label) + '</b>' + '</span></button>';
   }
   function bookCard(b, r, extra) {
     return '<button class="card-b" data-action="books:open" data-id="' + b.id + '">' + (b.cover ? '<img alt="" src="' + esc(b.cover) + '" loading="lazy">' : '<span class="nocover">' + esc(b.title) + '</span>') + (r ? '<span class="pbar"><i style="width:' + Math.round(r.pct * 100) + '%"></i></span>' : '') + '<span class="cap"><b>' + esc(b.title) + '</b><small>' + esc(extra || b.author || '') + '</small></span></button>';
@@ -9608,15 +9784,22 @@ HxM.views.home = (function () {
 })();
 
 HxM.views.tv = (function () {
-  const SQ = HxM.SDQ, ART = HxM.SDQArt, esc = HxM.Utils.esc;
-  const CATS = [['Filmes', 'tv'], ['Séries', 'tv'], ['Animações', 'tv'], ['Outros vídeos', 'tv']];
-  const FUT = ['Capas e banners', 'Descrições', 'Categorias', 'Listas compartilhadas', 'Favoritos', 'Histórico de visualização', 'Progresso de episódios'];
-  function render() {
-    return '<section class="hero tvhero"><img class="hero-art px" alt="" src="' + ART.scene('tv') + '"><div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow">Em breve</span><h1>CasalTV</h1><p>O cinema particular de vocês dois dentro do ' + esc(SQ.BRAND) + '. Esta área ainda está sendo preparada.</p></div></section>' +
-      '<div class="rows"><section class="row"><h2>O que vai morar aqui</h2><div class="tv-grid">' + CATS.map(function (c) { return '<div class="tv-tile"><span class="ph">' + SQ.icon('lock', 26) + '</span><b>' + c[0] + '</b><small>Em breve</small></div>'; }).join('') + '</div></section>' +
-      '<section class="row"><h2>Também está a caminho</h2><div class="chips-static">' + FUT.map(function (f) { return '<span class="pill">' + esc(f) + '</span>'; }).join('') + '</div></section></div>';
+  /* Streaming: o LoveBunny é publicado à parte (Cloudflare Pages, com o TMDB) e aparece aqui num quadro. */
+  const URL_STREAMING = 'https://casalstv.pages.dev';
+  const quadro = function () { return document.getElementById('streaming-frame'); };
+  const nomeAtual = function () { return { a: 'Hélio', b: 'Maria' }[HxM.Store.meId()] || ''; };   // perfil do site
+  function render() {   // texto fixo: assim o refresh do site nunca recarrega o quadro
+    return '<iframe id="streaming-frame" title="LoveBunny Streaming" allow="autoplay; fullscreen; picture-in-picture; local-network-access; loopback-network" allowfullscreen></iframe>';
   }
-  return { render: render, actions: {} };
+  function avisar(dados) { const f = quadro(); if (f && f.getAttribute('src')) f.contentWindow.postMessage(dados, URL_STREAMING); }
+  function perfil() { if (nomeAtual()) avisar({ lovebunny: 'perfil', nome: nomeAtual() }); }
+  document.addEventListener('hxm:section', function (e) {
+    const f = quadro(); if (!f) return;
+    if (e.detail !== 'tv') return avisar({ lovebunny: 'pausar' });
+    if (f.getAttribute('src')) perfil();
+    else f.src = URL_STREAMING + '/?perfil=' + encodeURIComponent(nomeAtual());
+  });
+  return { render: render, actions: {}, perfil: perfil };
 })();
 </script>
   <script>
@@ -9624,7 +9807,7 @@ HxM.views.profile = (function () {
   const S = HxM.Store, U = HxM.Utils, SQ = HxM.SDQ, UI = HxM.UI, A = HxM.Ach, esc = U.esc;
   const state = { who: null, tab: 'show', league: 'laranja', only: false };
   const SWATCH = ['#93032E', '#B5456B', '#D98C9E', '#D8B77E', '#A8B99B', '#5E8C7B', '#7B6FB5', '#C9576E', '#E07B39', '#4F8FBF'];
-  const FEATURES = ['Serviço de Quarto', 'Books', 'CasalTV', 'Escrivaninha', 'Gochi', 'Floricultura', 'Ateliê', 'Cozinha', 'Nosso Céu', 'Missões', 'Datas & Gostos'];
+  const FEATURES = ['Serviço de Quarto', 'Books', 'Streaming', 'Escrivaninha', 'Gochi', 'Floricultura', 'Ateliê', 'Cozinha', 'Nosso Céu', 'Missões', 'Datas & Gostos'];
   const icoCache = {};
   const ico = function (sec, lg) { const k = sec + lg; return icoCache[k] || (icoCache[k] = SQ.secIcon(sec, SQ.LEAGUE[lg].c2, SQ.LEAGUE[lg].dark).toDataURL()); };
   const who = function () { const me = S.meId(); return state.who || me; };
@@ -9661,7 +9844,7 @@ HxM.views.profile = (function () {
     const rows = (S.data.sdqReviews || []).filter(function (r) { return r.slot === slot; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
     const star = function (n) { let h = ''; for (let i = 1; i <= 5; i++) h += '<span class="s' + (i <= n ? ' on' : '') + '">' + SQ.icon('star', 15) + '</span>'; return h; };
     return '<div class="sec-h"><h2>Reviews das funcionalidades</h2>' + (mineP ? '<button class="btn small" data-action="profile:review">' + SQ.icon('plus', 16) + ' Nova avaliação</button>' : '') + '</div>' +
-      (rows.length ? rows.map(function (r) { return '<article class="rv-card"><div class="rvh"><b>' + esc(r.feature) + '</b><span class="stars">' + star(r.rating) + '</span></div>' + (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + '<small>' + SQ.fmtShort(r.createdAt) + '</small>' + (mineP ? '<div class="rv-act"><button class="link" data-action="profile:review" data-id="' + r.id + '">Editar</button><button class="link" data-action="profile:rvdel" data-id="' + r.id + '">Excluir</button></div>' : '') + '</article>'; }).join('') : '<div class="empty small"><p>' + (mineP ? 'Conte o que você achou de cada experiência do Serviço de Quarto.' : 'Sem avaliações ainda.') + '</p></div>');
+      (rows.length ? rows.map(function (r) { return '<article class="rv-card"><div class="rvh"><b>' + esc(r.feature === 'CasalTV' ? 'Streaming' : r.feature) + '</b><span class="stars">' + star(r.rating) + '</span></div>' + (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + '<small>' + SQ.fmtShort(r.createdAt) + '</small>' + (mineP ? '<div class="rv-act"><button class="link" data-action="profile:review" data-id="' + r.id + '">Editar</button><button class="link" data-action="profile:rvdel" data-id="' + r.id + '">Excluir</button></div>' : '') + '</article>'; }).join('') : '<div class="empty small"><p>' + (mineP ? 'Conte o que você achou de cada experiência do Serviço de Quarto.' : 'Sem avaliações ainda.') + '</p></div>');
   }
 
   function render() {
@@ -9722,7 +9905,7 @@ HxM.views.profile = (function () {
     const me = S.meId(), ex = id ? S.data.sdqReviews.find(function (r) { return r.id === id; }) : null; let rating = ex ? ex.rating : 0;
     UI.sheet({
       title: ex ? 'Editar avaliação' : 'Nova avaliação',
-      html: '<form id="rv-f">' + UI.field('Funcionalidade', '<select name="feature">' + UI.options(FEATURES, ex ? ex.feature : FEATURES[0]) + '</select>') + '<div class="field"><span>Nota</span><div class="rate" id="rv-st"></div></div>' + UI.field('Comentário', '<textarea name="comment" rows="4" maxlength="600" placeholder="O que você achou?">' + esc(ex ? ex.comment : '') + '</textarea>') + '<button class="btn block" type="submit">Publicar</button></form>',
+      html: '<form id="rv-f">' + UI.field('Funcionalidade', '<select name="feature">' + UI.options(FEATURES, ex ? (ex.feature === 'CasalTV' ? 'Streaming' : ex.feature) : FEATURES[0]) + '</select>') + '<div class="field"><span>Nota</span><div class="rate" id="rv-st"></div></div>' + UI.field('Comentário', '<textarea name="comment" rows="4" maxlength="600" placeholder="O que você achou?">' + esc(ex ? ex.comment : '') + '</textarea>') + '<button class="btn block" type="submit">Publicar</button></form>',
       onMount: function (b) {
         const st = b.querySelector('#rv-st'), paint = function () { st.innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" class="star' + (i <= rating ? ' on' : '') + '" data-v="' + i + '" aria-label="' + i + '">' + SQ.icon('star', 24) + '</button>'; }).join(''); st.querySelectorAll('.star').forEach(function (s) { s.addEventListener('click', function () { rating = +s.dataset.v; paint(); }); }); }; paint();
         b.querySelector('#rv-f').addEventListener('submit', function (e) {
@@ -9812,9 +9995,11 @@ HxM.Install = (function () {
 (async function () {
   const cfg = HxM.config || {}, G = HxM.Gate, S = HxM.Store, UI = HxM.UI;
   const entry = function () {
-    HxM.App.start();
+    HxM.App.start(); HxM.App.go('tv');
     let slot = ''; try { slot = sessionStorage.getItem('sdq:profile') || ''; } catch (e) { slot = ''; }
+    if (!slot && S.device.meChosen) slot = S.device.me;
     if ((slot === 'a' || slot === 'b') && S.device.meChosen) { S.setDevice({ me: slot }); HxM.Ach.adopt(slot); HxM.App.refresh(); } else G.profiles();
+    window.lbReady = true;
     setTimeout(HxM.Install.ask, 6000);
   };
   if (!cfg.url || !cfg.key || !window.supabase) { await S.init(); entry(); return; }
@@ -9836,11 +10021,55 @@ HxM.Install = (function () {
       G.loading('Carregando…');
       await S.init(HxM.createSupabaseRepo(client, cfg.coupleId));
       break;
-    } catch (e) { await G.retry('Não consegui conectar. ' + G.message(e)); }
+    } catch (e) { window.lbReady = true; await G.retry('Não consegui conectar. ' + G.message(e)); }
   }
   G.hide(); entry();
 })();
 
+</script>
+  <script>
+/* lovebunny-motion.js — Fluidez Artificial: o que o CSS sozinho não resolve. */
+(function () {
+  var reduced = function () { return document.body.classList.contains('reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  var fade = function (el, from, y) { if (el && el.animate && !reduced()) el.animate([{ opacity: from, translate: '0 ' + (y || 0) + 'px' }, { opacity: 1, translate: '0 0' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
+
+  /* Imagens vindas da rede: brilho discreto enquanto carregam (data: já está no aparelho) */
+  function watch(img) {
+    var src = img.getAttribute('src') || '';
+    if (/^(https?|blob):/.test(src) && !img.complete) img.classList.add('lb-wait');
+  }
+  function settle(e) {
+    var el = e.target; if (!el || el.tagName !== 'IMG' || !el.classList.contains('lb-wait')) return;
+    el.classList.remove('lb-wait'); el.classList.add('lb-shown');
+    el.addEventListener('animationend', function () { el.classList.remove('lb-shown'); }, { once: true });
+  }
+  document.addEventListener('load', settle, true);
+  document.addEventListener('error', settle, true);
+
+  var FULL = '#studio, #at-ed, #reader, .gc-mg';
+  new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        if (n.tagName === 'IMG') watch(n); else n.querySelectorAll('img').forEach(watch);
+      });
+      // ao fechar uma tela cheia, o que estava por baixo reaparece suavemente
+      m.removedNodes.forEach(function (n) { if (n.nodeType === 1 && n.matches(FULL)) fade(document.getElementById('app'), .35); });
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /* Abas internas: o conteúdo abaixo delas entra com um fade curto */
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest && e.target.closest('.tabs button, .lg-tabs button, .pf-switch button');
+    if (!tab) return;
+    requestAnimationFrame(function () {
+      var bar = document.querySelector('.page.on .tabs, .page.on .lg-tabs'), n = bar && bar.nextElementSibling;
+      for (; n; n = n.nextElementSibling) fade(n, 0, 6);
+    });
+  });
+
+  document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('lb-hidden', document.hidden); });
+})();
 </script>
 </body>
 </html>
