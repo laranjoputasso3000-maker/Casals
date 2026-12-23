@@ -9082,7 +9082,10 @@ HxM.Books = (function () {
   }
 
   /* ---------- Arquivos ---------- */
+  const BUCKET = 'sdq-livros';
+  const cloud = function () { return HxM.client && HxM.client.storage ? HxM.client.storage.from(BUCKET) : null; };
   async function download(b) {
+    if (b.storage === 'cloud') { const c = cloud(); if (!c) throw new Error('Sem conexão com o armazenamento.'); const r = await c.download(b.fileKey); if (r.error || !r.data) throw new Error('Arquivo indisponível na nuvem.'); return r.data.arrayBuffer(); }
     const ep = endpoint(); if (!ep) throw new Error('Armazenamento de arquivos ainda não configurado.');
     let pass = getPass(); if (!pass) pass = await askPass(); if (!pass) return null;
     const r = await fetch(ep + '/files/' + encodeURIComponent(b.fileKey), { headers: { 'x-sdq-key': pass } });
@@ -9120,11 +9123,17 @@ HxM.Books = (function () {
   async function getFile(b) {
     let buf = null; try { buf = await SQ.idb.get('book:' + b.id); } catch (e) { buf = null; }
     if (buf) return buf;
-    if (b.storage === 'r2' && b.fileKey) { buf = await download(b); if (buf) { try { await SQ.idb.set('book:' + b.id, buf); } catch (e) { } } return buf; }
+    if ((b.storage === 'r2' || b.storage === 'cloud') && b.fileKey) { buf = await download(b); if (buf) { try { await SQ.idb.set('book:' + b.id, buf); } catch (e) { } } return buf; }
     return attachSheet(b);
   }
   async function upload(id, file, ext) {
-    const ep = endpoint(); if (!ep) return null;
+    const ep = endpoint();
+    if (!ep) {
+      const c = cloud(); if (!c) return null;
+      const k = 'books/' + id + '.' + ext, r = await c.upload(k, file, { upsert: true, contentType: file.type || (ext === 'pdf' ? 'application/pdf' : 'application/epub+zip') });
+      if (r.error) throw new Error('Falha ao enviar o arquivo: ' + (r.error.message || 'erro'));
+      return k;
+    }
     let pass = getPass(); if (!pass) pass = await askPass(); if (!pass) return null;
     const key = 'books/' + id + '.' + ext, r = await fetch(ep + '/files/' + encodeURIComponent(key), { method: 'PUT', headers: { 'x-sdq-key': pass, 'content-type': file.type || (ext === 'pdf' ? 'application/pdf' : 'application/epub+zip') }, body: file });
     if (!r.ok) { if (r.status === 401 || r.status === 403) { try { localStorage.removeItem(PASS); } catch (e) { } } throw new Error('Falha ao enviar o arquivo (' + r.status + ').'); }
@@ -9179,9 +9188,9 @@ HxM.Books = (function () {
           e.preventDefault(); const fd = new FormData(form), btn = bd.querySelector('#bk-ok'); btn.disabled = true; btn.textContent = 'Salvando…';
           const id = U.uid(), now = Date.now(); let storage = 'local', key = '';
           try { await SQ.idb.set('book:' + id, buf); } catch (x) { }
-          if (endpoint()) { try { key = await upload(id, file, meta.ext); if (key) storage = 'r2'; } catch (x) { UI.toast(x.message); } }
+          if (endpoint() || cloud()) { try { key = await upload(id, file, meta.ext); if (key) storage = endpoint() ? 'r2' : 'cloud'; } catch (x) { UI.toast(x.message); } }
           S.commit(function (d) { d.sdqBooks.unshift({ id: id, title: fd.get('title').trim(), author: fd.get('author').trim(), category: fd.get('category').trim(), collection: fd.get('collection').trim(), synopsis: fd.get('synopsis').trim(), cover: cover, fileType: meta.ext, fileName: file.name, size: file.size, storage: storage, fileKey: key, addedBy: S.meId(), createdAt: now, updatedAt: now }); });
-          UI.closeSheet(); UI.toast(storage === 'r2' ? 'Livro adicionado e enviado' : 'Livro adicionado. O arquivo ficou só neste aparelho.');
+          UI.closeSheet(); UI.toast(storage !== 'local' ? 'Livro adicionado e enviado' : 'Livro adicionado. O arquivo ficou só neste aparelho.');
         });
       }
     });
@@ -9284,6 +9293,7 @@ HxM.Books = (function () {
         const id = b.id, key = b.fileKey;
         S.commit(function (d) { d.sdqBooks = d.sdqBooks.filter(function (x) { return x.id !== id; }); d.sdqBookUser = d.sdqBookUser.filter(function (x) { return x.bookId !== id; }); });
         SQ.idb.del('book:' + id).catch(function () { });
+        if (key && !endpoint() && cloud()) cloud().remove([key]).catch(function () { });
         if (key && endpoint() && getPass()) fetch(endpoint() + '/files/' + encodeURIComponent(key), { method: 'DELETE', headers: { 'x-sdq-key': getPass() } }).catch(function () { });
         state.detail = null; HxM.App.refresh(); UI.toast('Livro excluído');
       });
