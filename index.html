@@ -9797,7 +9797,7 @@ HxM.views.tv = (function () {
     const f = quadro(); if (!f) return;
     if (e.detail !== 'tv') return avisar({ lovebunny: 'pausar' });
     if (f.getAttribute('src')) perfil();
-    else f.src = URL_STREAMING + '/?perfil=' + encodeURIComponent(nomeAtual());
+    else f.src = URL_STREAMING + '/?perfil=' + encodeURIComponent(nomeAtual()) + (new URLSearchParams(location.search).get('tela') ? '&tela=' + encodeURIComponent(new URLSearchParams(location.search).get('tela')) : '');
   });
   return { render: render, actions: {}, perfil: perfil };
 })();
@@ -10071,5 +10071,162 @@ HxM.Install = (function () {
   document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('lb-hidden', document.hidden); });
 })();
 </script>
+  <!-- ============ Camada adaptativa: celular, tablet, computador e TV ============ -->
+  <style id="adaptativo">
+  :root { --rail: 0px; --barra: 0px; --z: 1; --vh: 100dvh; }
+  body { padding-left: calc(var(--rail) * var(--z)); }
+  #app { height: calc((var(--vh) - var(--barra)) / var(--z)); }
+  #railnav { position: fixed; z-index: 35; display: flex; gap: 4px; background: #160f19; scrollbar-width: none; overflow: auto; }
+  #railnav button { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 12px; color: var(--muted); }
+  #railnav button[aria-current] { color: #fff; background: rgba(var(--accent-rgb), .55); }
+  #railnav svg { width: 22px; height: 22px; flex: none; }
+  #railnav span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* celular em pé: atalhos ao alcance do polegar; o menu completo continua em "Mais" */
+  html[data-disp=celular][data-orient=vertical] { --barra: calc(62px + env(safe-area-inset-bottom, 0px)); --nav-h: 62px; }
+  html[data-disp=celular][data-orient=vertical] #railnav { left: 0; right: 0; bottom: 0; height: var(--barra); padding: 2px 4px env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); }
+  html[data-disp=celular][data-orient=vertical] #railnav button { flex: 1; min-width: 0; flex-direction: column; gap: 2px; font-size: 11px; padding: 4px 0; }
+  html[data-disp=celular] #railnav button.completo { display: none; }
+  /* o streaming tem barra própria: não empilhar duas */
+  html[data-disp=celular][data-secao=tv] { --barra: 0px; --rail: 0px; }
+  html[data-disp=celular][data-secao=tv] #railnav { display: none; }
+  html[data-teclado] { --barra: 0px !important; }
+  html[data-teclado][data-disp=celular][data-orient=vertical] #railnav { display: none; }
+
+  /* trilho lateral: celular deitado, tablet, computador e TV */
+  html[data-disp=celular][data-orient=horizontal] { --rail: 68px; }
+  html[data-disp=tablet] { --rail: 92px; }
+  html[data-disp=computador], html[data-disp=tv] { --rail: 216px; }
+  html[data-disp=computador][data-estreito] { --rail: 92px; }
+  html:not([data-disp=celular][data-orient=vertical]) #railnav { flex-direction: column; top: 0; bottom: 0; left: 0; width: var(--rail); padding: 10px 8px; border-right: 1px solid var(--line); }
+  html[data-disp=tablet] #railnav button, html[data-estreito] #railnav button, html[data-disp=celular][data-orient=horizontal] #railnav button { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 2px; }
+  html[data-disp=computador]:not([data-estreito]) #railnav button, html[data-disp=tv] #railnav button { justify-content: flex-start; }
+  html[data-disp=tablet] #top-menu, html[data-disp=computador] #top-menu, html[data-disp=tv] #top-menu, html[data-disp=celular][data-orient=horizontal]:not([data-secao=tv]) #top-menu { display: none; }
+  html:not([data-disp=celular]) #toast-root { bottom: 24px; }
+  html:not([data-disp=celular]) #mais-secoes { display: none !important; }
+  html[data-disp=celular] #toast-root { bottom: calc(var(--barra) + 16px) !important; }
+
+  /* mais espaço em telas grandes */
+  html:not([data-disp=celular]) #app[data-wide='1'] { max-width: 1600px; }
+  html:not([data-disp=celular]) .page.legacy:is(.page-mood, .page-missions, .page-space) { width: min(100%, 820px); }
+  html:not([data-disp=celular]) .page.legacy:is(.page-missions, .page-space) .stats { gap: 16px; }
+  html:not([data-disp=celular]) .backdrop { align-items: center; padding: 24px; }
+  html:not([data-disp=celular]) .sheet { max-width: 600px; border-radius: 22px; }
+
+  /* televisão: tudo ampliado e foco evidente */
+  html[data-disp=tv] #app, html[data-disp=tv] #railnav, html[data-disp=tv] .sheet, html[data-disp=tv] .menu, html[data-disp=tv] .gate-card, html[data-disp=tv] .pgate > * { zoom: var(--z); }
+  html[data-disp=tv] #railnav { height: calc(var(--vh) / var(--z)); }
+  html[data-disp=tv] .menu button { min-height: 48px; }
+  html[data-disp=tv] :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
+  html[data-disp=tv] #streaming-frame:focus { outline: 3px solid #fff; outline-offset: -3px; }
+  </style>
+  <script>
+/* adaptativo.js — único lugar que identifica o aparelho. Para testar: ?tela=tv | celular | tablet | computador */
+(function () {
+  const raiz = document.documentElement;
+  const forcado = new URLSearchParams(location.search).get('tela');
+  const uaTV = /SmartTV|SMART-TV|Tizen|Web0S|webOS.+TV|HbbTV|NetCast|BRAVIA|AFT[A-Z]|Android ?TV|GoogleTV|CrKey|Viera|AppleTV/i.test(navigator.userAgent);
+  const toque = matchMedia('(pointer: coarse)');
+  const ehTV = function () { return raiz.dataset.disp === 'tv'; };
+
+  function medir() {
+    const w = innerWidth, vv = window.visualViewport;
+    const digitando = !!document.activeElement && document.activeElement.matches('input:not([type=checkbox]):not([type=range]):not([type=color]), textarea');
+    const h = vv && Math.abs(vv.scale - 1) < .01 ? vv.height : innerHeight;
+    const disp = ['celular', 'tablet', 'computador', 'tv'].indexOf(forcado) >= 0 ? forcado
+      : uaTV ? 'tv'
+      : w < 600 || toque.matches && Math.min(w, h) < 500 && !digitando ? 'celular'
+      : toque.matches ? 'tablet' : 'computador';
+    // com o teclado aberto a altura encolhe: mantém a orientação anterior
+    if (!(digitando && toque.matches)) raiz.dataset.orient = w >= h ? 'horizontal' : 'vertical';
+    raiz.dataset.disp = disp;
+    raiz.toggleAttribute('data-estreito', w < 1100);
+    raiz.toggleAttribute('data-teclado', digitando && toque.matches);
+    raiz.style.setProperty('--z', disp === 'tv' ? Math.max(1, w / 1280).toFixed(3) : 1);
+    raiz.style.setProperty('--vh', Math.round(h) + 'px');
+  }
+
+  function navegacao() {
+    const SQ = HxM.SDQ, U = HxM.Utils, nav = document.createElement('nav');
+    nav.id = 'railnav'; nav.setAttribute('aria-label', 'Seções');
+    const atalhos = ['home', 'tv', 'books', 'profile'];   // os que cabem na barra do celular
+    nav.innerHTML = [{ id: 'home', label: 'Início', ic: 'home' }].concat(SQ.NAV.filter(function (n) { return n.id !== 'home'; })).map(function (n) {
+      return '<button type="button" data-action="app:go" data-id="' + n.id + '"' + (atalhos.indexOf(n.id) < 0 ? ' class="completo"' : '') + '>' + SQ.icon(n.ic, 22) + '<span>' + U.esc(n.label) + '</span></button>';
+    }).join('') + '<button type="button" id="mais-secoes" data-action="app:drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button>';
+    document.body.appendChild(nav);
+    const marcar = function (id) {
+      raiz.dataset.secao = id;
+      nav.querySelectorAll('[data-id]').forEach(function (b) { if (b.dataset.id === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    };
+    document.addEventListener('hxm:section', function (e) { marcar(e.detail); });
+    marcar(HxM.App.current());
+  }
+
+  /* ---------- controle remoto ---------- */
+  const FOCAVEL = 'a[href], button:not(:disabled), input:not([type=hidden]), select, textarea, summary, iframe, [tabindex="0"]';
+  const CAMADAS = ['#gate', '#pgate', '.gc-mg', '.backdrop:not(.closing)', '.studio', '.rd', '.burst-layer', '#drawer.open'];
+  const visivel = function (el) { return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; };
+  function escopos() {
+    for (let i = 0; i < CAMADAS.length; i++) {
+      const c = Array.from(document.querySelectorAll(CAMADAS[i])).filter(visivel).pop();
+      if (c) return [c];
+    }
+    const menu = document.getElementById('menu');
+    if (menu && !menu.hidden) return [menu];
+    return [document.getElementById('railnav'), document.querySelector('.page.on'), document.querySelector('.topbar')].filter(Boolean);
+  }
+  function alvos() {
+    return escopos().reduce(function (l, c) { return l.concat(Array.from(c.querySelectorAll(FOCAVEL))); }, []).filter(function (el) { return visivel(el) && !el.classList.contains('rail-btn'); });
+  }
+  function focar(el) { el.focus({ preventScroll: true }); if (!el.closest('#railnav') && el.tagName !== 'IFRAME') el.scrollIntoView({ block: 'center', inline: 'nearest' }); }
+  function mover(tecla) {
+    const l = alvos(), atual = document.activeElement;
+    if (l.indexOf(atual) < 0) { const p = l.find(function (e) { return !e.closest('#railnav, .topbar'); }) || l[0]; if (p) focar(p); return; }
+    const a = atual.getBoundingClientRect(), hor = tecla === 'ArrowLeft' || tecla === 'ArrowRight', sinal = tecla === 'ArrowRight' || tecla === 'ArrowDown' ? 1 : -1;
+    let melhor = null, custo = Infinity;
+    l.forEach(function (el) {
+      if (el === atual || !hor && !!el.closest('#railnav') !== !!atual.closest('#railnav')) return;
+      const b = el.getBoundingClientRect();
+      const avanco = hor ? (sinal > 0 ? b.left - a.right : a.left - b.right) : (sinal > 0 ? b.top - a.bottom : a.top - b.bottom);
+      if (avanco < -4) return;
+      const desvio = hor ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right);
+      const c = Math.max(0, avanco) + desvio * (hor ? 4 : 2) + Math.abs(hor ? b.top - a.top : b.left - a.left) * .05;
+      if (c < custo) { custo = c; melhor = el; }
+    });
+    if (melhor) focar(melhor);
+    else if (!hor) { const p = document.querySelector('.page.on'); if (p) p.scrollBy({ top: sinal * innerHeight * .4 }); }
+  }
+  addEventListener('keydown', function (e) {
+    if (!ehTV() || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (e.key === 'GoBack' || e.keyCode === 10009 || e.keyCode === 461) {
+      e.preventDefault();
+      const aberto = document.querySelector('.backdrop, .studio, .rd, #drawer.open, #menu:not([hidden])');
+      if (aberto) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); else HxM.App.go('home');
+      return;
+    }
+    if (e.key === 'Enter' && t.matches('[data-action]:not(button):not(a):not(input)')) { e.preventDefault(); return t.click(); }
+    if (e.key.indexOf('Arrow') !== 0 || t.tagName === 'CANVAS') return;   // os palcos dos jogos usam as setas
+    if (t.matches('textarea, input[type=text], input[type=search], input:not([type]), input[type=range]') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+    e.preventDefault(); mover(e.key);
+  });
+  // o LoveBunny avisa quando o foco chega à borda esquerda dele
+  addEventListener('message', function (e) {
+    const f = document.getElementById('streaming-frame');
+    if (!f || e.source !== f.contentWindow || !e.data || e.data.lovebunny !== 'sair') return;
+    const b = document.querySelector('#railnav [data-id="tv"]'); if (b) { window.focus(); b.focus(); }
+  });
+  // cartões que não são botões precisam poder receber o foco do controle
+  function focaveis() { if (ehTV()) document.querySelectorAll('[data-action]:not(button):not(a):not(input):not([tabindex]):not(.drawer-scrim)').forEach(function (el) { el.tabIndex = 0; }); }
+
+  medir();
+  let q = 0; const agendar = function () { cancelAnimationFrame(q); q = requestAnimationFrame(medir); };
+  addEventListener('resize', agendar);
+  if (window.visualViewport) visualViewport.addEventListener('resize', agendar);
+  addEventListener('focusin', agendar); addEventListener('focusout', agendar);
+  navegacao(); focaveis();
+  new MutationObserver(focaveis).observe(document.body, { childList: true, subtree: true });
+})();
+  </script>
 </body>
 </html>
