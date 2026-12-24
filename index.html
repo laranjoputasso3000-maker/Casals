@@ -9695,7 +9695,8 @@ HxM.views.home = (function () {
       .map(function (r) { return { r: r, b: (S.data.sdqBooks || []).find(function (b) { return b.id === r.bookId; }) }; }).filter(function (x) { return x.b; }).sort(function (a, b) { return b.r.lastAt - a.r.lastAt; });
   }
   function slides() {
-    const me = S.meId(), out = [], rd = reading(me), FD = HxM.FloraData;
+    const me = S.meId(), out = [], rd = reading(me), FD = HxM.FloraData, nd = S.nextDate();
+    if (nd) out.push({ k: 'Próxima data', t: nd.item.title, d: U.countdown(nd.days) + ', ' + U.fmtDate(U.toISO(nd.next)), art: 'space', act: 'app:go', id: 'space', cta: 'Ver datas', f: 'data', n: nd.days });
     if (rd.length) out.push({ k: 'Continue lendo', t: rd[0].b.title, d: (rd[0].b.author ? rd[0].b.author + ' · ' : '') + Math.round(rd[0].r.pct * 100) + '% lido', img: rd[0].b.cover, art: 'books', act: 'books:open', id: rd[0].b.id, cta: 'Continuar' });
     out.push({ k: 'Em cartaz', t: 'Gochi', d: 'Alimente, dê banho, faça carinho e procure o alienígena escondido na floresta.', art: 'gochi', act: 'app:go', id: 'gochi', cta: 'Visitar Gochi' });
     out.push({ k: 'Em cartaz', t: 'Cozinha', d: 'Receitas alienígenas com lógica de verdade: ingredientes, ordem, tempo e intensidade do fogo.', art: 'gastro', act: 'app:go', id: 'gastro', cta: 'Cozinhar' });
@@ -9709,7 +9710,9 @@ HxM.views.home = (function () {
     const sl = slides();
     return '<section class="hero" aria-label="Em destaque">' + sl.map(function (s, i) {
       const bg = s.img ? '<div class="hero-art cover" style="background-image:url(' + esc(s.img) + ')"></div>' : '<img class="hero-art px" alt="" src="' + ART.scene(s.art) + '">';
-      return '<article class="slide' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + bg + '<div class="hero-shade"></div><div class="hero-copy"><span class="eyebrow">' + esc(s.k) + '</span><h1>' + esc(s.t) + '</h1><p>' + esc(s.d) + '</p>' +
+      const f = s.f || (s.img ? 'livro' : s.art === 'sky' ? 'ceu' : (s.art === 'flora' || s.art === 'gochi') ? 'quadro' : 'cena');
+      const extra = f === 'livro' ? '<img class="hero-cover" alt="" src="' + esc(s.img) + '">' : f === 'quadro' ? '<img class="hero-frame px" alt="" src="' + ART.scene(s.art) + '">' : f === 'data' ? '<div class="hero-count" aria-hidden="true">' + Math.max(0, +s.n || 0) + '<small>' + (+s.n === 1 ? 'dia' : 'dias') + '</small></div>' : '';
+      return '<article class="slide f-' + f + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + bg + '<div class="hero-shade"></div>' + extra + '<div class="hero-copy"><span class="eyebrow">' + esc(s.k) + '</span><h1>' + esc(s.t) + '</h1><p>' + esc(s.d) + '</p>' +
         '<div class="hero-cta"><button class="btn big" data-action="' + s.act + '" data-id="' + esc(s.id || '') + '">' + SQ.icon('play', 18) + '<span>' + esc(s.cta) + '</span></button></div></div></article>';
     }).join('') + '<div class="dots">' + sl.map(function (s, i) { return '<button class="dot' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-label="Destaque ' + (i + 1) + '"></button>'; }).join('') + '</div></section>';
   }
@@ -9719,7 +9722,7 @@ HxM.views.home = (function () {
   }
   function secCard(n) {
     const art = ART.scene(n.id === 'tv' ? 'tv' : n.id);
-    return '<button class="card-s" data-action="app:go" data-id="' + n.id + '"><img class="px" alt="" src="' + art + '" loading="lazy"><span class="cap"><b>' + esc(n.label) + '</b>' + '</span></button>';
+    return '<button class="portal" data-action="app:go" data-id="' + n.id + '"><img class="px" alt="" src="' + art + '" loading="lazy"><span class="cap"><b>' + esc(n.label) + '</b>' + '</span></button>';
   }
   function bookCard(b, r, extra) {
     return '<button class="card-b" data-action="books:open" data-id="' + b.id + '">' + (b.cover ? '<img alt="" src="' + esc(b.cover) + '" loading="lazy">' : '<span class="nocover">' + esc(b.title) + '</span>') + (r ? '<span class="pbar"><i style="width:' + Math.round(r.pct * 100) + '%"></i></span>' : '') + '<span class="cap"><b>' + esc(b.title) + '</b><small>' + esc(extra || b.author || '') + '</small></span></button>';
@@ -9735,7 +9738,7 @@ HxM.views.home = (function () {
     const act = d.missions.filter(function (m) { return m.status === 'progress' && m.to === me; }).slice(0, 6).map(function (m) {
       return '<button class="card-t" data-action="app:go" data-id="missions"><span class="k">Missão em andamento</span><b>' + esc(m.title) + '</b><small>de ' + esc(who(m.from)) + ' · ' + m.reward + ' pts</small></button>';
     });
-    rows.push(row('Continue de onde paramos', rd.concat(act)));
+    rows.push(row('Continue de onde paramos', rd.concat(act), 'continuar'));
     const hi = [], nd = S.nextDate();
     if (nd) hi.push('<button class="card-t accent" data-action="app:go" data-id="space"><span class="k">Próxima data</span><b>' + esc(nd.item.title) + '</b><small>' + U.countdown(nd.days) + ' · ' + U.fmtDate(U.toISO(nd.next)) + '</small></button>');
     const rv = d.missions.filter(function (m) { return m.status === 'review' && m.from === me; }).slice(0, 3);
@@ -9743,10 +9746,11 @@ HxM.views.home = (function () {
     const nw = (d.pots || []).concat([]).sort(function (a, b) { return b.createdAt - a.createdAt; })[0]; if (nw) hi.push(creationCard('pot', nw));
     const nd2 = (d.dresses || []).concat([]).sort(function (a, b) { return b.createdAt - a.createdAt; })[0]; if (nd2) hi.push(creationCard('dress', nd2));
     rows.push(row('Em destaque', hi));
-    rows.push(row('Nossas experiências', SQ.NAV.filter(function (n) { return n.id !== 'profile'; }).map(secCard), 'wide'));
+    rows.push('<section class="row lugares"><h2>Nossos lugares</h2><div class="portals">' + SQ.NAV.filter(function (n) { return n.id !== 'profile'; }).map(secCard).join('') + '</div></section>');
     const cr = []; (d.pots || []).forEach(function (p) { cr.push({ t: p.createdAt, h: creationCard('pot', p) }); }); (d.dresses || []).forEach(function (p) { cr.push({ t: p.createdAt, h: creationCard('dress', p) }); });
     rows.push(row('Nossas criações', cr.sort(function (a, b) { return b.t - a.t; }).slice(0, 20).map(function (x) { return x.h; }), 'creations'));
     const rec = [];
+    rows.push(row('Na nossa estante', (d.sdqBooks || []).slice(-12).reverse().map(function (b) { return bookCard(b, null, who(b.addedBy)); }), 'estante'));
     (d.sdqBooks || []).forEach(function (b) { rec.push({ t: b.createdAt, h: bookCard(b, null, 'Livro · ' + who(b.addedBy)) }); });
     (d.stars || []).forEach(function (s) { rec.push({ t: s.createdAt, h: '<button class="card-t" data-action="app:go" data-id="sky"><span class="k">Nosso Céu</span><b>' + esc(s.name) + '</b><small>estrela de ' + esc(who(s.owner)) + '</small></button>' }); });
     (d.tastes || []).forEach(function (s) { rec.push({ t: s.updatedAt, h: '<button class="card-t" data-action="app:go" data-id="space"><span class="k">Gosto · ' + esc(s.category) + '</span><b>' + esc(s.text) + '</b><small>' + esc(who(s.owner === 'both' ? '' : s.owner)) + '</small></button>' }); });
@@ -9761,7 +9765,7 @@ HxM.views.home = (function () {
   }
   function mount(root) {
     clearInterval(timer); idx = 0;
-    const play = function () { clearInterval(timer); if (document.body.classList.contains('reduce-motion')) return; timer = setInterval(function () { if (HxM.App.current() === 'home' && !document.hidden) show(root, idx + 1); }, 7500); };
+    const play = function () { clearInterval(timer); if (document.body.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(function () { if (HxM.App.current() === 'home' && !document.hidden && !root.querySelector('.hero:hover, .hero:focus-within')) show(root, idx + 1); }, 7500); };
     root.querySelectorAll('.dot').forEach(function (b) { b.addEventListener('click', function () { show(root, +b.dataset.i); play(); }); });
     play();
     root.querySelectorAll('.rail').forEach(function (rail) {
@@ -10174,6 +10178,55 @@ HxM.Install = (function () {
   }
   .gate-logo { font-size: 2.2rem; letter-spacing: .04em; }
   </style>
+
+<style id="living">
+.slide { visibility: hidden; transition: opacity .6s, visibility .6s; } .slide.on { visibility: visible; }
+.hero { container-type: inline-size; }
+.hero-cover, .hero-frame, .hero-count { position: absolute; right: 8cqi; top: 50%; transform: translateY(-50%); }
+.f-livro .hero-art { filter: blur(28px) brightness(.55); transform: scale(1.15); }
+.hero-cover { height: 68%; max-width: 30%; object-fit: cover; border-radius: 3px 10px 10px 3px; box-shadow: -10px 18px 40px #0009; }
+.f-quadro .hero-art { filter: blur(20px) brightness(.5); }
+.hero-frame { width: 44%; border: 8px solid var(--surface); border-radius: 18px; box-shadow: 0 20px 50px #0009; }
+.f-ceu .hero-copy { left: 50%; transform: translateX(-50%); text-align: center; align-items: center; width: 90%; }
+.f-ceu .hero-shade { background: linear-gradient(0deg, var(--bg), transparent 65%); }
+.hero-count { font: 700 clamp(4rem, 18cqi, 12rem)/1 Georgia, serif; color: var(--gold); text-align: center; }
+.hero-count small { display: block; font-size: .18em; }
+@container (max-width: 600px) {
+  .hero-cover, .hero-frame, .hero-count { top: 56px; transform: none; right: 16px; }
+  .hero-cover { height: 42%; } .hero-frame { width: 52%; border-width: 4px; }
+}
+.dot { position: relative; } .dot::after { content: ""; position: absolute; inset: -16px -3px; }
+.lugares { container-type: inline-size; }
+.portals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 118px; grid-auto-flow: dense; gap: 10px; padding: 0 clamp(14px, 3vw, 44px); }
+.portal { position: relative; overflow: hidden; border-radius: 10px; text-align: left; background: var(--surface); }
+.portal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% center; image-rendering: pixelated; }
+.portal .cap { position: absolute; inset: auto 0 0; padding: 28px 12px 10px; background: linear-gradient(transparent, #0d0a10e6); }
+.portal[data-id=tv], .portal[data-id=space] { grid-column: span 2; }
+.portal[data-id=books] { border-radius: 3px 14px 14px 3px; border-left: 7px solid #6B3F2A; }
+.portal:is([data-id=books], [data-id=mood], [data-id=space]) b { font-family: Georgia, serif; }
+.portal[data-id=mood] { border-top: 6px double var(--sage); }
+.portal[data-id=gochi] { border-radius: 34px; }
+.portal[data-id=flora] { border-radius: 60px 60px 10px 10px; }
+.portal[data-id=atelie] { outline: 2px dashed #B6A0D8; outline-offset: -7px; }
+.portal[data-id=gastro] { border-bottom: 8px solid #E4576B; }
+.portal[data-id=sky] { border-radius: 999px; } .portal[data-id=sky] .cap { text-align: center; }
+.portal[data-id=missions] { border: 2px dashed var(--rose); }
+@container (min-width: 640px) {
+  .portals { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 140px; }
+  .portal[data-id=tv] { grid-row: span 2; }
+  .portal:is([data-id=sky], [data-id=missions]) { grid-column: span 2; }
+}
+@container (min-width: 1100px) {
+  .portals { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 160px; }
+  .portal:is([data-id=missions], [data-id=space]) { grid-column: span 3; }
+}
+.continuar .card-t { width: clamp(240px, 70vw, 360px); }
+.estante .rail-scroll { border-bottom: 8px solid #6B3F2A; margin-inline: 8px; align-items: flex-end; }
+.page.sdq button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.portal, .card-b, .card-c, .card-t { transition: transform .2s, filter .2s; }
+.portal:hover, .portal:focus-visible { filter: brightness(1.15); } .portal:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .portal, .slide, .card-b, .card-c, .card-t { transition: none; } }
+</style>
   <script>
 /* adaptativo.js — único lugar que identifica o aparelho. Para testar: ?tela=tv | celular | tablet | computador */
 (function () {
