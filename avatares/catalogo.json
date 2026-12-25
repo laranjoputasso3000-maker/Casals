@@ -1,0 +1,46 @@
+{
+ "avatares": [
+  {
+   "id": "coelho-noel",
+   "nome": "Coelhinho Noel",
+   "categoria": "Coelhinhos",
+   "arquivo": "coelho-noel.svg"
+  },
+  {
+   "id": "coelha-noel",
+   "nome": "Coelhinha de Gorro",
+   "categoria": "Coelhinhos",
+   "arquivo": "coelha-noel.svg"
+  },
+  {
+   "id": "coelho-rena",
+   "nome": "Coelhinho Rena",
+   "categoria": "Coelhinhos",
+   "arquivo": "coelho-rena.svg"
+  },
+  {
+   "id": "rena",
+   "nome": "Rena",
+   "categoria": "Turma do Natal",
+   "arquivo": "rena.svg"
+  },
+  {
+   "id": "boneco-de-neve",
+   "nome": "Boneco de Neve",
+   "categoria": "Turma do Natal",
+   "arquivo": "boneco-de-neve.svg"
+  },
+  {
+   "id": "biscoito",
+   "nome": "Biscoito de Gengibre",
+   "categoria": "Turma do Natal",
+   "arquivo": "biscoito.svg"
+  },
+  {
+   "id": "pinguim",
+   "nome": "Pinguim de Cachecol",
+   "categoria": "Turma do Natal",
+   "arquivo": "pinguim.svg"
+  }
+ ]
+}
