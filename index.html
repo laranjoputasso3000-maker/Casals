@@ -11380,7 +11380,7 @@ HxM.Club = (function () {
     busy = true;
     try {
       const r = await rpc('club_redeem', { p_slot: S.meId(), p_code: code });
-      msg = r.ok ? { ok: true, text: 'Resgatado! ' + r.plan.toUpperCase() + ' por ' + r.days + ' dia(s), válido até ' + date(r.ends_at) + '.' } : { ok: false, text: WHY[r.reason] || 'Não deu certo.' };
+      msg = r.ok && r.lb ? { ok: true, text: 'Resgatado! Você ganhou ' + r.lb + ' LB.' } : r.ok ? { ok: true, text: 'Resgatado! ' + r.plan.toUpperCase() + ' por ' + r.days + ' dia(s), válido até ' + date(r.ends_at) + '.' } : { ok: false, text: WHY[r.reason] || 'Não deu certo.' };
     } catch (e) { msg = { ok: false, text: 'Sem conexão agora. Tente de novo.' }; }
     busy = false; await load();
   }
