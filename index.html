@@ -1438,7 +1438,7 @@ HxM.config = {
   url: 'https://jvddlnyfqwlnhbtixoor.supabase.co',
   key: 'sb_publishable_H48nkOsZOzrBfiFxUe8S6Q_HRjHAZBy',
   coupleId: '11111111-1111-4111-8111-111111111111',
-  avatarBase: 'avatares/natal/',   // pasta dos avatares de Natal no GitHub (relativa ao site)
+  avatarBase: 'avatares/',   // pasta dos avatares de Natal no GitHub (relativa ao site)
   r2: { endpoint: '' }
 };
 
@@ -9299,7 +9299,7 @@ HxM.SDQ = (function () {
   function person(slot) {
     const p = profileRow(slot) || {};
     return {
-      slot: slot, name: p.name || clean(S.name(slot)) || NAMES[slot], photo: p.look && AVATAR.test(p.look.avatar || '') ? (HxM.config.avatarBase || 'avatares/natal/') + p.look.avatar : p.photo || PHOTO[slot], basePhoto: p.photo || PHOTO[slot], banner: p.banner || '',
+      slot: slot, name: p.name || clean(S.name(slot)) || NAMES[slot], photo: p.look && AVATAR.test(p.look.avatar || '') ? (HxM.config.avatarBase || 'avatares/') + p.look.avatar : p.photo || PHOTO[slot], basePhoto: p.photo || PHOTO[slot], banner: p.banner || '',
       accent: p.accent || '', bio: p.bio || '', look: p.look || {}, exhibit: p.exhibit && typeof p.exhibit === 'object' ? { pots: p.exhibit.pots || [], dresses: p.exhibit.dresses || [] } : { pots: [], dresses: [] }
     };
   }
@@ -11804,8 +11804,8 @@ HxM.Natal = (function () {
     } catch (e) { UI.toast('Sem conexão agora.'); }
   }
 
-  /* ---------- avatares de avatares/natal/ ---------- */
-  const base = function () { return HxM.config.avatarBase || 'avatares/natal/'; };
+  /* ---------- avatares de avatares/ ---------- */
+  const base = function () { return HxM.config.avatarBase || 'avatares/'; };
   async function loadAvatars() {
     if (avatars) return avatars;
     const r = await fetch(base() + 'catalogo.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('catalogo');
