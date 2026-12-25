@@ -12191,6 +12191,7 @@ HxM.Natal = (function () {
   function priceHTML(sku) {
     const p = prod(sku), i = HxM.Shop.item(sku);
     if (mine(sku)) return '<span class="nt-have">✓ É seu</span>';
+    if (i.price === 0) return '<span class="nt-price">Exclusivo do Passe</span>';
     if (!p) return '<span class="nt-price">◈ ' + i.price + ' LB</span>';
     const f = price(p); return '<span class="nt-price">' + (f < p.price ? '<s>' + p.price + '</s> ' : '') + '◈ ' + f + ' LB</span>';
   }
@@ -12368,6 +12369,8 @@ HxM.Natal = (function () {
       if (p) return HxM.Club.product(p.id);
       const d = HxM.Club.data(), own = d && d.inventory.find(function (i) { return i.product.sku === el.dataset.sku; });
       if (own) return HxM.Club.product(own.product.id);
+      const i = HxM.Shop.item(el.dataset.sku);
+      if (i && i.price === 0) return HxM.views.natal.actions.peek(el);
       HxM.Club.load(); UI.toast(d ? 'Item indisponível: confira se o natal.sql foi rodado.' : 'Abrindo a Loja… toque de novo.');
     },
     peek: function (el) {
