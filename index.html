@@ -1307,6 +1307,45 @@ html.lb-hidden *, html.lb-hidden *::before, html.lb-hidden *::after { animation-
 .nt-coll .nt-art .shp-cover { height: 100%; }
 .lbx .prod .art { position: relative; }
 .lbx .prod .art > img.shp-full { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+/* ----- parte 2 ----- */
+.nt-rar { align-self: flex-start; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; background: #6d6570; color: #fff; }
+.nt-rar.r-r { background: #2f5f8f; } .nt-rar.r-e { background: #6c3f99; } .nt-rar.r-e + * { } .nt-rar.r-x, .nt-rar.r-ex { background: linear-gradient(90deg, #9a6a12, #c9973f); }
+button.nt-perk { text-align: left; color: inherit; }
+.lk-cover, .shp-cover, .pe-opt .sample { image-rendering: pixelated; }
+.lk-cover > .xd { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.xd { pointer-events: none; } .xd-l { position: absolute; inset: 0; overflow: hidden; container-type: size; } .xd i { position: absolute; display: block; font-style: normal; line-height: 1; }
+.shp-deco, .xd-sample { position: relative; display: block; overflow: hidden; background: linear-gradient(#12204a, #2b1830); border-radius: 10px; }
+.shp-deco { width: 100%; height: 100%; min-height: 80px; } .pe-opt .xd-sample { height: 56px; }
+.shp-deco .xd, .xd-sample .xd { position: absolute; inset: 0; }
+.xd-snow { top: -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px rgba(255,255,255,.8); animation: xdFall linear infinite; }
+@keyframes xdFall { from { transform: translate(0, 0); } to { transform: translate(18px, 110cqh); } }
+.xd-wire { position: absolute; left: 0; right: 0; top: 0; height: 30px; }
+.xd-wire i { width: 7px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 9px 3px var(--c); animation: xdBlink 2.6s ease-in-out infinite; }
+.xd-low { top: 14px; }
+@keyframes xdBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.xd-star { color: #fff6c9; text-shadow: 0 0 6px #ffd866; animation: xdTwinkle 4s ease-in-out infinite; } .xd-star.gold { color: #ffd45c; }
+@keyframes xdTwinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+.xd-flake { left: -24px; color: #eef8ff; text-shadow: 0 0 5px #9fd0ff; animation: xdCross linear infinite; }
+@keyframes xdCross { from { transform: translate(0, 0) rotate(0); } to { transform: translate(115cqw, 26px) rotate(220deg); } }
+.xd-mote { width: 5px; height: 5px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 8px 3px rgba(255,216,128,.75); animation: xdMote 6s ease-in-out infinite; }
+@keyframes xdMote { 0%, 100% { opacity: .15; transform: translateY(6px); } 50% { opacity: .95; transform: translateY(-10px); } }
+.xd-garland { position: absolute; left: 0; right: 0; top: 0; height: 24px; background: radial-gradient(circle at 50% 0, #3f8a5c 0 9px, #1f5138 10px 14px, transparent 15px) 0 0 / 22px 24px repeat-x; }
+.xd-garland.gold { background: radial-gradient(circle at 50% 0, #ffe9a8 0 5px, #c9973f 6px 9px, #1f5138 10px 15px, transparent 16px) 0 0 / 24px 24px repeat-x; }
+.xd-bell { top: 0; width: 2px; background: #d8ab4e; transform-origin: top center; animation: xdSwing 3.4s ease-in-out infinite; }
+.xd-bell::after { content: ''; position: absolute; left: -8px; bottom: -15px; width: 18px; height: 17px; border-radius: 9px 9px 2px 2px; background: linear-gradient(90deg, #ffe9a8, #c9973f); box-shadow: 0 3px 0 -1px #9a6a12; }
+@keyframes xdSwing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.xd-sleigh { top: 14%; left: 0; width: 120px; animation: xdSleigh 18s linear infinite; }
+.xd-sleigh svg { width: 120px; height: 30px; transform: scaleX(-1); filter: drop-shadow(0 0 5px rgba(255,220,140,.8)); }
+@keyframes xdSleigh { from { transform: translate(-130px, 12px); } to { transform: translate(105cqw, -6px); } }
+.shp-deco .xd-sleigh, .xd-sample .xd-sleigh { width: 70px; } .shp-deco .xd-sleigh svg, .xd-sample .xd-sleigh svg { width: 70px; height: 18px; }
+.lk-card.natalino { border: 3px double #e3b866; background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 10px, transparent 10px 20px), linear-gradient(135deg, #173d2d, #7c1531); color: #fff6ee; }
+.lk-card.natalino .muted { color: #f1ddc4; }
+.nm-natal > span { background: linear-gradient(90deg, #d92b45, #e8a93c 45%, #2f8a5c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nm-natal::before { content: '❄ '; color: #7fbbe8; font-size: .7em; } .nm-natal::after { content: ' ✦'; color: #e3b866; font-size: .7em; }
+.pe-av { width: 48px; height: 48px; border-radius: 50%; }
+@media (max-width: 420px) { .lk-cover .xd-snow:nth-child(n+17), .lk-cover .xd-mote:nth-child(n+13) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .xd i, .xd i::after { animation: none !important; } .xd-snow { top: var(--y); } .xd-flake { left: var(--x); } .xd-sleigh { transform: translate(40%, 0); } }
+body.reduce-motion .xd i { animation: none !important; } body.reduce-motion .xd-snow { top: var(--y); } body.reduce-motion .xd-flake { left: var(--x); }
 </style>
 </head>
 <body>
@@ -1810,7 +1849,7 @@ HxM.Shop = (function () {
     let h = '';
     try {
       const k = i.keys[0];
-      if (['cover', 'frame', 'sticker', 'theme', 'bg', 'card', 'name', 'album'].indexOf(i.kind) >= 0) h = HxM.Look.preview(i.kind, i.keys);
+      if (['cover', 'frame', 'sticker', 'theme', 'bg', 'card', 'name', 'album', 'deco', 'avatar'].indexOf(i.kind) >= 0) h = HxM.Look.preview(i.kind, i.keys);
       else if (i.kind === 'at') h = HxM.Atelie.preview(k);
       else if (i.kind === 'dress') h = HxM.Natal.dressImg(k);
       else if (i.kind === 'fl') h = HxM.FloraArt.preview(k);
@@ -1824,7 +1863,7 @@ HxM.Shop = (function () {
   const PLACE = { cover: 'profile', frame: 'profile', sticker: 'profile', theme: 'profile', bg: 'profile', card: 'profile', name: 'profile', album: 'profile', at: 'atelie', fl: 'flora', gc: 'gochi', sky: 'sky', rd: 'books', apron: 'gastro' };
   const HOW = { profile: 'Fica em Meu Perfil › Personalizar.', atelie: 'Aparece nas ferramentas do Ateliê.', flora: 'Aparece na bancada da Floricultura.', gochi: 'O Gochi é dos dois: o que um veste, o outro também vê.', sky: 'Muda só a sua visão do céu.', books: 'Fica em “Aa” dentro da leitura.', gastro: 'Vale na sua Cozinha.' };
   const add = function (list) { list.forEach(function (a) { const i = { sku: a[0], cat: a[1], kind: a[2], keys: a[3].split(','), name: a[4], price: a[5], desc: a[6] }; ITEMS.push(i); bySku[i.sku] = i; i.keys.forEach(function (k) { byKey[i.kind + '/' + k] = i; }); }); };
-  PLACE.dress = 'atelie';
+  PLACE.dress = 'atelie'; PLACE.deco = 'profile'; PLACE.avatar = 'profile';
   return { add: add, byKey: function (kind, key) { return byKey[kind + '/' + key]; }, CATS: CATS, ITEMS: ITEMS, item: function (s) { return bySku[s]; }, owns: owns, locked: locked, lockedItem: function (kind, key) { return locked(kind, key) ? byKey[kind + '/' + key] : null; }, equipped: equipped, equip: equip, canEquip: canEquip, isOn: isOn, preview: preview, place: function (i) { return PLACE[i.kind]; }, how: function (i) { return HOW[PLACE[i.kind]]; } };
 })();
 </script>
@@ -3166,6 +3205,103 @@ HxM.FloraData = (function () {
     spr: ['....Y....', '...YWY...', '...YWY...', 'YYYWWWYYY', '.YWWWWWO.', '..YWWWO..', '..YWOWO..', '.YO...OO.', '....O....'] },
     { id: 'bengala', n: 'Bengala', kind: 'd', colors: [], center: { k: '#2E2129', m: '#241821', n: '#5A4350' }, fixed: { R: '#C8243C', W: '#FFF6EE' },
     spr: ['..RWW..', '.WR.RR.', '.W...W.', '.....W.', '....RR.', '....WW.', '....RR.', '....WW.', '....RR.', '....WW.'] });
+  /* ================= Christmas Garden · parte 2 ================= */
+  Object.assign(COLORS, { carmim: { n: 'Carmim', p: '#B3123F', q: '#7E0A2A', r: '#DC3F64' }, pinho: { n: 'Pinho', p: '#2F6B4C', q: '#1F4A35', r: '#4E8E6B' },
+    gelo: { n: 'Azul-gelo', p: '#CFE6F7', q: '#93B8D8', r: '#F2FAFF' }, ouro: { n: 'Ouro', p: '#E8C16A', q: '#B08A35', r: '#FBE6A8' } });
+  const xc = { k: '#E9B93C', m: '#B98A22', n: '#F6D872' };
+  FLOWERS.push.apply(FLOWERS, [
+    { id: 'amarilis', n: 'Amarílis', colors: ['carmim', 'vermelho', 'branco', 'coral', 'rosa'],
+      spr: ['.....rr......', '....rpppq....', '....rppqq....', 'rr..rppq..pp.', 'rpppqrpqrppqq', '.rpppppppppq.', '..qppnknppq..', '....rpnpq....', '...rppqppq...', '..rppq.rppq..', '.rppq...rpqq.', '.qq......qq..'] },
+    { id: 'heleboro', n: 'Rosa-de-natal', colors: ['branco', 'creme', 'rosa', 'salvia', 'gelo'],
+      spr: ['...rrr.rrr...', '..rpppqpppq..', '..rppppppqq..', '.rrqppnppqpp.', 'rpppqnknqpppq', 'rppppnnnppppq', '.qqqppnppqqq.', '...rppqppq...', '..rpppqpppq..', '..rppq.qppq..', '...qq...qq...'] },
+    { id: 'camelia', n: 'Camélia de inverno', colors: ['vermelho', 'carmim', 'branco', 'rosa'],
+      spr: ['...rrrrr...', '.rrpppppqq.', '.rppqqqppq.', 'rppqrrrqppq', 'rpqrpnpqrpq', 'rpqrnknqrpq', 'rpqrpnpqrpq', 'rppqrrqqppq', '.rppqqqppq.', '.qqpppppqq.', '...qqqqq...'] },
+    { id: 'cravo', n: 'Cravo natalino', colors: ['vermelho', 'branco', 'carmim', 'rosa'],
+      spr: ['.r.r.r.r.', 'rprpqprpq', '.pqprpqp.', 'rprpqprpq', 'qppqpqppq', '.qpppppq.', '..qqqqq..', '...GGG...', '....G....'] }
+  ].map(function (f) { f.kind = 'f'; f.stem = '#4F7A4A'; f.leaf = true; f.center = xc; return f; }));
+  FOLIAGE.push.apply(FOLIAGE, [
+    { id: 'pinheiro', n: 'Ramo de pinheiro', colors: ['pinho', 'verdeEscuro', 'azulEuca'],
+      spr: ['......r......', '...p..p..p...', '....p.p.p....', 'pp...ppp...pp', '..pp.pGp.pp..', '....qpGpq....', 'pp...pGp...pp', '..ppppGpppp..', '....qpGpq....', 'p....pGp....p', '.pppppGppppp.', '...qq.G.qq...', '......G......'] },
+    { id: 'eucaprata', n: 'Eucalipto prateado', colors: ['gelo', 'azulEuca', 'salvia'],
+      spr: ['.....rp....', '....rppq...', '.rp..qq....', 'rppq.G..rp.', '.qq..G.rppq', '...rpG..qq.', '..rppGq....', '...qqGrpq..', '.rp..Grppq.', 'rppq.G.qq..', '.qqqpG.....', '.....G.....'] },
+    { id: 'algodao', n: 'Ramo de algodão', colors: ['branco'], fixed: { B: '#8A5530' },
+      spr: ['..rr.......', '.rppq..rr..', '.pppq.rppq.', '..qqB.pppq.', '....B..qqB.', '.rr..B..B..', 'rppq.B.B...', 'pppq..BB...', '.qqBBBB....', '......B....', '......B....'] },
+    { id: 'frutinhas', n: 'Ramo de frutinhas', colors: ['vermelho', 'carmim', 'ouro', 'gelo'], fixed: { B: '#6B4630' },
+      spr: ['.rp...rp...', '.pq.B.pq...', '..B.B..B...', 'rp.BB.B.rp.', 'pqB.B.B.pq.', '...BBBBB...', '.rp.BBB....', '.pqB.B.rp..', '....BB.pq..', '.....BBB...', '.....B.....'] },
+    { id: 'pinheirinho', n: 'Pinheirinho decorado', colors: ['pinho', 'verdeEscuro', 'gelo'], fixed: { Y: '#F6D872', R: '#D92B45', B: '#8A5530', W: '#FFF6E8' },
+      spr: ['......Y......', '.....YYY.....', '......p......', '.....rpq.....', '....rRppq....', '...rppppYq...', '.....rpq.....', '....rpWpq....', '...rYpppRq...', '..rppppppqq..', '....rppRq....', '..rWpppppYq..', '.rpppYppWpqq.', 'qqqqqqqqqqqqq', '.....BBB.....'] },
+    { id: 'arranjogala', n: 'Arranjo de Gala', colors: ['carmim', 'branco'], fixed: { G: '#2F6B4C', H: '#1F4A35', Y: '#F6D872', O: '#C99A2E', W: '#FFF6C9' },
+      spr: ['..........W..........', '...Y.....WYW.....Y...', '..YOY.....W.....YOY..', '...O..G..rpq..G..O...', '....G.GG.rpq.GG.G....', '.W..GGrppqrpqrpGG..W.', 'WYW.HrpppqqrpppqH.WYW', '.W.GHqpppYkYppqHHG.W.', '..GGGHqqrYYpqqHGGGG..', '.OYGGGHrpqrpqHGGGYO..', 'O..HHrpppqHrpppqHH..O', '.....qpqqHHHqqpq.....', '...GG.H.OYYYO.H.GG...', '..G....Y.....Y....G..'] },
+    { id: 'arranjoneve', n: 'Arranjo de Neve', colors: ['gelo', 'branco'], fixed: { G: '#8FB0A5', H: '#628A7D', Y: '#E8C16A', W: '#FFFFFF', S: '#C9D4E8' },
+      spr: ['....S.........S....', '...SWS...Y...SWS...', '....S...YWY...S....', '..G......Y......G..', '...GG.rpq.rpq.GG...', '.Y..GrpppqrpppqG..Y', 'YWY.HqpWpqqpWpqH.YW', '.Y.GHHqqqrpqqqHHG.Y', '..GGGHHrpppqHHGGG..', '.WGGG.HqpWpqH.GGGW.', 'WSW.....qqq.....WSW', '.W..Y.........Y..W.'] }
+  ].map(function (f) { f.kind = 'g'; f.center = xc; f.leaf = false; f.stem = '#4F6B3A'; return f; }));
+  ORNAMENTS.push.apply(ORNAMENTS, [
+    { id: 'pinha', n: 'Pinha', colors: [], fixed: { M: '#8A5530', m: '#5C381F', T: '#C99F7E', W: '#FFF6E8' }, spr: ['...m...', '..MTM..', '.TmMmT.', 'MmTMTmM', 'mTmMmTm', '.MmTmM.', '..mMm..', '...m...'] },
+    { id: 'bolanatal', n: 'Bola de Natal', colors: ['vermelho', 'ouro', 'azul', 'pinho', 'gelo', 'rosa'], fixed: { O: '#C99A2E', W: '#FFFFFF' }, spr: ['....O....', '...OOO...', '..rrppp..', '.rWrpppq.', 'rWrppppqq', 'rrpppppqq', 'ppppppqqq', '.pppqqqq.', '..qqqqq..'] },
+    { id: 'sininho', n: 'Sininho', colors: [], fixed: { Y: '#F6D872', O: '#C99A2E', R: '#C8243C', W: '#FFF6C9' }, spr: ['.RR.RR.', '..RRR..', '..YYY..', '.YWYYO.', '.YWYYO.', 'YWYYYYO', 'OOOOOOO', '...O...'] },
+    { id: 'lacofita', n: 'Laço de fita', colors: ['vermelho', 'ouro', 'pinho', 'branco', 'rosa', 'gelo'], spr: ['rpp...ppq', 'rpppqrppq', 'rp.pqp.pq', '.qppqppq.', '...rqp...', '..rq.pq..', '.rq...pq.', '.q.....q.'] },
+    { id: 'vela', n: 'Vela acesa', colors: ['vermelho', 'branco', 'ouro', 'pinho'], fixed: { Y: '#F6D872', O: '#E9963C', k: '#2E2129', G: '#2F6B4C' }, spr: ['...O...', '..OYO..', '..OYO..', '...k...', '..rpq..', '..rpq..', '..rpq..', '..rpq..', '..rpq..', 'GGrpqGG', '.GGGGG.'] },
+    { id: 'luzinhas', n: 'Cordão de luzes', colors: [], fixed: { g: '#2C4A3A', R: '#FF5A6E', Y: '#FFD866', B: '#6FD8FF', V: '#7CE38B' }, spr: ['g.............g', '.g...........g.', '.Rgg.......ggV.', '...Ygg...ggB...', '.....BggggY....', '.......RV......'] },
+    { id: 'bonequinho', n: 'Bonequinho de neve', colors: [], fixed: { W: '#FFFFFF', S: '#C9D4E8', k: '#2E2129', O: '#E9963C', R: '#C8243C' }, spr: ['..kkk..', '..kkk..', '.kkkkk.', '..WWW..', '.WkWkS.', '.WWOOS.', '.RRRRR.', '.WWkWR.', 'WWWWWSS', 'WWWkWWS', '.SSSSS.'] },
+    { id: 'presentinho', n: 'Presentinho', colors: ['vermelho', 'pinho', 'ouro', 'azul', 'rosa'], fixed: { Y: '#F6D872', O: '#C99A2E' }, spr: ['.Y.....Y.', '.YY.Y.YY.', '..YYOYY..', 'rrrrYqqqq', 'rppqYOpqq', 'ppppYOppq', 'YYYYYOOOO', 'ppppYOppq', 'pppqYOqqq'] },
+    { id: 'estrelaouro', n: 'Estrela imperial', colors: [], fixed: { Y: '#F6D872', W: '#FFFFFF', O: '#C99A2E' }, spr: ['.....W.....', '....YWY....', '....YWY....', 'YYYYYWYYYYY', '.OYWWWWWYO.', '..OYWWWYO..', '..YYWYWYY..', '.YYO.W.OYY.', 'YO...O...OY'] },
+    { id: 'lacoimperial', n: 'Laço imperial', colors: [], fixed: { R: '#B3123F', D: '#7E0A2A', Y: '#F6D872', O: '#C99A2E', W: '#FFF6E8' }, spr: ['YYY.......YYY', 'YRRRY...YRRRY', 'YRWRRYYYRRRRY', 'YRRRRYWYRRRRY', 'YDDRRYYYRRDDY', 'YYYYY.O.YYYYY', '....YRYRY....', '...YRY.YRY...', '...YY...YY...'] }
+  ].map(function (o) { o.kind = 'd'; o.center = { k: '#2E2129', m: '#241821', n: '#5A4350' }; return o; }));
+
+  const xpot = function (id, n, def, rows, fixed, extra) {
+    POTS.push({ id: id, n: n, def: def, noPattern: true, fixed: fixed, build: function () {
+      return pot(rows, 25, function (g, W, r, c) {
+        extra(g, W, c, function (x, y, ch) { if (g[y] && g[y][x] !== undefined && g[y][x] !== '.' && g[y][x] !== 'd') g[y][x] = ch; });
+      });
+    } });
+  };
+  const XB = [{ n: 1, w0: 23, w1: 23, kind: 'open' }, { n: 2, w0: 25, w1: 25, kind: 'rim' }, { n: 13, w0: 23, w1: 17, kind: 'body', ease: 'smooth' }, { n: 2, w0: 13, w1: 13, kind: 'foot' }];
+  const XQ = [{ n: 1, w0: 23, w1: 23, kind: 'open' }, { n: 2, w0: 25, w1: 25, kind: 'rim' }, { n: 14, w0: 23, w1: 23, kind: 'body' }, { n: 1, w0: 23, w1: 23, kind: 'foot' }];
+  const paintAll = function (g, W, set, f) { for (let y = 3; y < g.length - 1; y++) for (let x = 0; x < W; x++) set(x, y, f(x, y)); };
+  xpot('vnoel', 'Papai Noel', 'vermelho', XB, { R: '#B3123F', D: '#7E0A2A', K: '#2E2129', W: '#FFF6E8', Y: '#F6D872', S: '#F2C9A8', P: '#E8909A' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { return y < 5 ? 'W' : y < 9 ? (y === 5 ? 'R' : 'S') : y < 13 ? 'W' : (y === 14 || y === 15) ? 'K' : 'R'; });
+    [[c - 3, 7], [c + 3, 7]].forEach(function (p) { set(p[0], p[1], 'K'); set(p[0], p[1] - 1, 'W'); }); set(c, 8, 'P'); set(c - 1, 9, 'P'); set(c + 1, 9, 'P'); for (let x = c - 2; x <= c + 2; x++) set(x, 11, 'S'); for (let x = c - 2; x <= c + 2; x++) { set(x, 14, 'Y'); set(x, 15, 'Y'); } set(c, 14, 'K'); set(c, 15, 'K');
+  });
+  xpot('vboneco', 'Boneco de neve', 'branco', XB, { W: '#FFFFFF', S: '#C9D4E8', K: '#2E2129', O: '#E9963C', R: '#C8243C', G: '#2F6B4C' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { return y < 5 ? (x % 3 ? 'K' : 'K') : x > c + 7 ? 'S' : 'W'; });
+    [[-4, 7], [-3, 7], [-4, 8], [-3, 8], [3, 7], [4, 7], [3, 8], [4, 8]].forEach(function (p) { set(c + p[0], p[1], 'K'); });
+    [[0, 9], [1, 9], [0, 10], [1, 10], [2, 10], [3, 10]].forEach(function (p) { set(c + p[0], p[1], 'O'); });
+    for (let x = 0; x < W; x++) { set(x, 12, x % 4 < 2 ? 'R' : 'G'); set(x, 13, x % 4 < 2 ? 'G' : 'R'); } set(c, 15, 'K'); set(c, 17, 'K');
+  });
+  xpot('vrena', 'Rena', 'madeira', XB, { M: '#A06A42', m: '#6E4527', T: '#E3BE95', K: '#2E2129', R: '#D92B45', W: '#FFF6E8' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { return x > c + 7 || x < c - 8 ? 'm' : 'M'; });
+    [-1, 1].forEach(function (d) { [[7, 4], [7, 5], [6, 6], [6, 3], [8, 3], [9, 4], [5, 7]].forEach(function (p) { set(c + d * p[0], p[1], 'T'); }); set(c + d * 3, 8, 'K'); set(c + d * 4, 8, 'K'); set(c + d * 3, 9, 'K'); set(c + d * 4, 9, 'W'); });
+    for (let y = 11; y <= 16; y++) for (let x = c - 4; x <= c + 4; x++) if (Math.abs(x - c) + Math.abs(y - 13) < 7) set(x, y, 'T');
+    for (let y = 11; y <= 13; y++) for (let x = c - 1; x <= c + 1; x++) set(x, y, 'R'); set(c - 1, 11, 'W'); set(c, 15, 'K'); set(c - 1, 14, 'K'); set(c + 1, 14, 'K');
+  });
+  xpot('vpresente', 'Caixa de presente', 'vermelho', XQ, { R: '#B3123F', D: '#8E0F2B', Y: '#F6D872', O: '#C99A2E', W: '#FFF6E8' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { return Math.abs(x - c) < 3 ? (x === c + 2 ? 'O' : 'Y') : y < 5 ? 'D' : (x % 6 === 2 && y % 5 === 2) ? 'W' : 'R'; });
+    for (let x = 0; x < W; x++) set(x, 5, 'O');
+    [[-5, 7], [-4, 7], [-3, 8], [-6, 8], [-6, 9], [-5, 10], [-4, 10], [-3, 9], [5, 7], [4, 7], [3, 8], [6, 8], [6, 9], [5, 10], [4, 10], [3, 9]].forEach(function (p) { set(c + p[0], p[1], 'Y'); });
+  });
+  xpot('vcesta', 'Cachepô de vime', 'madeira', XB, { M: '#B98552', m: '#8A5F36', T: '#DDB482', R: '#B3123F', D: '#7E0A2A', G: '#2F6B4C' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { return ((x >> 1) + (y >> 1)) % 2 ? (y % 2 ? 'M' : 'T') : (x % 2 ? 'm' : 'M'); });
+    for (let x = 0; x < W; x++) { set(x, 5, x % 4 < 2 ? 'R' : 'G'); set(x, 6, x % 4 < 2 ? 'R' : 'G'); }
+    [[-2, 4], [-3, 4], [-3, 5], [2, 4], [3, 4], [3, 5], [0, 5], [0, 6], [-1, 7], [1, 7], [-2, 8], [2, 8], [-2, 9], [2, 9]].forEach(function (p) { set(c + p[0], p[1], p[1] > 6 ? 'D' : 'R'); });
+  });
+  xpot('vtreno', 'Suporte trenó', 'vermelho', [{ n: 1, w0: 23, w1: 23, kind: 'open' }, { n: 2, w0: 25, w1: 25, kind: 'rim' }, { n: 9, w0: 25, w1: 19, kind: 'body', ease: 'smooth' }, { n: 3, w0: 5, w1: 5, kind: 'body' }, { n: 2, w0: 25, w1: 25, kind: 'foot' }], { R: '#B3123F', D: '#7E0A2A', Y: '#F6D872', O: '#C99A2E' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { return y >= 12 ? (y >= 15 ? 'O' : 'Y') : (y === 5 || y === 10) ? 'Y' : y > 8 ? 'D' : 'R'; });
+  });
+  xpot('vfitas', 'Laços e estrelas', 'pinho', XB, { G: '#2F6B4C', H: '#1F4A35', R: '#D92B45', Y: '#F6D872', W: '#FFF6C9' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { return x > c + 6 ? 'H' : 'G'; });
+    for (let x = 0; x < W; x++) set(x, 7, 'R');
+    [[-3, 6], [-2, 6], [-3, 8], [-2, 8], [-1, 7], [1, 7], [2, 6], [3, 6], [2, 8], [3, 8], [-1, 9], [-2, 10], [1, 9], [2, 10]].forEach(function (p) { set(c + p[0], p[1], 'R'); }); set(c, 7, 'Y');
+    [[-7, 12], [7, 12], [0, 14]].forEach(function (p) { [[0, -1], [-1, 0], [0, 0], [1, 0], [0, 1]].forEach(function (o) { set(c + p[0] + o[0], p[1] + o[1], o[0] || o[1] ? 'Y' : 'W'); }); });
+  });
+  xpot('vglobo', 'Globo de neve', 'gelo', [{ n: 1, w0: 13, w1: 13, kind: 'open' }, { n: 1, w0: 15, w1: 15, kind: 'rim' }, { n: 5, w0: 17, w1: 25, kind: 'body', ease: 'smooth' }, { n: 7, w0: 25, w1: 17, kind: 'body', ease: 'smooth' }, { n: 4, w0: 19, w1: 23, kind: 'foot' }], { C: '#BFE0F7', L: '#EAF7FF', B: '#8FBBDD', W: '#FFFFFF', G: '#2F6B4C', M: '#8A5530', Y: '#F6D872', O: '#B08A35', R: '#B3123F' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { if (y >= 14) return y === 14 ? 'Y' : y === 16 ? 'R' : 'O'; if (y >= 12) return 'W'; if ((x * 7 + y * 5) % 17 === 0) return 'W'; return x < c - 7 ? 'L' : x > c + 7 ? 'B' : 'C'; });
+    [[0, 5, 'Y'], [0, 6, 'G'], [-1, 7, 'G'], [0, 7, 'G'], [1, 7, 'G'], [-2, 8, 'G'], [-1, 8, 'G'], [0, 8, 'G'], [1, 8, 'G'], [2, 8, 'G'], [-1, 9, 'G'], [0, 9, 'G'], [1, 9, 'G'], [-3, 10, 'G'], [-2, 10, 'G'], [-1, 10, 'G'], [0, 10, 'G'], [1, 10, 'G'], [2, 10, 'G'], [3, 10, 'G'], [0, 11, 'M']].forEach(function (p) { set(c + p[0], p[1], p[2]); });
+  });
+  xpot('vimperial', 'Urna imperial', 'ouro', [{ n: 1, w0: 19, w1: 19, kind: 'open' }, { n: 2, w0: 25, w1: 25, kind: 'rim' }, { n: 8, w0: 21, w1: 23, kind: 'body', ease: 'bulge' }, { n: 5, w0: 19, w1: 9, kind: 'body', ease: 'smooth' }, { n: 3, w0: 11, w1: 19, kind: 'foot' }], { Y: '#F6D872', O: '#B08A35', L: '#FFF0B8', R: '#B3123F', D: '#7E0A2A', W: '#FFFFFF' }, function (g, W, c, set) {
+    paintAll(g, W, set, function (x, y) { if (y >= 7 && y <= 10) return x % 4 === 0 ? 'D' : 'R'; return x < c - 6 ? 'L' : x > c + 6 ? 'O' : 'Y'; });
+    for (let x = 0; x < W; x++) { set(x, 6, x % 2 ? 'W' : 'Y'); set(x, 11, x % 2 ? 'W' : 'Y'); }
+    [[0, 7], [-1, 8], [0, 8], [1, 8], [0, 9], [-6, 8], [6, 8]].forEach(function (p) { set(c + p[0], p[1], 'L'); }); set(c, 8, 'W');
+  });
   /* ---------- Cenário ---------- */
   const STAGE = { w: 64, h: 72, potBottom: 68, cx: 32 };
 
@@ -3973,13 +4109,62 @@ HxM.views.gochi = (function () {
   Object.assign(PAL, { N: '#FFF6EE', M: '#8A5530' });
   HATS.noel = ['.......oooo..', '.....ooRRRRo.', '...ooRRRRRNNo', '..oRRRRRRoNNo', '.oRRRRRRRRo..', 'oRRRRRRRRRRo.', 'oNNNNNNNNNNNo', '.oooooooooo..'];
   HATS.rena = ['M.M.......M.M', 'MMM.......MMM', '.MM.......MM.', '..MM.....MM..', '...M.....M...', '...MM...MM...'];
+  HATS.mamae = HATS.noel.slice(0, 6).concat(['oNNNNooNNNNNo', 'oNNNoMMoNNNNo', '.ooooMMooooo.']);
+  Object.assign(HAT_AT, { mamae: [9, -13] });
   Object.assign(HAT_AT, { noel: [9, -12], rena: [9, -10] });
+  /* ----- Christmas Wardrobe do Gochi · parte 2 (só aparência) ----- */
+  Object.assign(PAL, { A: '#2F6B4C', D: '#A8172F', T: '#C99F7E', B: '#7FA3D6', C: '#2E2129', Z: '#F6D872', O: '#E9963C',
+    'á': '#FF6B7D', 'é': '#B3243F', 'í': '#FFC2CB', 'ó': '#E4475E',  'à': '#6FCF8E', 'è': '#2F7A52', 'ì': '#C4F2D4', 'ò': '#43A96B',
+    'â': '#F4F8FF', 'ê': '#B9C8E6', 'î': '#FFFFFF', 'ô': '#DCE8FA',  'ã': '#CDEBFF', 'ẽ': '#7FB4DC', 'ĩ': '#EFF9FF', 'õ': '#A6D8FA',
+    'ä': '#5B6BC8', 'ë': '#2F3A80', 'ï': '#A9B4F2', 'ö': '#4554AE',  'å': '#FFD873', 'ů': '#B9862A', 'ǐ': '#FFF3C4', 'ǒ': '#F2B93F',
+    'ā': '#FFB7DA', 'ē': '#8C6FD6', 'ī': '#FFF0FA', 'ō': '#9BE7F0' });
+  const sk = function (s) { return { b: s[0], s: s[1], l: s[2], h: s[3] }; };
+  Object.assign(SKINS, { rubi: sk('áéíó'), pinho: sk('àèìò'), neve: sk('âêîô'), gelo: sk('ãẽĩõ'), noite: sk('äëïö'), ourogala: sk('åůǐǒ'), auroraboreal: sk('āēīō') });
+  Object.assign(HATS, {
+    la: ['.....oNNo.....', '.....oNNo.....', '....oAAAAo....', '...oAAAAAAo...', '..oAANAANAAo..', '.oAAAAAAAAAAo.', 'oNNNNNNNNNNNNo'],
+    elfo: ['..........oZo.', '........ooAo..', '......ooAAAo..', '....ooAAAAAo..', '..ooAAAAAAAo..', '.oAAAAAAAAAAo.', 'oRRRRRRRRRRRRo'],
+    cartola: ['...oooooo...', '...oCCCCo...', '...oCCCCo...', '...oRRRRo...', '...oCCCCo...', 'ooooooooooo.'],
+    estrela: ['.....oo.....', '....oZZo....', 'ooooZZZZoooo', 'oZZZZwZZZZZo', '.ooZZZZZZoo.', '..oZZooZZo..'],
+    azevinho: ['.oo......oo.', 'oAAo.oo.oAAo', 'oAAAoRRoAAAo', '.oAAoRRoAAo.', '..oooooooo..']
+  });
+  Object.assign(HAT_AT, { la: [8, -13], elfo: [8, -13], cartola: [9, -13], estrela: [9, -13], azevinho: [9, -11] });
+  /* roupas: 16 colunas (x 7–22), a partir da linha do pescoço */
+  const FITS = {
+    sueter: { rows: ['...oNNNNNNNNo...', '..oRRRRRRRRRRo..', '..oRNRRNNRRNRo..', '..oNNNNNNNNNNo..', '..oRNRRNNRRNRo..', '...oRRRRRRRRo...', '...oNNNNNNNNo...'] },
+    rena: { rows: ['...oMMMMMMMMo...', '..oMMMTTTTMMMo..', '..oMMTTTTTTMMo..', '..oRRRRZZRRRRo..', '..oMMTTTTTTMMo..', '...oMMTTTTMMo...', '...oMMMMMMMMo...'], hat: 'rena', nose: 'R' },
+    boneco: { rows: ['...oRRARRARRo...', '..oNNNNCCNNNRRo.', '..oNNNNNNNNNRAo.', '.oNNNNNCCNNNNRo.', '.oNNNNNNNNNNNNo.', '.oNNNNNCCNNNNNo.', '..oNNNNNNNNNNo..'], hat: 'cartola', nose: 'O' },
+    arvore: { rows: ['.....oAAAAo.....', '....oAAZZAAo....', '...oAAAAAARAo...', '..oABAAZAAAAAo..', '...oAAAAAAAAo...', '..oAAZAARAABAo..', '.oAAAAAAAAAAAAo.', '......oMMo......'], hat: 'estrela' },
+    presente: { rows: ['...oZZZZZZZZo...', '.oRRRRRZZRRRRRo.', '.oRNRRRZZRRRNRo.', '.oZZZZZZZZZZZZo.', '.oRRRRRZZRRRRRo.', '.oRNRRRZZRRRNRo.', '.oDDDDDZZDDDDDo.'], hat: 'laco' },
+    mamae: { rows: ['...oNNNNNNNNo...', '..oRRRZNNZRRRo..', '..oDRRRZZRRRDo..', '..oCCCCZZCCCCo..', '.oRRRRRNNRRRRRo.', 'oRRDRRRNNRRRDRRo', 'oRDRRZRNNRZRRDRo', 'oNNNNNNNNNNNNNNo', '.oNoNNoNNoNNoNo.'], hat: 'mamae' },
+    duende: { rows: ['...oRoRoRoRoo...', '..oAAAAZZAAAAo..', '..oAAAAAAAAAAo..', '..oCCCCZZCCCCo..', '.oAAAARRRRAAAAo.', '.oAoAoAoAoAoAoo.', '...oNNo..oRRo...', '...oRRo..oNNo...'], hat: 'elfo' }
+  };
+  const NECKS = {
+    cachecol: ['...oRRRRRRRRo...', '...oNRRNRRNRo...', '....oooooRRo....', '.........oNNo...', '.........oRRo...', '.........oNoNo..'],
+    cachecolverde: ['...oAAAAAAAAo...', '...oZAAZAAZAo...', '....oooooAAo....', '.........oZZo...', '.........oAAo...', '.........oZoZo..'],
+    gravata: ['................', '....oRo..oRo....', '....oRRooRRo....', '....oRoZZoRo....', '.....o.oo.o.....'],
+    sino: ['....oRRRRRRo....', '.......ZZ.......', '......oZZo......', '.....oZwZZo.....', '.....oooooo.....']
+  };
+  const WINGS = {
+    neve: { c: ['B', 'N'], rows: ['.o.......', 'oNo......', 'oNNoo....', 'oNBNNo...', '.oNBNNo..', '.oNNBNNo.', '..oNNBNNo', '...oNNNo.', '....oooo.'] },
+    ouro: { c: ['O', 'Z'], rows: ['oo.......', 'oZZoo....', 'oZwZZoo..', '.oZOZZZo.', 'oZZZOZZZo', '.oooZZOZZ', '..oZZZZo.', '...oZZo..', '....oo...'] }
+  };
+  function dressUp(g, cos, hcy) {
+    const off = hcy - 23; if (off > 4) return;                     // dormindo encolhido: sem roupa de corpo
+    const dy = Math.min(off, 0), put = function (x, y, c) { if (g[y] && x >= 0 && x < GW) g[y][x] = c; };
+    const layer = function (rows) { rows.forEach(function (row, j) { for (let i = 0; i < row.length; i++) if (row[i] !== '.') put(7 + i, 31 + dy + j, row[i]); }); };
+    const w = WINGS[cos.back];
+    if (w) w.rows.forEach(function (row, j) { for (let i = 0; i < row.length; i++) { const c = row[i], y = 28 + dy + j; if (c === '.' || !g[y]) continue; if (!g[y][i + 1]) g[y][i + 1] = c; if (!g[y][28 - i]) g[y][28 - i] = c; } });
+    const fit = FITS[cos.fit];
+    if (fit) { layer(fit.rows); if (fit.nose) { put(14, hcy + 5, fit.nose); put(15, hcy + 5, fit.nose); } }
+    if (NECKS[cos.neck]) layer(NECKS[cos.neck]);
+  }
   const cosNow = function () { const g = S.data && S.data.gochi && S.data.gochi[0]; const c = g && g.state && g.state.cos || {}; return HxM.Natal ? HxM.Natal.filterCos(c) : c; };
   function wear(g, cos, hcy) {
     const m = SKINS[cos.skin];
     if (m) for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) { if (m[g[y][x]]) g[y][x] = m[g[y][x]]; }
-    const hat = HATS[cos.hat];
-    if (hat) { const at = HAT_AT[cos.hat]; hat.forEach(function (row, j) { for (let i = 0; i < row.length; i++) { const c = row[i], y = hcy + at[1] + j; if (c !== '.' && g[y]) g[y][at[0] + i] = c; } }); }
+    dressUp(g, cos, hcy);
+    const hk = cos.hat || (FITS[cos.fit] && FITS[cos.fit].hat), hat = HATS[hk];
+    if (hat) { const at = HAT_AT[hk]; hat.forEach(function (row, j) { for (let i = 0; i < row.length; i++) { const c = row[i], y = hcy + at[1] + j; if (c !== '.' && g[y]) g[y][at[0] + i] = c; } }); }
   }
   function sceneDeco(kind, w, top, ground, t) {
     if (kind === 'lanternas') {
@@ -3990,6 +4175,14 @@ HxM.views.gochi = (function () {
       const cs = ['#FF5A6E', '#FFD866', '#6FD8FF', '#7CE38B'];
       for (let x = 0; x < w; x += 6) { const y = top + Math.round(Math.abs(Math.sin(x / 22 * Math.PI)) * 6); R(x, y, 6, 1, '#2C4A3A'); R(x + 2, y + 1, 2, 3, ((t >> 3) + x) % 7 ? cs[(x / 6) % 4] : '#FFFFFF'); }
       for (let i = 0; i < 26; i++) R((i * 37 + (t >> 2)) % w, top + (i * 19 + (t >> 1)) % Math.max(1, ground - top), 1, 1, '#EAF4FF');
+    } else if (kind === 'vila') {
+      for (let i = 0; i < 4; i++) { const x = 2 + i * Math.round((w - 18) / 3), h = 9 + (i % 2) * 4, y = ground - h - 12, c = ['#7A2442', '#2F6B4C', '#A06A42', '#3F4F8A'][i];
+        R(x, y, 14, h, c); for (let j = 0; j < 6; j++) R(x - 1 + j + 1, y - j - 1, 14 - j * 2, 1, '#F2F6FF'); R(x + 2, y + 3, 3, 3, '#FFD866'); R(x + 9, y + 3, 3, 3, ((t >> 4) + i) % 3 ? '#FFD866' : '#FFF3C4'); R(x + 6, y + h - 5, 3, 5, '#3A2416'); }
+      for (let i = 0; i < 30; i++) R((i * 41 + (t >> 3)) % w, top + (i * 23 + (t >> 1)) % Math.max(1, ground - top), 1, 1, '#FFFFFF');
+    } else if (kind === 'auroragala') {
+      const cs = ['#3FE0A8', '#5CA8FF', '#C58BFF'];
+      for (let k = 0; k < 3; k++) for (let x = 0; x < w; x += 2) { const y = top + 2 + k * 4 + Math.round(Math.sin(x / 11 + k * 2 + t / 24) * 3); R(x, y, 2, 1, cs[k]); R(x, y + 1, 1, 3, cs[k] + '66'); }
+      for (let i = 0; i < 12; i++) { const x = (i * 29 + 7) % w, y = top + (i * 17) % Math.max(1, ground - top - 8), on = ((t >> 4) + i) % 4; R(x, y, 1, 1, '#FFF6C9'); if (on === 0) { R(x - 1, y, 3, 1, '#FFD866'); R(x, y - 1, 1, 3, '#FFD866'); } }
     } else if (kind === 'baloes') {
       const b = [[.12, 0, '#E4576B'], [.2, 8, '#F6D872'], [.8, 5, '#8B6FD0'], [.89, -2, '#7ECBFF']];
       b.forEach(function (q, i) {
@@ -4010,12 +4203,13 @@ HxM.views.gochi = (function () {
     const p = k.split(':'), cos = {}; cos[p[0]] = p[1];
     const cv = document.createElement('canvas'), old = X, scene = p[0] === 'scene';
     cv.width = scene ? 80 : 30; cv.height = scene ? 64 : 32; X = cv.getContext('2d');
-    const g = gsprite({ eyes: 'happy', mouth: 'smile', cos: cos });
+    const g = gsprite({ eyes: 'happy', mouth: 'smile', cos: cos }), full = ['fit', 'neck', 'back'].indexOf(p[0]) >= 0;
+    if (full) { cv.width = 30; cv.height = 42; }
     if (scene) {
       R(0, 0, 80, 64, '#0B1634'); R(0, 34, 80, 30, '#12302F'); ell(40, 55, 34, 8, '#256455');
       [[6, 6], [22, 20], [70, 8], [60, 24], [40, 4]].forEach(function (s) { R(s[0], s[1], 1, 1, '#F4FAFF'); });
       sceneDeco(p[1], 80, 3, 56, 8); blit(g, 25, 14);
-    } else blit(g.slice(4, 36), 0, 0);
+    } else blit(full ? g.slice(2, 44) : g.slice(4, 36), 0, 0);
     X = old;
     return '<img class="px shp-full" alt="" src="' + cv.toDataURL() + '">';
   }
@@ -4093,7 +4287,7 @@ HxM.views.gochi = (function () {
     return out;
   }
   const half = function (g) {
-    const pr = 'eRYPVKgwmijh48b15l37s26ocpG', hh = Math.ceil(g.length / 2), hw = Math.ceil(g[0].length / 2), out = blank(hw, hh);
+    const pr = 'eRYPVKgwmijh48b15l37s26ocpGNMADTBCZOáàâãäåāéèêẽëůēíìîĩïǐīóòôõöǒō', hh = Math.ceil(g.length / 2), hw = Math.ceil(g[0].length / 2), out = blank(hw, hh);
     for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) { const c = [g[y * 2][x * 2], g[y * 2][x * 2 + 1], (g[y * 2 + 1] || [])[x * 2], (g[y * 2 + 1] || [])[x * 2 + 1]].filter(Boolean); if (c.length >= 2) out[y][x] = c.sort(function (a, b) { return pr.indexOf(a) - pr.indexOf(b); })[0]; }
     return out;
   };
@@ -5510,13 +5704,18 @@ HxM.Atelie = (function () {
     fabric: [['algodao', 'Algodão'], ['cetim', 'Cetim'], ['seda', 'Seda'], ['veludo', 'Veludo'], ['tule', 'Tule'], ['renda', 'Renda'], ['linho', 'Linho'], ['organza', 'Organza'], ['holografico', 'Holográfico'], ['paete', 'Paetês'], ['brocado', 'Brocado']],
     pattern: [['liso', 'Lisa'], ['flores', 'Floral'], ['poas', 'Poá'], ['listras', 'Listras'], ['xadrez', 'Xadrez'], ['coracoes', 'Corações'], ['estrelas', 'Estrelas'], ['lacos', 'Laços'], ['arabescos', 'Arabescos'], ['geometrica', 'Geométrica'], ['cerejas', 'Cerejas'], ['borbo', 'Borboletas'], ['meialua', 'Luas'], ['azevinho', 'Azevinho'], ['flocos', 'Flocos']]
   };
+  /* Christmas Wishes · parte 2: silhuetas e peças novas (entram no fim das listas; nada antigo muda) */
+  OPT.shape.push(['sinonatal', 'Sino de Natal'], ['pinheiro', 'Pinheiro'], ['balone', 'Balonê'], ['imperial', 'Imperial']);
+  OPT.details.push(['capelet', 'Capinha com pele'], ['manto', 'Capa longa'], ['casaco', 'Casaco de inverno'], ['cachecol', 'Cachecol'], ['golapele', 'Gola de pele'], ['punhos', 'Punhos de pele'],
+    ['bolinhas', 'Bolinhas de árvore'], ['festao', 'Festão dourado'], ['luzinhas', 'Pisca-pisca'], ['neve', 'Flocos bordados'], ['glace', 'Glacê'], ['azevinhos', 'Broche de azevinho'], ['ramos', 'Barra de pinheiro'],
+    ['mantoreal', 'Manto real'], ['filigrana', 'Filigrana de ouro'], ['constelacao', 'Constelação de inverno']);
   const ACC = {
     sapatos: { l: 'Sapatos', r: 'eEf', o: [['sapatilha', 'Sapatilha'], ['salto', 'Salto'], ['bota', 'Bota'], ['sandalia', 'Sandália']] },
     bolsa: { l: 'Bolsa', r: 'hHi', o: [['pequena', 'Pequena'], ['mao', 'De mão'], ['tiracolo', 'Tiracolo'], ['tote', 'Sacola'], ['decorada', 'Decorada']] },
     colar: { l: 'Colar', r: 'nNm', o: [['fio', 'Fio'], ['corrente', 'Corrente'], ['pingente', 'Pingente'], ['perolas', 'Pérolas'], ['gargantilha', 'Gargantilha']] },
     brincos: { l: 'Brincos', r: 'uUv', o: [['argola', 'Argola'], ['gota', 'Gota'], ['perola', 'Pérola'], ['pendente', 'Pendente']] },
     laco: { l: 'Cabelo', r: 'wVY', o: [['laco', 'Laço'], ['tiara', 'Tiara'], ['presilha', 'Presilha'], ['flor', 'Flor']] },
-    chapeu: { l: 'Chapéu', r: 'zZy', o: [['palha', 'Palha'], ['boina', 'Boina'], ['sol', 'De sol'], ['noel', 'Gorro de Natal']] },
+    chapeu: { l: 'Chapéu', r: 'zZy', o: [['palha', 'Palha'], ['boina', 'Boina'], ['sol', 'De sol'], ['noel', 'Gorro de Natal'], ['gorrola', 'Gorro de lã'], ['orelheira', 'Protetor de orelhas'], ['coroaneve', 'Coroa de neve']] },
     luvas: { l: 'Luvas', r: 'gJ9', o: [['curta', 'Curtas'], ['longa', 'Longas']] },
     meias: { l: 'Meias', r: 'xXM', o: [['lisa', 'Lisas'], ['listrada', 'Listradas']] },
     pulseira: { l: 'Pulseira', r: '345', o: [['fina', 'Fina'], ['larga', 'Larga']] }
@@ -5624,7 +5823,11 @@ HxM.Atelie = (function () {
     reta: function (t) { return 6 + 2 * t; }, rodada: function (t) { return 6 + 13 * Math.pow(t, .75); }, gode: function (t) { return 6 + 17 * Math.pow(t, .6); },
     plissada: function (t) { return 6 + 9 * t; }, evase: function (t) { return 6 + 9.5 * t; }, assimetrica: function (t) { return 6 + 8 * t; },
     sereia: function (t) { return t < .55 ? 7 - 2.4 * t / .55 : 4.6 + 9 * Math.pow((t - .55) / .45, 1.7); },
-    camadas: function (t) { const k = Math.min(2, Math.floor(t * 3)); return 6 + k * 3.4 + 2 * (t * 3 - k); }
+    camadas: function (t) { const k = Math.min(2, Math.floor(t * 3)); return 6 + k * 3.4 + 2 * (t * 3 - k); },
+    sinonatal: function (t) { return 6 + 8 * Math.sin(Math.min(1, t * 1.25) * 1.5708) + (t > .82 ? (t - .82) * 34 : 0); },
+    pinheiro: function (t) { const k = Math.min(3, Math.floor(t * 4)); return 5 + k * 2.6 + 6 * (t * 4 - k); },
+    balone: function (t) { return 6 + 11 * Math.sin(Math.min(1, t) * 2.45); },
+    imperial: function (t) { return 7 + 16 * Math.pow(t, .42); }
   };
   function skirt(g, c) {
     const L = LEN[c.len], y0 = 33, bot = {}, s0 = c.waistS === 'reta' ? 8 : 6, hwf = SHP[c.shape], yLim = 73; let hEnd = 6, yMax = y0;
@@ -5639,6 +5842,10 @@ HxM.Atelie = (function () {
         else if (c.shape === 'gode' && y > y0 + 2) r = f % 2 ? 'C' : f % 4 === 0 ? 'p' : 'c';
         else if (c.shape === 'evase') r = x === 24 + Math.round(h * .45) ? 'C' : x === 23 - Math.round(h * .45) ? 'p' : 'c';
         else if (c.shape === 'camadas') { const k = [1, 2].map(function (i) { return y0 + Math.round(L * i / 3); }); r = k.indexOf(y) >= 0 ? 'C' : k.indexOf(y - 1) >= 0 ? 'p' : 'c'; }
+        if (c.shape === 'imperial' && y > y0 + 2) r = f % 2 ? 'C' : f % 4 === 0 ? 'p' : 'c';
+        else if (c.shape === 'sinonatal' && y > y0 + 4) r = f % 2 ? 'c' : f % 4 === 0 ? 'p' : 'c';
+        else if (c.shape === 'balone') r = y > y0 + L - 3 ? 'C' : f % 2 ? 'C' : 'c';
+        else if (c.shape === 'pinheiro') { const q = ((y - y0) * 4 / L) % 1; r = q > .8 ? 'C' : q < .2 ? 'p' : 'c'; }
         if (x === 23 + h) r = 'C'; else if (x === 24 - h && r === 'c') r = 'p';
         if (y === hem) r = 'C';
         if (c.slit === 'sim' && y > y0 + Math.round(L * .4)) { if (x === 26 || x === 27) continue; if (x === 25) r = 'C'; if (x === 28) r = 'p'; }
@@ -5735,6 +5942,49 @@ HxM.Atelie = (function () {
     if (has('laco')) [[29, 36], [15, 42]].forEach(function (p) { if (onFab(g, p[0] + 2, p[1] + 1)) stamp(g, ['rr.rr', 'rrRrr', 'rr.rr'], p[0], p[1]); });
   }
 
+  /* ----- Christmas Wishes: peças de inverno ----- */
+  const xmasHas = function (c, k) { return c.details.indexOf(k) >= 0; };
+  function xmasBack(g, c) {                             // capas ficam atrás do manequim e do vestido
+    const real = xmasHas(c, 'mantoreal'); if (!real && !xmasHas(c, 'manto')) return;
+    for (let y = 19; y <= 76; y++) {
+      const t = (y - 19) / 57, h = Math.round(11 + (real ? 12 : 9) * Math.pow(t, .7));
+      for (let x = 24 - h; x <= 23 + h; x++) {
+        const d = Math.min(x - (24 - h), 23 + h - x); let r = (x + (y >> 4)) % 5 === 0 ? 'R' : 'r';
+        if (d < 2) r = real ? 'G' : 'W';
+        if (y >= 74) r = 'W';
+        if (real && y >= 70 && y < 74) r = (x % 4 === 1 && y === 72) ? 'o' : 'W';
+        if (real && y === 69) r = 'G';
+        put(g, x, y, r);
+      }
+    }
+  }
+  function xmasFront(g, c, bot) {
+    const on = function (k) { return xmasHas(c, k); }, xs = Object.keys(bot).map(Number), L = LEN[c.len], y0 = 33;
+    const dot = function (x, y, r) { if (onFab(g, x, y)) put(g, x, y, r); };
+    const bottom = xs.length ? Math.max.apply(null, xs.map(function (x) { return bot[x]; })) : 70;
+    if (on('neve')) for (let y = y0 + 5; y < bottom - 3; y += 9) for (let x = 9 + ((y / 9 | 0) % 2) * 5; x < 40; x += 10) if (onFab(g, x, y)) [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -2], [0, 2], [-2, 0], [2, 0]].forEach(function (o) { dot(x + o[0], y + o[1], 'W'); });
+    if (on('constelacao')) { for (let y = y0 + 2; y < bottom - 2; y++) for (let x = 4; x < 44; x++) if ((x * 13 + y * 7) % 41 === 0) dot(x, y, (x + y) % 3 ? 'G' : 'W');
+      [[18, .35], [29, .5], [15, .7], [25, .82], [33, .72]].forEach(function (a) { const x = a[0], y = y0 + Math.round(L * a[1]); [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0], [0, -2], [0, 2]].forEach(function (o) { dot(x + o[0], y + o[1], 'G'); }); dot(x, y, 'W'); }); }
+    if (on('festao')) [.3, .62].forEach(function (p) { const y = y0 + Math.round(L * p); for (let x = 4; x < 44; x++) { const yy = y + Math.round(3 * Math.abs(Math.sin(x / 7 * Math.PI))); dot(x, yy, 'G'); if (x % 7 === 0) { dot(x, yy + 1, 'W'); dot(x, yy - 1, '?'); } } });
+    if (on('bolinhas')) [[20, .2], [27, .3], [17, .48], [24, .55], [31, .5], [14, .72], [22, .8], [29, .74], [35, .82]].forEach(function (a, i) { const x = a[0], y = y0 + Math.round(L * a[1]), col = ['?', 'G', 'W', '&'][i % 4]; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (o) { dot(x + o[0], y + o[1], col); }); dot(x, y, 'W'); dot(x, y - 1, 'G'); });
+    if (on('luzinhas')) [.25, .5, .76].forEach(function (p, n) { const y = y0 + Math.round(L * p); for (let x = 4; x < 44; x++) { const yy = y + Math.round(2 * Math.sin(x / 4 + n)); dot(x, yy, '!'); if (x % 4 === 1) { dot(x, yy + 1, ['?', 'G', '&', 'W'][(x / 4 + n | 0) % 4]); } } });
+    if (on('glace')) xs.forEach(function (x) { const n = 2 + [0, 3, 1, 5, 0, 2, 4][x % 7]; for (let i = 0; i < n; i++) dot(x, y0 + i, 'W'); const b = bot[x]; for (let i = 0; i < 2 + (x % 5 === 2 ? 2 : x % 3 === 0 ? 1 : 0); i++) put(g, x, b - i, 'W'); });
+    if (on('ramos')) xs.forEach(function (x) { const b = bot[x], n = [4, 3, 2, 1, 2, 3][x % 6]; for (let i = 0; i <= n; i++) put(g, x, b - i, i === n ? '!' : '%'); if (x % 6 === 3) put(g, x, b - 2, '?'); });
+    if (on('filigrana')) xs.forEach(function (x) { const b = bot[x]; put(g, x, b, 'G'); put(g, x, b - 1, 'G'); put(g, x, b - 3 - Math.round(2 * Math.abs(Math.sin(x / 6 * Math.PI))), 'G'); put(g, x, b - 8, x % 2 ? 'G' : 'W'); if (x % 6 === 3) { dot(x, b - 6, 'G'); dot(x - 1, b - 5, 'G'); dot(x + 1, b - 5, 'G'); dot(x, b - 4, 'W'); } });
+    if (on('punhos')) [[0, 23], [24, 47]].forEach(function (side) { let low = -1; for (let y = 19; y <= 44; y++) for (let x = side[0]; x <= side[1]; x++) if (isr(g, x, y, 'aAd')) low = y; if (low < 0) return; let a = 99, b = -99; for (let y = low - 3; y <= low; y++) for (let x = side[0]; x <= side[1]; x++) if (isr(g, x, y, 'aAd')) { a = Math.min(a, x); b = Math.max(b, x); } for (let y = low - 2; y <= low + 1; y++) for (let x = a - 1; x <= b + 1; x++) put(g, x, y, (x + y) % 5 ? 'W' : 'I'); });
+    if (on('casaco')) {
+      const hem = Math.min(60, Math.max(44, bottom - 8));
+      for (let y = 18; y <= hem; y++) { const h = y < 33 ? bHW(y, c) + 1 : 7 + Math.round((y - 33) * .32), gap = y < 23 ? 3 : y > 36 ? Math.round((y - 36) * .28) : 0;
+        for (let x = 24 - h; x <= 23 + h; x++) { if (gap && x >= 24 - gap && x <= 23 + gap) continue; let r = x === 23 + h ? 'R' : x === 24 - h ? 'B' : 'r'; if (y >= hem - 1) r = 'W'; if (gap && (x === 23 - gap || x === 24 + gap)) r = 'W'; put(g, x, y, r); } }
+      for (let i = 0; i < 20; i++) { const x = 30 + (i / 6 | 0); for (let k = 0; k < 3; k++) { const rr = i > 17 ? 'W' : k === 2 ? 'R' : 'r'; put(g, x + k, 19 + i, rr); put(g, 47 - x - k, 19 + i, rr); } }
+      for (let y = 25; y <= 35; y += 5) { put(g, 22, y, 'G'); put(g, 25, y, 'G'); }
+      for (let x = 17; x <= 30; x++) put(g, x, 32, 'o');
+    }
+    if (on('capelet')) for (let y = 17; y <= 27; y++) { const h = Math.min(14, 4 + Math.round((y - 17) * 1.15)); for (let x = 24 - h; x <= 23 + h; x++) { if (y < 22 && x >= 23 - (21 - y > 2 ? 1 : 0) && x <= 24 + (21 - y > 2 ? 1 : 0)) continue; put(g, x, y, y >= 26 ? ((x + y) % 4 ? 'W' : 'I') : x % 5 === 2 ? 'R' : 'r'); } if (y === 22) { put(g, 23, y, 'G'); put(g, 24, y, 'G'); } }
+    if (on('golapele')) for (let y = 17; y <= 21; y++) { const h = y < 18 ? 5 : y < 21 ? 10 : 8; for (let x = 24 - h; x <= 23 + h; x++) { if (x >= 22 && x <= 25 && y < 20) continue; if (y === 21 && x % 2) continue; put(g, x, y, (x * 3 + y) % 7 ? 'W' : 'I'); } }
+    if (on('cachecol')) { for (let y = 15; y <= 19; y++) for (let x = 19; x <= 28; x++) put(g, x, y, (x + y * 2) % 6 < 2 ? 'W' : y === 19 ? 'R' : 'r'); for (let y = 20; y <= 34; y++) for (let x = 26; x <= 29; x++) put(g, x, y, y % 5 < 2 ? 'W' : x === 29 ? 'R' : 'r'); for (let x = 26; x <= 29; x += 1) if (x % 2 === 0) put(g, x, 35, 'W'); }
+    if (on('azevinhos')) stamp(g, ['!!...!!', '!%!.!%!', '.!%?%!.', '..???..', '...?...'], 17, 29);
+  }
   /* ================= França — Século XV =================
    * Camadas históricas independentes, todas construídas por sprites (letras de paleta) na mesma grade:
    *   chemise → peça inferior (cotte / côte-hardie, ou o vestido clássico) → peça exterior (houppelande, robe, franco-borgonhês, surcot)
@@ -6971,6 +7221,9 @@ HxM.Atelie = (function () {
       const s = a.chapeu.id;
       if (s === 'palha' || s === 'sol') { for (let y = 1; y <= 3; y++) fs(g, y, 5, 'zZy'); fs(g, 4, 5, 'ZZZ'); fs(g, 5, s === 'sol' ? 13 : 11, 'zZy'); fs(g, 6, s === 'sol' ? 12 : 9, 'zZy'); }
       else if (s === 'noel') { [[0, 1], [1, 2], [2, 3], [3, 5], [4, 6]].forEach(function (r) { fs(g, r[0], r[1], 'zZy'); }); fs(g, 5, 8, 'WWW'); fs(g, 6, 8, 'WWW'); px([[29, 1], [30, 1], [29, 2], [30, 2]], 'W'); px([[25, 1], [27, 1], [28, 2]], 'z'); }
+      else if (s === 'gorrola') { fs(g, 0, 2, 'WWW'); fs(g, 1, 2, 'WWW'); [[2, 3], [3, 4], [4, 5]].forEach(function (r) { fs(g, r[0], r[1], 'zZy'); }); fs(g, 5, 6, 'ZZZ'); fs(g, 6, 6, 'zZy'); }
+      else if (s === 'orelheira') { for (let x = 19; x <= 28; x++) put(g, x, 5, 'Z'); [[18, 6], [29, 6], [18, 7], [29, 7]].forEach(function (p) { put(g, p[0], p[1], 'Z'); }); for (let y = 8; y <= 13; y++) [16, 17, 18, 29, 30, 31].forEach(function (x) { if ((y === 8 || y === 13) && (x === 16 || x === 31)) return; put(g, x, y, (x === 17 || x === 30) && y > 9 && y < 12 ? 'W' : 'z'); }); }
+      else if (s === 'coroaneve') { fs(g, 6, 5, 'WWW'); fs(g, 5, 5, 'GGG'); [[19, 4], [23, 4], [24, 4], [28, 4], [19, 3], [23, 3], [24, 3], [28, 3], [23, 2], [24, 2], [23, 1], [24, 1], [21, 4], [26, 4]].forEach(function (p) { put(g, p[0], p[1], 'G'); }); [[19, 2], [28, 2], [23, 0], [24, 0], [23, 5], [24, 5]].forEach(function (p) { put(g, p[0], p[1], 'W'); }); }
       else { [[2, 3], [3, 6], [4, 8], [5, 8], [6, 5]].forEach(function (r) { fs(g, r[0], r[1], 'zZy'); }); px([[23, 1], [24, 1]], 'Z'); }
     }
   }
@@ -6981,15 +7234,15 @@ HxM.Atelie = (function () {
     set('bsl', K.bodice); set('aAd', K.sleeves); set('cCp', K.skirt); set('qQL', K.waist); set('tTI', K.trim); set('rRB', K.bows);
     set('kKj', '#E2CDB0'); set('oO_', '#7A5A44'); set('678', c.pat.soft ? mixc(c.pat.c, c.pat.zone === 'all' || c.pat.zone === 'dress' ? K.skirt : K[c.pat.zone], .5) : c.pat.c);
     Object.keys(ACC).forEach(function (k) { if (c.acc[k]) set(ACC[k].r, c.acc[k].c); });
-    FR.palette(m, c); GL.palette(m, c); m.W = '#FFF6E8'; m.G = '#E8C16A'; return m;
+    FR.palette(m, c); GL.palette(m, c); m.W = '#FFF6E8'; m.G = '#E8C16A'; m['!'] = '#3F8A5C'; m['%'] = '#1F5138'; m['?'] = '#D92B45'; m['&'] = '#6FB8E8'; return m;
   }
   function paint(c) {
-    const g = mk(FR.top(c)); mannequin(g); legs(g, c); FR.back(g, c); GL.back(g, c);
+    const g = mk(FR.top(c)); if (c.fr.u === 'atual') xmasBack(g, c); mannequin(g); legs(g, c); FR.back(g, c); GL.back(g, c);
     if (c.fr.u === 'atual') {
       const gb = GL.on(c, 'b'), u = FR.under(g, c, { skirt: GL.on(c, 's') ? GL.skirt : skirt, bodice: gb ? GL.bodice : bodice, sleeves: GL.on(c, 'm') ? GL.sleeves : sleeves });
       fabric(g, c); pattern(g, c); if (!gb) { straps(g, c); bustModel(g, c); }
       if (GL.on(c, 'w')) GL.waist(g, c, u.frB ? u.ext : null); else waist(g, c, u.frB ? u.ext : null);
-      details(g, c, u.bot);
+      details(g, c, u.bot); xmasFront(g, c, u.bot);
     }
     FR.layers(g, c); GL.layers(g, c); accs(g, c); FR.accs(g, c); GL.accs(g, c); return g;
   }
@@ -7508,7 +7761,8 @@ HxM.Atelie = (function () {
     if (th) Object.assign(c.cols, th.c);
     else if (FX[k]) c.fab = { bodice: k, sleeves: k, skirt: k };
     else if (PAT[k]) { c.pat.id = k; c.pat.zone = 'all'; c.pat.c = '#7A1030'; }
-    else if (k === 'noel') c.acc = { chapeu: { id: 'noel', c: '#B3123F' } };
+    else if (['noel', 'gorrola', 'orelheira', 'coroaneve'].indexOf(k) >= 0) c.acc = { chapeu: { id: k, c: '#B3123F' } };
+    else if (SHP[k]) { c.shape = k; c.len = 'chao'; c.cols.skirt = '#8E0F2B'; }
     else c.details = [k];
     return previewCfg(c);
   };
@@ -9299,7 +9553,7 @@ HxM.SDQ = (function () {
   function person(slot) {
     const p = profileRow(slot) || {};
     return {
-      slot: slot, name: p.name || clean(S.name(slot)) || NAMES[slot], photo: p.look && AVATAR.test(p.look.avatar || '') ? (HxM.config.avatarBase || 'avatares/') + p.look.avatar : p.photo || PHOTO[slot], basePhoto: p.photo || PHOTO[slot], banner: p.banner || '',
+      slot: slot, name: p.name || clean(S.name(slot)) || NAMES[slot], photo: p.look && AVATAR.test(p.look.avatar || '') ? (HxM.Look && HxM.Look.avatarSrc(p.look.avatar)) || (HxM.config.avatarBase || 'avatares/') + p.look.avatar : p.photo || PHOTO[slot], basePhoto: p.photo || PHOTO[slot], banner: p.banner || '',
       accent: p.accent || '', bio: p.bio || '', look: p.look || {}, exhibit: p.exhibit && typeof p.exhibit === 'object' ? { pots: p.exhibit.pots || [], dresses: p.exhibit.dresses || [] } : { pots: [], dresses: [] }
     };
   }
@@ -10840,6 +11094,9 @@ HxM.Look = (function () {
   const TABS = ['show', 'ach', 'rev', 'album'];
   const STATUS = ['Pensando em você 💭', 'Com saudade', 'Disponível para carinho', 'Lendo um livro', 'Na cozinha', 'Jogando', 'Cansado(a), mas feliz', 'Não perturbe'];
   const COVERS = {
+    natal_rosa: ['Natal Rosé', 'radial-gradient(circle at 8% 20%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 22% 55%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 37% 14%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 52% 40%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 68% 18%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 81% 60%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 92% 30%,#fff 0 1%,transparent 1.6%),radial-gradient(120% 55% at 30% 108%,#fff 0 42%,transparent 43%),linear-gradient(#f6b8cc,#fde4ea)'],
+    natal_noite: ['Noite Estrelada', 'radial-gradient(circle at 8% 20%,#fff3c0 0 1%,transparent 1.6%),radial-gradient(circle at 22% 55%,#fff3c0 0 1%,transparent 1.6%),radial-gradient(circle at 37% 14%,#fff3c0 0 1%,transparent 1.6%),radial-gradient(circle at 52% 40%,#fff3c0 0 1%,transparent 1.6%),radial-gradient(circle at 68% 18%,#fff3c0 0 1%,transparent 1.6%),radial-gradient(circle at 81% 60%,#fff3c0 0 1%,transparent 1.6%),radial-gradient(circle at 92% 30%,#fff3c0 0 1%,transparent 1.6%),radial-gradient(120% 55% at 30% 108%,#fff 0 42%,transparent 43%),linear-gradient(#081238,#27417a)'],
+    natal_gala: ['Gala Dourada', 'radial-gradient(50% 70% at 50% 100%,rgba(255,214,120,.75),transparent),repeating-linear-gradient(90deg,#4a0a1c 0 14px,#7a1230 22px,#4a0a1c 30px)'],
     entardecer: ['Entardecer', 'linear-gradient(160deg,#2b1d4a,#a4466a 55%,#f2a45c)'],
     oceano: ['Oceano', 'radial-gradient(120% 90% at 20% 0,#7fd6d0,#1d6a8a 45%,#0b2340)'],
     jardim: ['Jardim', 'radial-gradient(circle at 20% 40%,#f4a6b8 0 7%,transparent 8%),radial-gradient(circle at 70% 60%,#ffe08a 0 6%,transparent 7%),radial-gradient(circle at 46% 24%,#f4a6b8 0 4%,transparent 5%),linear-gradient(150deg,#2f5a45,#7fa674)'],
@@ -10854,10 +11111,143 @@ HxM.Look = (function () {
     natal_pinheiros: ['Pinheiral nevado', 'radial-gradient(circle at 18% 22%,#fff 0 .8%,transparent 1.2%),radial-gradient(circle at 62% 14%,#fff 0 .8%,transparent 1.2%),radial-gradient(circle at 85% 38%,#fff 0 .8%,transparent 1.2%),radial-gradient(circle at 40% 36%,#fff 0 .8%,transparent 1.2%),linear-gradient(transparent 78%,#eaf2ff 78%),conic-gradient(from 160deg at 50% 0,transparent 0,#1f5a3e 0 40deg,transparent 40deg) 0 100%/72px 70% repeat-x,linear-gradient(#0c1a40,#35528a)'],
     marlua: ['Luar no mar', 'radial-gradient(circle at 74% 28%,#fff8dc 0 9%,rgba(255,240,190,.35) 10% 15%,transparent 22%),repeating-linear-gradient(transparent 0 9px,rgba(190,225,255,.16) 9px 11px),linear-gradient(#0c1740 0 55%,#12406a 55.5%,#061528)']
   };
-  const THEMES = { padrao: ['Padrão do app'], vinho: ['Vinho', '#1c0d14', '#341826'], floresta: ['Floresta', '#0f1d17', '#1d3328'], oceano: ['Oceano', '#0a1a28', '#132e45'], lavanda: ['Lavanda', '#efeaff', '#ffffff'], creme: ['Creme', '#f7efe2', '#fffaf1'], rosa: ['Algodão', '#ffe9f0', '#fff7fa'], cacau: ['Cacau', '#231512', '#3b241d'], matcha: ['Matcha', '#eef3e1', '#fbfdf4'], crepusculo: ['Crepúsculo', '#1f1233', '#3a2158'], natal: ['Noite de Natal', '#0f231b', '#4a1426'], meianoite: ['Meia-noite', '#090a17', '#171a33'] };
+  const THEMES = { padrao: ['Padrão do app'],  natal_bordo: ['Ceia Dourada', '#2a0b14', '#47202a'], vinho: ['Vinho', '#1c0d14', '#341826'], floresta: ['Floresta', '#0f1d17', '#1d3328'], oceano: ['Oceano', '#0a1a28', '#132e45'], lavanda: ['Lavanda', '#efeaff', '#ffffff'], creme: ['Creme', '#f7efe2', '#fffaf1'], rosa: ['Algodão', '#ffe9f0', '#fff7fa'], cacau: ['Cacau', '#231512', '#3b241d'], matcha: ['Matcha', '#eef3e1', '#fbfdf4'], crepusculo: ['Crepúsculo', '#1f1233', '#3a2158'], natal: ['Noite de Natal', '#0f231b', '#4a1426'], meianoite: ['Meia-noite', '#090a17', '#171a33'] };
   const BGS = { none: 'Nenhum', stars: 'Estrelas', nebula: 'Nebulosa', particles: 'Partículas', rain: 'Chuva', fireflies: 'Vaga-lumes', hearts: 'Corações', aurora: 'Aurora ♛', petalas: 'Pétalas', bolhas: 'Bolhas', neve: 'Neve' };
-  const FRAMES = [['padrao', 'Padrão', 0], ['anel', 'Anel', 0], ['orelhas', 'Coelhinho', 0], ['pixel', 'Pixel', 0], ['flores', 'Flores', 5], ['estrelas', 'Estrelas', 10], ['ouro', 'Dourada', 20], ['aurora', 'Aurora', 35], ['coroa', 'Coroa', 50], ['morangos', 'Morangos', 0], ['borboletas', 'Borboletas', 0], ['nuvens', 'Nuvens', 0], ['guirlanda', 'Guirlanda', 0], ['piscapisca', 'Pisca-pisca', 0], ['clube', 'Clube', 0, 'basic'], ['premium', 'Premium', 0, 'premium']];
+  const FRAMES = [['padrao', 'Padrão', 0], ['flocosneve', 'Flocos', 0], ['natalgala', 'Laço de Gala', 0], ['anel', 'Anel', 0], ['orelhas', 'Coelhinho', 0], ['pixel', 'Pixel', 0], ['flores', 'Flores', 5], ['estrelas', 'Estrelas', 10], ['ouro', 'Dourada', 20], ['aurora', 'Aurora', 35], ['coroa', 'Coroa', 50], ['morangos', 'Morangos', 0], ['borboletas', 'Borboletas', 0], ['nuvens', 'Nuvens', 0], ['guirlanda', 'Guirlanda', 0], ['piscapisca', 'Pisca-pisca', 0], ['clube', 'Clube', 0, 'basic'], ['premium', 'Premium', 0, 'premium']];
 
+  /* ================= Christmas Decoration · parte 2 ================= */
+  /* banners em pixel art, pintados na hora (240×96) */
+  function paintCover(k) {
+    const cv = document.createElement('canvas'); cv.width = 240; cv.height = 96; const x = cv.getContext('2d');
+    let seed = 7; for (let i = 0; i < k.length; i++) seed += k.charCodeAt(i) * (i + 3);
+    const rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const R = function (a, b, w, h, c) { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+    const disc = function (cx, cy, r, c) { for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+    const bands = function (list, y0, y1) { const h = (y1 - y0) / list.length; list.forEach(function (c, i) { R(0, y0 + i * h, 240, h + 1, c); if (i) for (let a = 0; a < 240; a += 2) { R(a, y0 + i * h - 1, 1, 1, c); R(a + 1, y0 + i * h - 2, 1, 1, c); } }); };
+    const sky = function (n, c, top) { for (let i = 0; i < n; i++) R(rnd() * 240, rnd() * (top || 60), 1, 1, c); };
+    const star = function (cx, cy, c, r) { R(cx - r, cy, r * 2 + 1, 1, c); R(cx, cy - r, 1, r * 2 + 1, c); if (r > 1) R(cx - 1, cy - 1, 3, 3, c); };
+    const tree = function (cx, base, h, dark, light, lights, snow) {
+      R(cx - 2, base - 3, 4, 4, '#6B4630');
+      for (let i = 0; i < h; i++) { const t = i % (h / 3 | 0), w = Math.round(1 + i * .32 + t * .5); R(cx - w, base - h - 3 + i, w * 2 + 1, 1, dark); R(cx - w, base - h - 3 + i, Math.max(1, w * .6), 1, light); if (snow && t === (h / 3 | 0) - 1) { R(cx - w, base - h - 3 + i, Math.max(2, w * .7), 1, snow); R(cx + w - 1, base - h - 3 + i, 2, 1, snow); } }
+      if (lights) { for (let i = 0; i < h * .7; i++) { const yy = base - 6 - rnd() * (h - 8), w = (yy - (base - h - 3)) * .38; R(cx - w + rnd() * w * 2, yy, 2, 2, lights[i % lights.length]); } star(cx, base - h - 5, '#FFE08A', 3); }
+    };
+    const gift = function (a, b, w, h, c, r) { R(a, b, w, h, c); R(a, b, w, 2, 'rgba(255,255,255,.25)'); R(a + w / 2 - 1, b, 3, h, r); R(a + w / 2 - 4, b - 3, 4, 3, r); R(a + w / 2 + 1, b - 3, 4, 3, r); };
+    const garland = function (y, dip, span, leaf, dots) { for (let a = 0; a < 240; a++) { const yy = y + Math.round(dip * Math.sin((a % span) / span * Math.PI)); R(a, yy - 2, 1, 4 + (a % 3 === 0 ? 2 : 0), leaf[(a >> 2) % leaf.length]); if (a % 9 === 4) R(a, yy, 2, 2, dots[(a / 9 | 0) % dots.length]); } for (let a = 0; a < 240; a += span) { R(a - 3, y - 2, 7, 5, '#B3123F'); R(a - 3, y + 3, 2, 6, '#B3123F'); R(a + 2, y + 3, 2, 6, '#B3123F'); R(a - 1, y - 1, 3, 3, '#F6D872'); } };
+    const ornament = function (cx, len, r, c) { R(cx, 0, 1, len, '#D8AB4E'); R(cx - 1, len, 3, 2, '#F6D872'); disc(cx, len + r + 1, r, c); R(cx - r + 2, len + r - 1, 2, 3, 'rgba(255,255,255,.65)'); };
+    const snowGround = function (y, c, s) { for (let a = 0; a < 240; a++) { const yy = y + Math.round(5 * Math.sin(a / 34 + s) + 2 * Math.sin(a / 11)); R(a, yy, 1, 96 - yy, c); R(a, yy, 1, 1, '#FFFFFF'); } };
+    if (k === 'natal2_classico') {
+      bands(['#5A0E22', '#6B1228', '#7C1531', '#8A1B38'], 0, 72); for (let a = 6; a < 240; a += 14) for (let b = 24; b < 68; b += 14) star(a + (b % 28 ? 7 : 0), b, 'rgba(232,193,106,.45)', 1);
+      R(0, 74, 240, 22, '#4A2416'); for (let b = 79; b < 96; b += 6) R(0, b, 240, 1, '#36190E');
+      tree(38, 80, 56, '#1F5138', '#2F6B4C', ['#F6D872', '#FF5A6E', '#FFF6E8']); tree(204, 82, 48, '#1F5138', '#2F6B4C', ['#F6D872', '#6FD8FF', '#FF5A6E']);
+      gift(58, 72, 16, 12, '#2F6B4C', '#F6D872'); gift(72, 78, 12, 9, '#C9A04A', '#B3123F'); gift(170, 74, 18, 12, '#B3123F', '#FFF6E8'); gift(218, 78, 14, 10, '#EDE3D0', '#1F5138');
+      garland(5, 12, 60, ['#1F5138', '#2F6B4C', '#3F8A5C'], ['#F6D872', '#FF5A6E']);
+    } else if (k === 'natal2_pastel') {
+      bands(['#F4C6DA', '#F8D3E2', '#FBE1EA', '#FDEDF0'], 0, 70); sky(70, '#FFFFFF', 66); snowGround(66, '#F1F4FF', 1);
+      [[24, 78, 38], [44, 84, 26], [196, 80, 44], [220, 86, 28]].forEach(function (t, i) { tree(t[0], t[1], t[2], i % 2 ? '#B9DCCB' : '#E59BB5', i % 2 ? '#D6EFE2' : '#F4BED0', null, '#FFFFFF'); star(t[0], t[1] - t[2] - 5, '#E8B74C', 2); });
+      snowGround(84, '#FFFFFF', 3);
+      disc(120, 78, 9, '#FFFFFF'); disc(120, 63, 7, '#FFFFFF'); R(115, 55, 3, -14 + 0, '#FFFFFF'); R(114, 45, 4, 12, '#FFFFFF'); R(123, 45, 4, 12, '#FFFFFF'); R(115, 47, 2, 8, '#F4A9C0'); R(124, 47, 2, 8, '#F4A9C0'); R(117, 62, 1, 2, '#4A2F45'); R(123, 62, 1, 2, '#4A2F45'); R(120, 65, 1, 1, '#E86A92'); R(113, 69, 15, 3, '#E86A92'); R(124, 72, 3, 7, '#E86A92');
+      [[70, 14, '#E86A92'], [100, 24, '#B9A3D6'], [150, 12, '#8FC9B0'], [172, 26, '#E8B74C']].forEach(function (o) { ornament(o[0], o[1], 5, o[2]); });
+    } else if (k === 'natal2_noite') {
+      bands(['#050A24', '#0A1438', '#11214F', '#1B3068', '#27417A'], 0, 76); sky(120, '#BFD6FF', 60); [[30, 14], [92, 8], [150, 22], [210, 12], [122, 30]].forEach(function (s) { star(s[0], s[1], '#FFF3C0', 2); });
+      disc(188, 26, 12, '#FFF3C4'); disc(194, 22, 11, '#0A1438'); snowGround(68, '#8FA6D8', 2);
+      [[18, 20, '#3A2A52'], [46, 26, '#4A2038'], [80, 18, '#2E3A5C'], [138, 24, '#3A2A52'], [168, 19, '#4A2038']].forEach(function (h) { const bx = h[0], w = 22, ht = h[1], y = 82 - ht; R(bx, y, w, ht, h[2]); for (let j = 0; j < 11; j++) R(bx - 1 + j, y - j - 1, w + 2 - j * 2, 1, j < 3 ? '#C9D4E8' : '#F2F6FF'); R(bx + 4, y + 5, 4, 5, '#FFD866'); R(bx + 14, y + 5, 4, 5, '#FFD866'); R(bx + 9, y + ht - 8, 5, 8, '#1A1020'); });
+      tree(116, 80, 34, '#123A38', '#1E5650', ['#F6D872']); tree(226, 86, 40, '#123A38', '#1E5650', null, '#DDE8FF'); snowGround(84, '#DDE8FF', 5); sky(90, '#FFFFFF', 96);
+    } else if (k === 'natal2_salao') {
+      R(0, 0, 240, 96, '#5A3420'); for (let a = 0; a < 240; a += 20) { R(a, 0, 1, 96, '#3F2314'); R(a + 3, 0, 2, 96, '#6B4128'); }
+      for (let r = 56; r > 8; r -= 8) { x.globalAlpha = .07; disc(120, 66, r, '#FFB45A'); } x.globalAlpha = 1;
+      R(74, 34, 92, 58, '#8A4A3A'); for (let b = 38; b < 92; b += 7) for (let a = 74 + (b % 14 ? 0 : 6); a < 162; a += 13) R(a, b, 1, 6, '#6E352A'); for (let b = 44; b < 92; b += 7) R(74, b, 92, 1, '#6E352A');
+      R(68, 28, 104, 7, '#D9B27C'); R(68, 34, 104, 2, '#9A7446'); R(96, 52, 48, 38, '#140A0C'); R(102, 48, 36, 5, '#140A0C');
+      [['#C8331F', 104, 68, 32, 18], ['#F07A2C', 108, 62, 24, 24], ['#FFC44D', 113, 68, 14, 18], ['#FFF0A8', 117, 76, 6, 10]].forEach(function (f) { R(f[1], f[2], f[3], f[4], f[0]); R(f[1] + 4, f[2] - 5, 4, 5, f[0]); R(f[1] + f[3] - 9, f[2] - 3, 3, 3, f[0]); }); R(100, 85, 40, 4, '#4A2A1A');
+      [[78, '#C8243C'], [90, '#1E6B48'], [142, '#1E6B48'], [154, '#C8243C']].forEach(function (s) { R(s[0], 35, 8, 3, '#FFF6E8'); R(s[0] + 1, 38, 6, 10, s[1]); R(s[0] + 1, 45, 10, 5, s[1]); });
+      for (let a = 70; a < 172; a += 3) { R(a, 24 + (a % 2), 4, 5, a % 9 ? '#2F6B4C' : '#1F5138'); if (a % 12 === 4) R(a, 25, 2, 2, '#D92B45'); }
+      [[84, 14], [156, 14]].forEach(function (c) { R(c[0], c[1], 4, 11, '#FFF6E8'); R(c[0] + 1, c[1] - 5, 2, 4, '#FFC44D'); }); disc(120, 14, 9, '#D9B27C'); disc(120, 14, 7, '#FFF6E8'); R(120, 9, 1, 6, '#3A2416'); R(120, 14, 4, 1, '#3A2416');
+      R(8, 14, 44, 40, '#D9B27C'); R(11, 17, 38, 34, '#14224A'); sky(0, '#fff'); for (let i = 0; i < 40; i++) R(11 + rnd() * 37, 17 + rnd() * 33, 1, 1, '#fff'); R(29, 17, 2, 34, '#D9B27C'); R(11, 33, 38, 2, '#D9B27C'); R(11, 46, 38, 5, '#E9F2FF'); R(4, 10, 8, 52, '#8E0F2B'); R(48, 10, 8, 52, '#8E0F2B');
+      tree(208, 92, 62, '#1F5138', '#2F6B4C', ['#F6D872', '#FF5A6E', '#FFF6E8']); gift(182, 82, 14, 11, '#B3123F', '#F6D872'); R(0, 90, 240, 6, '#3A1E12'); R(30, 90, 130, 6, '#93032E');
+    } else if (k === 'natal2_perolas') {
+      bands(['#EFE3CB', '#F4EAD6', '#F8F1E2', '#FBF6EC'], 0, 96);
+      [40, 120, 200].forEach(function (cx) { for (let a = 0; a <= 64; a++) { const t = a / 64 * Math.PI; R(cx - Math.cos(t) * 34, 62 - Math.sin(t) * 46, 2, 2, '#D8AB4E'); R(cx - Math.cos(t) * 29, 62 - Math.sin(t) * 40, 1, 1, '#E8C98A'); } R(cx - 35, 62, 2, 34, '#D8AB4E'); R(cx + 33, 62, 2, 34, '#D8AB4E'); });
+      [[24, 16, 7, '#D8AB4E'], [40, 30, 9, '#FFFDF6'], [56, 12, 6, '#E5CFA0'], [104, 20, 8, '#E5CFA0'], [120, 40, 12, '#D8AB4E'], [136, 16, 7, '#FFFDF6'], [184, 14, 6, '#E5CFA0'], [200, 30, 9, '#FFFDF6'], [216, 18, 7, '#D8AB4E']].forEach(function (o) { ornament(o[0], o[1], o[2], o[3]); });
+      for (let a = 0; a < 240; a += 5) { const y = 76 + Math.round(9 * Math.sin((a % 80) / 80 * Math.PI)); disc(a, y, 2, '#E5D6B8'); R(a - 1, y - 1, 1, 1, '#FFFFFF'); }
+      [0, 80, 160, 239].forEach(function (a) { R(a - 6, 72, 13, 6, '#C9973F'); R(a - 5, 78, 3, 10, '#C9973F'); R(a + 3, 78, 3, 10, '#C9973F'); disc(a, 75, 3, '#F6D872'); }); sky(40, '#D8AB4E', 90);
+    } else if (k === 'natal2_floresta') {
+      bands(['#08202A', '#0D2E38', '#123E46', '#1B5254'], 0, 96); sky(60, '#CFF6E8', 40);
+      for (let i = 0; i < 26; i++) tree(i * 10 + rnd() * 6, 66, 24 + rnd() * 18 | 0, '#17494C', '#1F5A58'); snowGround(62, '#5C8C94', 0);
+      for (let i = 0; i < 13; i++) tree(i * 20 + rnd() * 8, 80, 34 + rnd() * 18 | 0, '#0F3A33', '#19544A', null, '#8FC0C0'); snowGround(76, '#BFDDE4', 2);
+      tree(26, 96, 72, '#082421', '#0F3A33', null, '#E9F8FF'); tree(214, 98, 80, '#082421', '#0F3A33', null, '#E9F8FF'); snowGround(88, '#EAF7FA', 4);
+      for (let i = 0; i < 60; i++) { const a = rnd() * 240, b = 24 + rnd() * 62; x.globalAlpha = .25; disc(a, b, 3, '#FFE79A'); x.globalAlpha = 1; R(a, b, 1, 1, '#FFF6C9'); }
+    } else if (k === 'natal2_doces') {
+      bands(['#3A1F4A', '#54294F', '#7A3A58', '#A8536A'], 0, 76); sky(60, '#FFF0F5', 50); snowGround(72, '#FFF4F6', 1);
+      R(92, 46, 56, 36, '#B87438'); for (let j = 0; j < 22; j++) { R(86 + j * 1.5, 45 - j, 68 - j * 3, 1, '#8A5530'); } for (let a = 0; a < 68; a += 6) { disc(88 + a, 46, 3, '#FFFFFF'); } for (let j = 0; j < 20; j += 2) { R(86 + j * 1.5, 45 - j, 4, 2, '#FFF6EE'); R(150 - j * 1.5, 45 - j, 4, 2, '#FFF6EE'); }
+      R(112, 62, 16, 20, '#6B3A20'); disc(120, 62, 8, '#6B3A20'); R(124, 72, 2, 2, '#F6D872'); [[98, 56], [134, 56]].forEach(function (w) { R(w[0] - 1, w[1] - 1, 11, 11, '#FFF6EE'); R(w[0], w[1], 9, 9, '#FFD866'); R(w[0] + 4, w[1], 1, 9, '#FFF6EE'); R(w[0], w[1] + 4, 9, 1, '#FFF6EE'); });
+      [[96, 76, '#D92B45'], [144, 76, '#3F8A5C'], [120, 34, '#FF7FA8']].forEach(function (d) { disc(d[0], d[1], 3, d[2]); });
+      [[30, 40], [62, 54], [178, 52], [212, 38]].forEach(function (c, i) { for (let b = c[1]; b < 84; b++) R(c[0], b, 5, 1, (b >> 2) % 2 ? '#D92B45' : '#FFF6EE'); for (let a = 0; a < 14; a++) R(c[0] + (i < 2 ? a : -a), c[1] - (a < 7 ? a : 13 - a), 4, 4, (a >> 1) % 2 ? '#D92B45' : '#FFF6EE'); });
+      [[46, 24, '#8FD0FF'], [186, 20, '#B9ECD8']].forEach(function (l) { R(l[0], l[1], 1, 24, '#FFF6EE'); disc(l[0], l[1], 9, l[2]); disc(l[0], l[1], 6, '#FFF6EE'); disc(l[0], l[1], 3, l[2]); });
+    } else if (k === 'natal2_baile') {
+      bands(['#1C0712', '#2A0A18', '#3A0D20', '#4A1128'], 0, 72);
+      R(0, 72, 240, 24, '#5A2A1E'); for (let a = 0; a < 240; a += 16) for (let b = 72; b < 96; b += 8) R(a + ((b / 8) % 2) * 8, b, 8, 8, '#6E3626'); x.globalAlpha = .22; for (let j = 0; j < 20; j++) R(100 - j, 74 + j, 40 + j * 2, 1, '#FFD98A'); x.globalAlpha = 1;
+      for (let r = 50; r > 10; r -= 8) { x.globalAlpha = .06; disc(120, 44, r, '#FFD98A'); } x.globalAlpha = 1;
+      [[62, 10], [178, 10]].forEach(function (c) { R(c[0], 0, 1, c[1], '#D8AB4E'); R(c[0] - 14, c[1] + 8, 29, 2, '#D8AB4E'); R(c[0] - 1, c[1], 3, 12, '#F6D872'); [-14, -7, 0, 7, 14].forEach(function (d) { R(c[0] + d, c[1] + 3, 1, 5, '#FFF6E8'); R(c[0] + d, c[1], 1, 3, '#FFC44D'); R(c[0] + d, c[1] + 11, 1, 3, '#BFE0FF'); }); });
+      tree(120, 84, 74, '#14402C', '#20603F', ['#F6D872', '#FFFFFF', '#FF5A6E', '#F6D872']); for (let i = 0; i < 4; i++) { const y = 30 + i * 13, w = 9 + i * 6; for (let a = -w; a <= w; a++) R(120 + a, y + Math.round(4 * Math.cos(a / w * 1.4)), 1, 1, '#F6D872'); } star(120, 8, '#FFF6C9', 5);
+      [[88, 74, 18, 14, '#B3123F', '#F6D872'], [102, 80, 13, 10, '#EDE3D0', '#B3123F'], [136, 76, 17, 13, '#152A5C', '#C9D4E8'], [152, 81, 12, 9, '#C9A04A', '#FFF6E8']].forEach(function (g) { gift(g[0], g[1], g[2], g[3], g[4], g[5]); });
+      [0, 1].forEach(function (side) { for (let y = 0; y < 90; y++) { const w = Math.round(y < 52 ? 46 - y * .55 : 17 + (y - 52) * .5); for (let a = 0; a < w; a++) { const px = side ? 239 - a : a; R(px, y, 1, 1, ['#6B0C22', '#8E0F2B', '#A8172F', '#8E0F2B'][(a + (y >> 4)) % 9 / 9 * 4 | 0]); } R(side ? 239 - w : w - 1, y, 1, 1, '#D8AB4E'); } const tx = side ? 222 : 17; R(tx - 8, 50, 17, 5, '#F6D872'); R(tx - 4, 55, 3, 14, '#D8AB4E'); R(tx + 2, 55, 3, 14, '#D8AB4E'); });
+      R(0, 0, 240, 4, '#D8AB4E'); for (let a = 0; a < 240; a += 16) { disc(a + 8, 4, 7, '#8E0F2B'); R(a + 7, 11, 3, 4, '#F6D872'); } R(0, 0, 240, 3, '#F6D872'); sky(50, '#FFF0B8', 70);
+    }
+    return cv.toDataURL();
+  }
+  const XCOVERS = { natal2_classico: 'Natal Tradicional', natal2_pastel: 'Natal Algodão-doce', natal2_noite: 'Vila sob as Estrelas', natal2_salao: 'Sala Aconchegante', natal2_perolas: 'Salão de Pérolas', natal2_floresta: 'Floresta Mágica', natal2_doces: 'Casinha de Gengibre', natal2_baile: 'Grande Baile de Natal' };
+  Object.keys(XCOVERS).forEach(function (k) {
+    const e = [XCOVERS[k], '']; let c = ''; Object.defineProperty(e, 1, { get: function () { return c || (c = 'url(' + paintCover(k) + ') center / cover no-repeat'); } }); COVERS[k] = e;
+  });
+  Object.assign(THEMES, { natal_algodao: ['Natal Pastel', '#fde9f0', '#fff8fa'], natal_polar: ['Meia-noite Polar', '#0b1430', '#1a2850'], natal_perola: ['Pérola e Ouro', '#f5eedd', '#fffcf4'] });
+  Object.assign(BGS, { natalouro: 'Poeira de ouro', natalpinhos: 'Chuva de pinheirinhos', auroranatal: 'Aurora de Natal' });
+  FRAMES.push(['azevinhonatal', 'Azevinho', 0], ['docenatal', 'Doce bengala', 0], ['nevepinho', 'Pinho nevado', 0], ['sinosnatal', 'Sinos', 0], ['coroanatal', 'Coroa de Inverno', 0]);
+
+  /* enfeites animados (no banner; só transform/opacity) */
+  const DECOS = { neve: 'Neve lenta', luzes: 'Luzes piscando', estrelas: 'Estrelas brilhando', flocos: 'Flocos atravessando', particulas: 'Partículas de luz', guirlanda: 'Guirlanda iluminada', sinosbal: 'Sinos balançando', guirlandaouro: 'Guirlanda imperial', treno: 'Trenó no céu' };
+  function decoHTML(list) {
+    if (!list || !list.length) return '';
+    const n = function (count, make) { let h = ''; for (let i = 0; i < count; i++) h += make(i, (i * 61 + 7) % 100, (i * 37 + 11) % 100); return h; };
+    const p = function (cls, style, txt) { return '<i class="' + cls + '" style="' + style + '">' + (txt || '') + '</i>'; };
+    const lights = function (cls, gold) { return '<span class="xd-wire ' + cls + '">' + n(14, function (i) { return p('', '--c:' + (gold ? ['#ffe08a', '#fff6e4', '#f0b84a'][i % 3] : ['#ff5a6e', '#ffd866', '#6fd8ff', '#7ce38b'][i % 4]) + ';left:' + (i * 7.4 + 1.5) + '%;top:' + (5 + Math.round(11 * Math.abs(Math.sin(i * .9)))) + 'px;animation-delay:-' + (i % 5) * .5 + 's'); }) + '</span>'; };
+    const make = {
+      neve: function () { return n(26, function (i, x, y) { return p('xd-snow', 'left:' + x + '%;--y:' + y + '%;width:' + (3 + i % 3) + 'px;height:' + (3 + i % 3) + 'px;animation-duration:' + (9 + i % 7) + 's;animation-delay:-' + (i * 1.3 % 11).toFixed(1) + 's'); }); },
+      luzes: function () { return lights('xd-blink'); },
+      estrelas: function () { return n(14, function (i, x, y) { return p('xd-star', 'left:' + x + '%;top:' + (y * .75) + '%;font-size:' + (9 + i % 4 * 3) + 'px;animation-delay:-' + (i % 7) * .6 + 's', '✦'); }); },
+      flocos: function () { return n(7, function (i, x, y) { return p('xd-flake', 'top:' + (8 + y * .65) + '%;--x:' + x + '%;font-size:' + (11 + i % 3 * 5) + 'px;animation-duration:' + (16 + i * 2) + 's;animation-delay:-' + (i * 4.3).toFixed(1) + 's', '❄'); }); },
+      particulas: function () { return n(20, function (i, x, y) { return p('xd-mote', 'left:' + x + '%;top:' + (20 + y * .7) + '%;animation-delay:-' + (i * .7 % 6).toFixed(1) + 's'); }); },
+      guirlanda: function () { return '<span class="xd-garland"></span>' + lights('xd-blink xd-low'); },
+      sinosbal: function () { return n(5, function (i) { return p('xd-bell', 'left:' + (8 + i * 21) + '%;height:' + (30 + i % 2 * 16) + 'px;animation-delay:-' + i * .7 + 's'); }); },
+      guirlandaouro: function () { return '<span class="xd-garland gold"></span>' + lights('xd-blink xd-low', 1) + n(10, function (i, x) { return p('xd-star gold', 'left:' + x + '%;top:' + (22 + i * 13 % 34) + '%;font-size:11px;animation-delay:-' + i * .4 + 's', '✦'); }); },
+      treno: function () { return '<i class="xd-sleigh"><svg viewBox="0 0 120 30" aria-hidden="true"><g fill="#ffe7a8"><path d="M6 14q8-8 14-2l8 0v-7l3 7h5l-4 5v8h-3v-6h-9l-3 6h-3l2-7z"/><path d="M40 14q8-8 14-2l8 0v-7l3 7h5l-4 5v8h-3v-6h-9l-3 6h-3l2-7z"/><path d="M84 8h8l4 8h14V9q9 2 6 11-3 5-10 5H86q-6-2-6-9z"/></g><path d="M25 14L84 16M80 27h34q6-1 5-6" stroke="#ffe7a8" stroke-width="1.5" fill="none"/></svg></i>' + n(9, function (i, x, y) { return p('xd-mote', 'left:' + x + '%;top:' + y * .6 + '%;animation-delay:-' + i * .6 + 's'); }); }
+    };
+    return '<div class="xd" aria-hidden="true">' + list.map(function (k) { return make[k] ? '<div class="xd-l xd-' + k + '">' + make[k]() + '</div>' : ''; }).join('') + '</div>';
+  }
+
+  /* avatares de Natal em pixel art (32×32) */
+  const XAV = { coelho: 'Coelhinho Noel', boneco: 'Bonequinho', rena: 'Reninha', biscoito: 'Biscoitinho', pinguim: 'Pinguim', urso: 'Ursinho de cachecol', mamae: 'Coelha Mamãe Noel' };
+  const avCache = {};
+  function avatarSrc(file) {
+    const m = /^lb-natal-([a-z]+)\.png$/.exec(file || ''); if (!m || !XAV[m[1]]) return '';
+    const k = m[1]; if (avCache[k]) return avCache[k];
+    const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32; const x = cv.getContext('2d');
+    const R = function (a, b, w, h, c) { x.fillStyle = c; x.fillRect(a, b, w, h); };
+    const disc = function (cx, cy, rx, ry, c) { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - y * y / (ry * ry + .5))); R(cx - w, cy + y, w * 2, 1, c); } };
+    R(0, 0, 32, 32, { coelho: '#8E0F2B', boneco: '#27417A', rena: '#1F5138', biscoito: '#F4B9CB', pinguim: '#9FCBEA', urso: '#6B2038', mamae: '#3A0D20' }[k]);
+    [[3, 5], [27, 3], [29, 17], [2, 20], [24, 9]].forEach(function (s) { R(s[0], s[1], 1, 1, '#FFFFFF'); });
+    const eyes = function (y, c) { R(11, y, 2, 3, c || '#2E2129'); R(19, y, 2, 3, c || '#2E2129'); R(11, y, 1, 1, '#fff'); R(19, y, 1, 1, '#fff'); };
+    const cheeks = function (y) { R(8, y, 3, 2, '#F59BB0'); R(21, y, 3, 2, '#F59BB0'); };
+    const santa = function () { R(9, 8, 14, 3, '#FFF6EE'); R(10, 5, 12, 3, '#C8243C'); R(12, 3, 9, 2, '#C8243C'); R(19, 2, 6, 3, '#C8243C'); disc(26, 5, 2, 2, '#FFF6EE'); };
+    const scarf = function (a, b) { R(7, 26, 18, 3, a); for (let i = 8; i < 24; i += 4) R(i, 26, 2, 3, b); R(20, 29, 4, 3, a); };
+    if (k === 'coelho' || k === 'mamae') {
+      R(8, 1, 4, 12, '#FFF6EE'); R(20, 1, 4, 12, '#FFF6EE'); R(9, 3, 2, 9, '#F59BB0'); R(21, 3, 2, 9, '#F59BB0'); disc(16, 18, 10, 9, '#FFF6EE'); eyes(16); cheeks(20); R(15, 20, 2, 1, '#E86A92'); R(14, 22, 1, 1, '#2E2129'); R(17, 22, 1, 1, '#2E2129');
+      if (k === 'coelho') { santa(); scarf('#1F5138', '#F6D872'); } else { R(8, 8, 16, 4, '#FFF6EE'); R(10, 6, 12, 2, '#B3123F'); R(12, 4, 8, 2, '#B3123F'); R(14, 9, 4, 2, '#F6D872'); R(6, 26, 20, 6, '#B3123F'); R(6, 26, 20, 2, '#FFF6EE'); R(14, 27, 4, 3, '#F6D872'); R(3, 2, 1, 3, '#F6D872'); R(2, 3, 3, 1, '#F6D872'); R(28, 24, 1, 3, '#F6D872'); R(27, 25, 3, 1, '#F6D872'); }
+    } else if (k === 'boneco') { disc(16, 18, 10, 9, '#FFFFFF'); R(10, 9, 12, 2, '#2E2129'); R(12, 2, 8, 7, '#2E2129'); R(12, 7, 8, 2, '#C8243C'); eyes(15); R(15, 19, 6, 2, '#E9963C'); [[11, 22], [13, 23], [15, 24], [17, 24], [19, 23], [21, 22]].forEach(function (p) { R(p[0], p[1], 1, 1, '#2E2129'); }); scarf('#C8243C', '#FFF6EE'); }
+    else if (k === 'rena') { [[6, 3], [7, 5], [8, 7], [9, 9], [4, 5], [5, 6], [9, 4], [8, 5]].forEach(function (p) { R(p[0], p[1], 2, 2, '#E3BE95'); R(30 - p[0], p[1], 2, 2, '#E3BE95'); }); disc(16, 18, 9, 9, '#A06A42'); R(4, 12, 5, 3, '#A06A42'); R(23, 12, 5, 3, '#A06A42'); disc(16, 23, 6, 4, '#E3BE95'); eyes(15); disc(16, 21, 2, 2, '#D92B45'); R(15, 20, 1, 1, '#fff'); R(14, 25, 4, 1, '#2E2129'); cheeks(20); }
+    else if (k === 'biscoito') { disc(16, 17, 11, 11, '#B87438'); for (let i = 8; i < 25; i += 2) R(i, 8 + (i % 4 ? 0 : 1), 2, 1, '#FFF6EE'); eyes(14); cheeks(19); R(12, 21, 8, 1, '#FFF6EE'); R(13, 22, 6, 1, '#FFF6EE'); R(14, 26, 4, 3, '#D92B45'); R(10, 26, 4, 3, '#3F8A5C'); R(18, 26, 4, 3, '#3F8A5C'); R(13, 4, 6, 2, '#3F8A5C'); R(15, 3, 2, 3, '#D92B45'); }
+    else if (k === 'pinguim') { disc(16, 19, 11, 12, '#1F2A44'); disc(16, 20, 8, 9, '#FFFFFF'); eyes(14); R(14, 18, 4, 2, '#E9963C'); cheeks(19); R(9, 8, 14, 2, '#FFF6EE'); R(10, 4, 12, 4, '#3F8A5C'); disc(16, 3, 2, 2, '#FFF6EE'); scarf('#C8243C', '#F6D872'); }
+    else { disc(8, 9, 4, 4, '#A06A42'); disc(24, 9, 4, 4, '#A06A42'); disc(8, 9, 2, 2, '#E3BE95'); disc(24, 9, 2, 2, '#E3BE95'); disc(16, 17, 10, 10, '#A06A42'); disc(16, 21, 5, 4, '#E3BE95'); eyes(14); R(14, 19, 4, 2, '#2E2129'); R(15, 22, 2, 1, '#2E2129'); cheeks(19); scarf('#1F5138', '#FFF6EE'); }
+    return (avCache[k] = cv.toDataURL());
+  }
   const P_ = function (d, f, s) { return '<path d="' + d + '" fill="' + f + '"' + (s ? ' stroke="' + s + '" stroke-width="3" stroke-linejoin="round"' : '') + '/>'; };
   const C_ = function (x, y, r, f) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>'; };
   const flower = function (x, y, r, f) { let h = ''; for (let i = 0; i < 5; i++) h += C_((x + Math.cos(i * 1.2566) * r).toFixed(1), (y + Math.sin(i * 1.2566) * r).toFixed(1), r * .75, f); return h + C_(x, y, r * .6, '#ffe08a'); };
@@ -10881,6 +11271,9 @@ HxM.Look = (function () {
   const puff = function (x, y, k) { return C_(x - 12 * k, y, 10 * k, '#fff') + C_(x, y - 6 * k, 14 * k, '#fff') + C_(x + 13 * k, y, 10 * k, '#fff') + C_(x, y + 2 * k, 11 * k, '#eef4ff'); };
   const eqNorm = function (e) { const o = {}; ['sky_star', 'sky_moon', 'sky_cons', 'sky_fx', 'apron'].forEach(function (k) { const v = e && e[k]; o[k] = typeof v === 'string' && /^[a-z]{0,16}$/.test(v) ? v : ''; }); return o; };
   Object.assign(STK, {
+    biscoito: C_(50, 24, 17, '#b87438') + P_('M38 38L10 46l5 15 22-5-8 34h16l5-22 5 22h16l-8-34 22 5 5-15-28-8z', '#b87438', '#fff') + C_(44, 22, 3, '#3b2110') + C_(57, 22, 3, '#3b2110') + C_(50, 54, 4, '#fff') + C_(50, 66, 4, '#fff'),
+    sino: P_('M50 14c-24 0-20 36-32 56h64C70 50 74 14 50 14z', '#e8c16a', '#fff') + C_(50, 77, 9, '#c9973f') + P_('M50 18L28 8v22zM50 18L72 8v22z', '#a30f2d', '#fff'),
+    floco: '<path d="M50 8v84M14 29l72 42M14 71l72-42M38 14l12 12 12-12M38 86l12-12 12 12" fill="none" stroke="#9fd0ff" stroke-width="7" stroke-linecap="round"/>',
     pinheiro: P_('M50 8L26 40h12L18 66h14L12 84h76L68 66h14L62 40h12z', '#2f6b4c', '#fff') + P_('M44 84h12v10H44z', '#8a5530') + C_(40, 52, 4, '#ff6f91') + C_(60, 66, 4, '#ffd45c') + C_(36, 74, 4, '#8fd0ff') + C_(50, 12, 6, '#ffd45c'),
     bengala: '<path d="M38 92V36c0-30 40-30 40-2" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M38 92V36c0-30 40-30 40-2" fill="none" stroke="#c8243c" stroke-width="16" stroke-dasharray="10 12"/>',
     meia: P_('M34 10h30v48c0 6 3 8 10 10 14 6 8 24-8 22-18-3-32-10-32-26z', '#c8243c', '#fff') + P_('M30 8h38v16H30z', '#fff6ee'),
@@ -10896,9 +11289,26 @@ HxM.Look = (function () {
     cometa: P_('M8 86C30 70 40 46 62 34l12 16C54 60 36 78 8 86z', '#9fd8ff') + P_('M68 18l6 14 15 2-11 11 3 15-13-8-13 8 3-15-11-11 15-2z', '#ffe58c', '#fff'),
     ovni: '<ellipse cx="50" cy="44" rx="22" ry="18" fill="#bff3ff"/><ellipse cx="50" cy="56" rx="44" ry="16" fill="#8e9bc4"/>' + C_(26, 57, 4, '#ffe08a') + C_(50, 62, 4, '#ff8fb3') + C_(74, 57, 4, '#72ff96') + C_(50, 40, 8, '#72ff96')
   });
-  const NEWBG = { petalas: 26, bolhas: -20, neve: 18 };
+  Object.assign(STK, {
+    gorrinho: P_('M18 66C22 30 52 8 76 22c10 6 12 18 14 30L74 44c-2 6-4 14-2 22z', '#c8243c', '#fff') + P_('M12 64h66v18H12z', '#fff6ee', '#e6d7c4') + C_(87, 56, 10, '#fff'),
+    presente: P_('M16 40h68v50H16z', '#b3123f', '#fff') + P_('M10 30h80v16H10z', '#d92b45', '#fff') + P_('M43 30h14v60H43z', '#f6d872') + P_('M50 30C24 30 24 6 36 10s14 20 14 20 2-16 14-20 12 20-14 20z', '#f6d872', '#fff'),
+    rena: P_('M30 30L16 8M22 18L8 20M70 30L84 8M78 18l14 2', 'none', '#8a5530') + C_(50, 58, 28, '#a06a42') + '<ellipse cx="50" cy="70" rx="19" ry="14" fill="#e3be95"/>' + C_(39, 52, 4, '#2e2129') + C_(61, 52, 4, '#2e2129') + C_(50, 66, 8, '#d92b45') + C_(47, 63, 2, '#fff'),
+    boneconeve: C_(50, 70, 24, '#fff') + C_(50, 36, 17, '#fff') + P_('M34 20h32v7H34zM40 4h20v17H40z', '#2e2129') + C_(44, 34, 3, '#2e2129') + C_(56, 34, 3, '#2e2129') + P_('M50 39l18 3-18 4z', '#e9963c') + P_('M32 49h36v8H32zM60 55h8v18h-8z', '#c8243c') + C_(50, 68, 3, '#2e2129') + C_(50, 80, 3, '#2e2129'),
+    vela: P_('M38 42h24v48H38z', '#c8243c', '#fff') + P_('M50 8c14 16 8 28 0 28s-14-12 0-28z', '#ffc44d', '#fff') + C_(50, 28, 4, '#fff3c4') + P_('M38 80C18 92 8 72 12 68s18 4 26 12zM62 80c20 12 30-8 26-12s-18 4-26 12z', '#2f6b4c', '#fff'),
+    luzes: '<path d="M4 30q46 34 92 0" fill="none" stroke="#2c4a3a" stroke-width="5"/>' + C_(18, 50, 9, '#ff5a6e') + C_(38, 62, 9, '#ffd866') + C_(62, 62, 9, '#6fd8ff') + C_(82, 50, 9, '#7ce38b'),
+    arvoreneve: P_('M50 10L30 36h10L22 60h12L14 82h72L66 60h12L60 36h10z', '#8fb0a5', '#fff') + P_('M50 10L40 24l10-3 10 3zM30 44l10-6 8 5 10-5 12 6-6-9H36z', '#fff') + P_('M44 82h12v12H44z', '#8a5530'),
+    estrelaouro: P_('M50 4l11 33 35 1-28 21 10 34-28-20-28 20 10-34L4 38l35-1z', '#f2c75c', '#fff6e4') + P_('M50 26l6 16h16L59 52l5 17-14-10-14 10 5-17-13-10h16z', '#fff3c4'),
+    coelhonoel: P_('M34 40C22 16 28 2 37 5s12 20 9 35M66 40c12-24 6-38-3-35S51 25 54 40', '#fff', '#d8a0b4') + C_(50, 66, 28, '#fff') + P_('M22 52C28 30 64 24 76 42l12 12-14-2H24z', '#b3123f') + P_('M20 48h58v10H20z', '#fff6ee', '#e6d7c4') + C_(89, 57, 7, '#f6d872') + C_(40, 70, 3.5, '#3b2a33') + C_(60, 70, 3.5, '#3b2a33') + C_(50, 78, 4, '#ff8fab'),
+    globo: P_('M22 76h56l8 18H14z', '#c9973f', '#fff6e4') + C_(50, 46, 36, '#bfe0f7') + P_('M50 24L34 48h8L30 66h40L58 48h8z', '#2f6b4c') + P_('M22 66q28 10 56 0-10 18-28 18T22 66z', '#fff') + C_(32, 34, 3, '#fff') + C_(68, 30, 3, '#fff') + C_(72, 52, 2.5, '#fff') + '<circle cx="50" cy="46" r="36" fill="none" stroke="#fff" stroke-width="4"/>',
+    coroanevada: P_('M14 72L8 28l22 18L50 14l20 32 22-18-6 44z', '#f2c75c', '#fff6e4') + P_('M14 72h72v12H14z', '#e8b74c', '#fff6e4') + C_(8, 26, 6, '#bfe0ff') + C_(50, 12, 7, '#d92b45') + C_(92, 26, 6, '#bfe0ff') + C_(50, 58, 7, '#bfe0ff') + C_(30, 62, 4, '#d92b45') + C_(70, 62, 4, '#d92b45'),
+    treno: P_('M14 30h20l10 20h32V34c22 2 24 36 0 40H30C14 70 12 52 14 30z', '#b3123f', '#f2c75c') + P_('M50 50V34h18v16z', '#2f6b4c', '#fff') + '<path d="M22 86h56q16-2 14-14M32 74v12M66 74v12" fill="none" stroke="#f2c75c" stroke-width="5" stroke-linecap="round"/>'
+  });
+  const NEWBG = { petalas: 26, bolhas: -20, neve: 18, natalouro: -11, natalpinhos: 20, auroranatal: 14 };
   function drawNew(g, kind, x, y, q, light) {
-    if (kind === 'petalas') { g.save(); g.translate(x, y); g.rotate(q.p * q.v); g.fillStyle = 'rgba(' + (light ? '214,90,130' : '255,183,205') + ',.6)'; g.beginPath(); g.ellipse(0, 0, 3 + q.v * 3, 2 + q.v, 0, 0, 7); g.fill(); g.restore(); }
+    if (kind === 'natalouro') { const a = .3 + .5 * Math.abs(Math.sin(q.p * 1.4)), r = 1.5 + q.v * 2; g.fillStyle = 'rgba(' + (light ? '176,128,30' : '255,216,128') + ',' + a + ')'; g.fillRect(x - r, y - .5, r * 2, 1); g.fillRect(x - .5, y - r, 1, r * 2); g.fillRect(x - 1, y - 1, 2, 2); }
+    else if (kind === 'natalpinhos') { const s = 3 + q.v * 3; if (q.p % 6 > 3.8 || Math.floor(q.v * 10) % 3 === 0) { g.fillStyle = 'rgba(' + (light ? '110,140,200' : '255,255,255') + ',.6)'; g.beginPath(); g.arc(x, y, 1 + q.v, 0, 7); g.fill(); return; } g.fillStyle = 'rgba(' + (light ? '40,110,75' : '110,200,150') + ',.55)'; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * .8, y + s * .6); g.lineTo(x - s * .8, y + s * .6); g.fill(); g.fillStyle = 'rgba(232,193,106,.8)'; g.fillRect(x - 1, y - s - 2, 2, 2); }
+    else if (kind === 'auroranatal') { const c = ['255,255,255', '255,222,140', '150,240,200', '190,160,255'][Math.floor(q.v * 10) % 4], r = 1 + q.v * 1.4; g.fillStyle = 'rgba(' + (light ? '90,80,150' : c) + ',.7)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (q.v > 1.1) { g.fillRect(x - r * 3, y - .5, r * 6, 1); g.fillRect(x - .5, y - r * 3, 1, r * 6); } }
+    else if (kind === 'petalas') { g.save(); g.translate(x, y); g.rotate(q.p * q.v); g.fillStyle = 'rgba(' + (light ? '214,90,130' : '255,183,205') + ',.6)'; g.beginPath(); g.ellipse(0, 0, 3 + q.v * 3, 2 + q.v, 0, 0, 7); g.fill(); g.restore(); }
     else if (kind === 'bolhas') { const r = 3 + q.v * 7; g.strokeStyle = 'rgba(' + (light ? '60,110,170' : '190,230,255') + ',.5)'; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x - r * .4, y - r * .5, 2, 2); }
     else { g.fillStyle = 'rgba(' + (light ? '110,140,200' : '255,255,255') + ',.65)'; g.beginPath(); g.arc(x, y, 1 + q.v * 1.6, 0, 7); g.fill(); }
   }
@@ -10912,7 +11322,9 @@ HxM.Look = (function () {
     if (kind === 'card') return '<span class="lk-card ' + k + ' shp-card"><b>' + esc(P.name) + '</b><q>Meu lugar é aqui</q></span>';
     if (kind === 'name') return '<span class="shp-name nm nm-' + k + '"><span>' + esc(P.name) + '</span></span>';
     if (kind === 'album') return '<span class="lk-album shp-album al-' + k + '"><span class="lk-ph"><img alt="" src="' + photo + '"></span></span>';
-    if (kind === 'bg') { const c = document.createElement('canvas'); c.width = 240; c.height = 150; const g = c.getContext('2d'); g.fillStyle = '#231a33'; g.fillRect(0, 0, 240, 150); for (let i = 0; i < 34; i++) drawNew(g, k, (i * 71 + 13) % 240, (i * 43 + 9) % 150, { p: i, v: .5 + (i % 7) / 7 }, false); return '<img class="shp-full" alt="" src="' + c.toDataURL() + '">'; }
+    if (kind === 'deco') return '<span class="shp-deco">' + decoHTML([k]) + '</span>';
+    if (kind === 'avatar') return '<span class="lk-av shp-av"><img class="px" alt="" src="' + avatarSrc('lb-natal-' + k + '.png') + '"></span>';
+    if (kind === 'bg') { const c = document.createElement('canvas'); c.width = 240; c.height = 150; const g = c.getContext('2d'); g.fillStyle = '#231a33'; g.fillRect(0, 0, 240, 150); if (k === 'auroranatal') auroraBands(g, 240, 150, 2, false); for (let i = 0; i < 34; i++) drawNew(g, k, (i * 71 + 13) % 240, (i * 43 + 9) % 150, { p: i, v: .5 + (i % 7) / 7 }, false); return '<img class="shp-full" alt="" src="' + c.toDataURL() + '">'; }
     return '';
   }
   const stk = function (k) { return '<svg viewBox="0 0 100 100" aria-hidden="true">' + (STK[k] || '') + '</svg>'; };
@@ -10926,7 +11338,17 @@ HxM.Look = (function () {
     if (f === 'borboletas') h = fly(20, 30, 16, '#b69cff', -20) + fly(118, 22, 12, '#ff9fc0', 25) + fly(116, 108, 17, '#8fd0ff', 15) + fly(18, 104, 10, '#ffd45c', -30);
     if (f === 'nuvens') h = puff(30, 118, 1) + puff(104, 120, .9) + puff(68, 128, 1.1) + puff(14, 30, .55) + puff(122, 26, .5);
     if (f === 'guirlanda') { for (let i = 0; i < 26; i++) { const a = i * .2417, x = 68 + Math.cos(a) * 56, y = 68 + Math.sin(a) * 56; h += C_(x.toFixed(1), y.toFixed(1), 9, i % 2 ? '#2f6b4c' : '#1f4d36'); if (i % 4 === 1) h += C_((x + 2).toFixed(1), (y - 2).toFixed(1), 4, '#d92b45'); } h += P_('M68 122C52 108 40 122 52 130zM68 122c16-14 28 0 16 8zM66 124l-8 18M70 124l8 18', '#c8243c', '#fff') + C_(68, 123, 5, '#ffd45c'); }
+    if (f === 'flocosneve') { h = '<circle cx="68" cy="68" r="58" fill="none" stroke="#bfe0ff" stroke-width="2"/>'; for (let i = 0; i < 10; i++) { const a = i * .6283, x = 68 + Math.cos(a) * 58, y = 68 + Math.sin(a) * 58, r = i % 2 ? 6 : 10; let d = ''; for (let j = 0; j < 6; j++) d += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'l' + (Math.cos(j * 1.047) * r).toFixed(1) + ' ' + (Math.sin(j * 1.047) * r).toFixed(1); h += '<path d="' + d + '" stroke="#eef8ff" stroke-width="2" stroke-linecap="round"/>'; } }
+    if (f === 'natalgala') { h = '<circle cx="68" cy="68" r="59" fill="none" stroke="#d8ab4e" stroke-width="7"/><circle cx="68" cy="68" r="59" fill="none" stroke="#fff6e4" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 11"/>' + P_('M68 122C52 104 36 124 56 130zM68 122c16-18 32 2 12 8zM66 124l-10 12h9zM70 124l10 12h-9z', '#a30f2d', '#f3d488') + C_(68, 124, 5, '#f3d488'); }
     if (f === 'piscapisca') { h = '<circle cx="68" cy="68" r="58" fill="none" stroke="#2c4a3a" stroke-width="3"/>'; for (let i = 0; i < 14; i++) { const a = i * .4488, x = (68 + Math.cos(a) * 60).toFixed(1), y = (68 + Math.sin(a) * 60).toFixed(1), c = ['#ff5a6e', '#ffd866', '#6fd8ff', '#7ce38b'][i % 4]; h += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="' + c + '" opacity=".35"/>' + C_(x, y, 5, c); } }
+    const ring = function (n, r, make) { let o = ''; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 - 1.5708; o += make(+(68 + Math.cos(a) * r).toFixed(1), +(68 + Math.sin(a) * r).toFixed(1), i, a); } return o; };
+    const leaf = function (x, y, a, c) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="11" ry="5" fill="' + c + '" transform="rotate(' + a + ' ' + x + ' ' + y + ')"/>'; };
+    const bow = function (y, c, t) { return P_('M68 ' + y + 'C52 ' + (y - 18) + ' 36 ' + (y + 2) + ' 56 ' + (y + 8) + 'zM68 ' + y + 'c16-18 32 2 12 8zM66 ' + (y + 2) + 'l-10 13h9zM70 ' + (y + 2) + 'l10 13h-9z', c, t) + C_(68, y + 1, 5, t); };
+    if (f === 'azevinhonatal') h = ring(22, 59, function (x, y, i) { return leaf(x, y, i * 16.4 + (i % 2 ? 50 : 130), i % 2 ? '#2f6b4c' : '#1f4d36'); }) + ring(7, 60, function (x, y) { return C_(x - 3, y, 4.5, '#d92b45') + C_(x + 4, y - 1, 4.5, '#b3123f') + C_(x, y + 5, 4.5, '#d92b45'); });
+    if (f === 'docenatal') h = '<circle cx="68" cy="68" r="59" fill="none" stroke="#fff6ee" stroke-width="10"/><circle cx="68" cy="68" r="59" fill="none" stroke="#c8243c" stroke-width="10" stroke-dasharray="11 12"/>' + bow(122, '#2f6b4c', '#f6d872') + [[24, 26], [112, 28]].map(function (p) { return C_(p[0], p[1], 11, '#fff') + C_(p[0], p[1], 7, '#d92b45') + C_(p[0], p[1], 3, '#fff'); }).join('');
+    if (f === 'nevepinho') h = ring(36, 59, function (x, y, i) { return leaf(x, y, i * 10 + (i % 2 ? 60 : 120), i % 3 ? '#3f7a66' : '#2f5f50'); }) + ring(12, 61, function (x, y, i) { return C_(x, y, i % 2 ? 4 : 6, '#fff'); }) + P_('M26 108l-6 14 10 8 10-8-4-14zM108 24l-8-12 14-6 8 10z', '#8a5530', '#c99f7e');
+    if (f === 'sinosnatal') h = '<circle cx="68" cy="68" r="58" fill="none" stroke="#b3123f" stroke-width="5"/><circle cx="68" cy="68" r="63" fill="none" stroke="#f2c75c" stroke-width="2" stroke-dasharray="3 6"/>' + [[42, 112], [94, 112]].map(function (p) { return P_('M' + p[0] + ' ' + (p[1] - 4) + 'c-13 0-10 18-17 26h34c-7-8-4-26-17-26z', '#f2c75c', '#fff6e4') + C_(p[0], p[1] + 25, 4, '#c9973f'); }).join('') + bow(108, '#b3123f', '#f6d872');
+    if (f === 'coroanatal') h = '<circle cx="68" cy="68" r="59" fill="none" stroke="#c9973f" stroke-width="9"/><circle cx="68" cy="68" r="59" fill="none" stroke="#fff0b8" stroke-width="2"/>' + ring(20, 59, function (x, y, i) { return C_(x, y, i % 2 ? 2.5 : 4, i % 2 ? '#fff' : '#b3123f'); }) + P_('M38 18L32-12l20 14 16-24 16 24 20-14-6 30q-30-10-60 0z', '#f2c75c', '#fff6e4') + C_(32, -13, 4, '#bfe0ff') + C_(68, -23, 5, '#d92b45') + C_(104, -13, 4, '#bfe0ff') + C_(68, 6, 5, '#bfe0ff') + ring(8, 68, function (x, y, i) { return i === 0 || i === 4 ? '' : '<path d="M' + x + ' ' + (y - 7) + 'v14M' + (x - 7) + ' ' + y + 'h14M' + (x - 4) + ' ' + (y - 4) + 'l8 8M' + (x + 4) + ' ' + (y - 4) + 'l-8 8" stroke="#dff1ff" stroke-width="2" fill="none"/>'; }) + bow(124, '#8e0f2b', '#f6d872');
     return h ? '<svg viewBox="0 0 136 136" aria-hidden="true">' + h + '</svg>' : '';
   }
 
@@ -10944,10 +11366,11 @@ HxM.Look = (function () {
       status: str(l.status, 60),
       music: { title: str(m.title, 60), artist: str(m.artist, 60), url: str(m.url, 300), cover: img(m.cover) },
       avatar: SQ.AVATAR.test(l.avatar || '') ? l.avatar : '',
-      name: ['brilho', 'arcoiris'].indexOf(l.name) >= 0 ? l.name : '', album: ['washi', 'dourada'].indexOf(l.album) >= 0 ? l.album : '',
+      name: ['brilho', 'arcoiris', 'natal'].indexOf(l.name) >= 0 ? l.name : '', album: ['washi', 'dourada'].indexOf(l.album) >= 0 ? l.album : '',
       eq: eqNorm(l.eq),
-      card: { style: ['classico', 'polaroid', 'bilhete', 'carta', 'neon'].indexOf(k.style) >= 0 ? k.style : 'classico', phrase: str(k.phrase, 120), interests: str(k.interests, 160), hide: Array.isArray(k.hide) ? k.hide.filter(function (x) { return ['bio', 'interests', 'music', 'phrase'].indexOf(x) >= 0; }) : [] },
+      card: { style: ['classico', 'polaroid', 'bilhete', 'carta', 'neon', 'natalino'].indexOf(k.style) >= 0 ? k.style : 'classico', phrase: str(k.phrase, 120), interests: str(k.interests, 160), hide: Array.isArray(k.hide) ? k.hide.filter(function (x) { return ['bio', 'interests', 'music', 'phrase'].indexOf(x) >= 0; }) : [] },
       bg: BGS[l.bg] ? l.bg : 'none',
+      deco: (Array.isArray(l.deco) ? l.deco : []).filter(function (x, i, a) { return DECOS.hasOwnProperty(x) && a.indexOf(x) === i; }).slice(0, 3),
       order: order, hidden: Array.isArray(l.hidden) ? l.hidden.filter(function (x) { return AREAS[x]; }) : [], star: AREAS[l.star] ? l.star : ''
     };
   }
@@ -10970,7 +11393,7 @@ HxM.Look = (function () {
     const cover = custom ? '<img alt="" src="' + esc(P.banner) + '" style="object-position:' + c.x + '% ' + c.y + '%;transform:scale(' + c.z + ');transform-origin:' + c.x + '% ' + c.y + '%">' : '';
     const bg = c.preset ? COVERS[c.preset][1] : (custom ? '#000' : 'linear-gradient(120deg,' + accent + ',#17131B 75%)');
     const stickers = look.stickers.map(function (s, i) { return '<span class="lk-stk" data-i="' + i + '" style="left:' + s.x + '%;top:' + s.y + '%;width:min(' + s.s + '%,' + s.s * 6 + 'px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(' + s.r + 'deg)">' + stk(s.k) + '</span>'; }).join('');
-    return '<div class="lk-hero"><div class="lk-cover" style="background:' + bg + '">' + cover + '</div><div class="pf-head"><div class="lk-av f-' + frameFor(P.slot, look.frame) + '"><img alt="" src="' + esc(P.photo) + '">' + frameArt(frameFor(P.slot, look.frame)) + '</div><div class="pf-id"><h1 class="nm' + (look.name ? ' nm-' + look.name : '') + '"><span>' + esc(P.name) + '</span> ' + HxM.Club.badge(P.slot) + '</h1><p>' + esc(P.bio || '') + '</p>' + (look.status ? '<span class="lk-status">' + esc(look.status) + '</span>' : '') + '</div>' + (acts || '') + '</div>' + stickers + '</div>';
+    return '<div class="lk-hero"><div class="lk-cover" style="background:' + bg + '">' + cover + decoHTML(look.deco) + '</div><div class="pf-head"><div class="lk-av f-' + frameFor(P.slot, look.frame) + '"><img alt="" src="' + esc(P.photo) + '">' + frameArt(frameFor(P.slot, look.frame)) + '</div><div class="pf-id"><h1 class="nm' + (look.name ? ' nm-' + look.name : '') + '"><span>' + esc(P.name) + '</span> ' + HxM.Club.badge(P.slot) + '</h1><p>' + esc(P.bio || '') + '</p>' + (look.status ? '<span class="lk-status">' + esc(look.status) + '</span>' : '') + '</div>' + (acts || '') + '</div>' + stickers + '</div>';
   }
 
   function musicHTML(look) {
@@ -10999,6 +11422,10 @@ HxM.Look = (function () {
     return list;
   }
 
+  function auroraBands(g, w, h, t, light) {
+    ['90,230,170', '120,170,255', '210,130,240'].forEach(function (c, k) { g.strokeStyle = 'rgba(' + c + ',' + (light ? .16 : .2) + ')'; g.lineWidth = 34 - k * 6; g.lineCap = 'round'; g.beginPath(); for (let x = -20; x <= w + 20; x += 20) { const y = h * (.08 + k * .09) + Math.sin(x / 80 + t * .3 + k * 2) * 26; if (x < 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); });
+  }
+
   /* ---------- fundos animados (um único laço, ~24 q/s) ---------- */
   let raf = 0, last = 0, parts = null, partsKey = '';
   const calm = function () { return document.body.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches; };
@@ -11016,6 +11443,7 @@ HxM.Look = (function () {
     const light = cv.dataset.light === '1', key = kind + w + 'x' + h;
     if (key !== partsKey) { partsKey = key; parts = []; const n = kind === 'nebula' ? 5 : kind === 'hearts' ? 16 : Math.min(90, Math.round(w * h / 6000)); for (let i = 0; i < n; i++) parts.push({ x: Math.random() * w, y: Math.random() * h, v: .4 + Math.random(), p: Math.random() * 6.3 }); }
     const ink = light ? '90,60,130' : '255,255,255';
+    if (kind === 'auroranatal') auroraBands(g, w, h, t / 1000, light);
     parts.forEach(function (q, i) {
       q.p += dt;
       if (kind === 'stars') { g.fillStyle = 'rgba(' + ink + ',' + (.25 + .45 * Math.abs(Math.sin(q.p * q.v))) + ')'; g.fillRect(q.x, q.y, i % 7 ? 2 : 3, i % 7 ? 2 : 3); }
@@ -11095,7 +11523,7 @@ HxM.Look = (function () {
   }
 
   /* ---------- editor ---------- */
-  const CATS = [['cover', 'Capa'], ['frame', 'Moldura'], ['theme', 'Cores'], ['stickers', 'Adesivos'], ['status', 'Status'], ['music', 'Música'], ['card', 'Cartão'], ['areas', 'Seções'], ['bg', 'Fundo'], ['name', 'Nome'], ['albumf', 'Álbum']];
+  const CATS = [['cover', 'Capa'], ['frame', 'Moldura'], ['theme', 'Cores'], ['stickers', 'Adesivos'], ['status', 'Status'], ['music', 'Música'], ['card', 'Cartão'], ['areas', 'Seções'], ['bg', 'Fundo'], ['deco', 'Enfeites animados'], ['avatar', 'Avatar'], ['name', 'Nome'], ['albumf', 'Álbum']];
   function editor() {
     if (document.querySelector('.pe')) return;
     const me = S.meId(), P = SQ.person(me), count = HxM.Ach.count(me);
@@ -11109,14 +11537,14 @@ HxM.Look = (function () {
     document.addEventListener('hxm:section', close);
 
     function preview() {
-      const box = $('.pe-prev'), y = box.scrollTop, Q = Object.assign({}, P, { banner: d.banner }), th = themeOf(d.look, d.accent);
+      const box = $('.pe-prev'), y = box.scrollTop, Q = Object.assign({}, P, { banner: d.banner, photo: d.look.avatar ? avatarSrc(d.look.avatar) || (HxM.config.avatarBase || 'avatares/') + d.look.avatar : P.basePhoto }), th = themeOf(d.look, d.accent);
       const names = tabs(d.look).map(function (a, i) { return '<button class="' + (i ? '' : 'on') + '">' + (d.look.star === a ? '★ ' : '') + AREAS[a] + '</button>'; }).join('');
       box.innerHTML = '<div class="pf' + th.cls + '" style="' + th.css + '">' + canvas(d.look, me) + hero(Q, d.look, d.accent) + blocks(Q, d.look, true) + '<div class="tabs pf-tabs" style="margin-top:12px">' + names + '</div></div>';
       if (cat === 'stickers' && sel >= 0) { const s = box.querySelector('.lk-stk[data-i="' + sel + '"]'); if (s) s.classList.add('sel'); }
       box.scrollTop = y; wake();
     }
-    const LOJA = { preset: 'cover', frame: 'frame', theme: 'theme', bg: 'bg', style: 'card', addstk: 'sticker', name: 'name', albumf: 'album' };
-    const opt = function (act, val, on_, inner, off) { if (LOJA[act] && val && HxM.Shop.locked(LOJA[act], val)) { off = true; inner += '<small>🔒 Loja</small>'; } return '<button type="button" class="pe-opt' + (on_ ? ' on' : '') + '" data-e="' + act + '" data-v="' + val + '"' + (off ? ' disabled' : '') + ' aria-pressed="' + !!on_ + '">' + inner + '</button>'; };
+    const LOJA = { deco: 'deco', avatar: 'avatar', preset: 'cover', frame: 'frame', theme: 'theme', bg: 'bg', style: 'card', addstk: 'sticker', name: 'name', albumf: 'album' };
+    const opt = function (act, val, on_, inner, off) { if (LOJA[act] && val && HxM.Shop.locked(LOJA[act], val)) { off = true; inner += '<small>🔒 ' + (HxM.Shop.lockedItem(LOJA[act], val).price ? 'Loja' : 'Passe') + '</small>'; } return '<button type="button" class="pe-opt' + (on_ ? ' on' : '') + '" data-e="' + act + '" data-v="' + val + '"' + (off ? ' disabled' : '') + ' aria-pressed="' + !!on_ + '">' + inner + '</button>'; };
     const range = function (label, path, min, max, step, v) { return '<label>' + label + '<input type="range" data-r="' + path + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></label>'; };
     const text = function (path, ph, max, v, type) { return '<input type="' + (type || 'text') + '" data-t="' + path + '" maxlength="' + max + '" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(v) + '">'; };
     function panel() {
@@ -11130,13 +11558,15 @@ HxM.Look = (function () {
       if (cat === 'stickers') { const s = L.stickers[sel]; h = '<p class="muted small">Toque para adicionar e arraste na prévia (até 20).</p><div class="pe-grid">' + Object.keys(STK).map(function (k) { return opt('addstk', k, false, stk(k)); }).join('') + '</div>' + (s ? '<h3>Adesivo selecionado</h3>' + range('Tamanho', 'stk.s', 6, 40, 1, s.s) + range('Giro', 'stk.r', -180, 180, 5, s.r) + range('Horizontal', 'stk.x', 0, 100, 1, s.x) + range('Vertical', 'stk.y', 0, 100, 1, s.y) + '<button class="btn danger small" data-e="delstk">Remover</button>' : ''); }
       if (cat === 'status') h = text('status', 'Escreva seu status', 60, L.status) + '<div class="pe-grid">' + STATUS.map(function (x) { return opt('status', x, L.status === x, x); }).join('') + opt('status', '', !L.status, 'Sem status') + '</div>';
       if (cat === 'music') h = text('music.title', 'Nome da música', 60, L.music.title) + text('music.artist', 'Artista', 60, L.music.artist) + text('music.url', 'Link (https://…)', 300, L.music.url, 'url') + '<button class="btn ghost small" data-e="mcover">Capa do álbum</button> ' + (L.music.cover ? '<button class="btn ghost small" data-e="nomcover">Tirar capa</button>' : '');
-      if (cat === 'card') h = '<div class="pe-grid">' + [['classico', 'Clássico'], ['polaroid', 'Polaroid'], ['bilhete', 'Bilhete'], ['carta', 'Carta'], ['neon', 'Neon']].map(function (x) { return opt('style', x[0], L.card.style === x[0], x[1]); }).join('') + '</div><h3>Conteúdo</h3>' + text('card.phrase', 'Frase pessoal', 120, L.card.phrase) + text('card.interests', 'Interesses, separados por vírgula', 160, L.card.interests) +
+      if (cat === 'card') h = '<div class="pe-grid">' + [['classico', 'Clássico'], ['polaroid', 'Polaroid'], ['bilhete', 'Bilhete'], ['carta', 'Carta'], ['neon', 'Neon'], ['natalino', 'Cartão de Natal']].map(function (x) { return opt('style', x[0], L.card.style === x[0], x[1]); }).join('') + '</div><h3>Conteúdo</h3>' + text('card.phrase', 'Frase pessoal', 120, L.card.phrase) + text('card.interests', 'Interesses, separados por vírgula', 160, L.card.interests) +
         [['bio', 'Mostrar descrição'], ['phrase', 'Mostrar frase'], ['interests', 'Mostrar interesses'], ['music', 'Mostrar música']].map(function (x) { return '<label class="line">' + x[1] + '<input type="checkbox" data-k="' + x[0] + '"' + (L.card.hide.indexOf(x[0]) < 0 ? ' checked' : '') + '></label>'; }).join('') + '<p class="muted small">O cartão aparece quando há uma frase ou interesses.</p>';
       if (cat === 'areas') h = '<p class="muted small">Cartão e Música ficam no topo; as outras são abas. ★ destaca uma área.</p>' + L.order.map(function (a, i) { const hid = L.hidden.indexOf(a) >= 0, b = function (act, t, label, off) { return '<button data-e="' + act + '" data-v="' + a + '" aria-label="' + label + ' ' + AREAS[a] + '"' + (off ? ' disabled' : '') + '>' + t + '</button>'; }; return '<div class="pe-sec"><span>' + AREAS[a] + (hid ? ' (oculta)' : '') + '</span>' + b('secstar', L.star === a ? '★' : '☆', 'Destacar') + b('sechide', hid ? '🙈' : '👁', hid ? 'Mostrar' : 'Ocultar') + b('secup', '↑', 'Subir', !i) + b('secdown', '↓', 'Descer', i === L.order.length - 1) + '</div>'; }).join('');
       if (cat === 'bg') h = '<div class="pe-grid">' + Object.keys(BGS).map(function (k) { return opt('bg', k, L.bg === k, BGS[k], k === 'aurora' && !HxM.Club.has(me, 'premium')); }).join('') + '</div>';
-      if (cat === 'name') h = '<div class="pe-grid">' + [['', 'Simples'], ['brilho', 'Brilhos'], ['arcoiris', 'Arco-íris']].map(function (x) { return opt('name', x[0], L.name === x[0], x[1]); }).join('') + '</div>';
+      if (cat === 'deco') h = '<p class="muted small">Até 3 enfeites animados no seu banner. Só o seu perfil muda.</p><div class="pe-grid">' + Object.keys(DECOS).map(function (k) { return opt('deco', k, L.deco.indexOf(k) >= 0, '<span class="sample xd-sample">' + decoHTML([k]) + '</span>' + DECOS[k]); }).join('') + '</div>' + (L.deco.length ? '<button type="button" class="btn ghost block" data-e="nodeco">Tirar todos os enfeites</button>' : '');
+      if (cat === 'avatar') h = '<div class="pe-grid">' + opt('avatar', '', !L.avatar, 'Minha foto') + Object.keys(XAV).map(function (k) { return opt('avatar', k, L.avatar === 'lb-natal-' + k + '.png', '<img class="px pe-av" alt="" src="' + avatarSrc('lb-natal-' + k + '.png') + '">' + XAV[k]); }).join('') + '</div>';
+      if (cat === 'name') h = '<div class="pe-grid">' + [['', 'Simples'], ['brilho', 'Brilhos'], ['arcoiris', 'Arco-íris'], ['natal', 'Festivo']].map(function (x) { return opt('name', x[0], L.name === x[0], x[1]); }).join('') + '</div>';
       if (cat === 'albumf') h = '<p class="muted small">Vale para as fotos do seu álbum.</p><div class="pe-grid">' + [['', 'Sem moldura'], ['washi', 'Fita washi'], ['dourada', 'Dourada']].map(function (x) { return opt('albumf', x[0], L.album === x[0], x[1]); }).join('') + '</div>';
-      if (['preset', 'cover', 'frame', 'theme', 'stickers', 'card', 'bg', 'name', 'albumf'].indexOf(cat) >= 0) h += '<button type="button" class="btn ghost block" data-e="loja">Ver mais na Loja</button>';
+      if (['preset', 'cover', 'frame', 'theme', 'stickers', 'card', 'bg', 'name', 'albumf', 'deco', 'avatar'].indexOf(cat) >= 0) h += '<button type="button" class="btn ghost block" data-e="loja">Ver mais na Loja</button>';
       $('.pe-body').innerHTML = h;
     }
     const all = function () { panel(); preview(); };
@@ -11173,6 +11603,9 @@ HxM.Look = (function () {
       else if (a === 'status') L.status = v;
       else if (a === 'style') L.card.style = v;
       else if (a === 'bg') L.bg = v;
+      else if (a === 'deco') { const i = L.deco.indexOf(v); if (i >= 0) L.deco.splice(i, 1); else if (L.deco.length >= 3) return UI.toast('Escolha até 3 enfeites'); else L.deco.push(v); }
+      else if (a === 'nodeco') L.deco = [];
+      else if (a === 'avatar') L.avatar = v ? 'lb-natal-' + v + '.png' : '';
       else if (a === 'addstk') { if (L.stickers.length >= 20) return UI.toast('Limite de 20 adesivos'); L.stickers.push({ k: v, x: 30 + Math.random() * 40, y: 25 + Math.random() * 20, s: 14, r: 0 }); sel = L.stickers.length - 1; }
       else if (a === 'delstk') { L.stickers.splice(sel, 1); sel = -1; }
       else if (a === 'secstar') L.star = L.star === v ? '' : v;
@@ -11204,7 +11637,7 @@ HxM.Look = (function () {
     all();
   }
 
-  return { preview: preview, norm: norm, themeOf: themeOf, hero: hero, blocks: blocks, tabs: tabs, canvas: canvas, wake: wake, albumHTML: albumHTML, editor: editor, addPhotos: addPhotos, view: view, AREAS: AREAS,
+  return { avatarSrc: avatarSrc, XAV: XAV, preview: preview, norm: norm, themeOf: themeOf, hero: hero, blocks: blocks, tabs: tabs, canvas: canvas, wake: wake, albumHTML: albumHTML, editor: editor, addPhotos: addPhotos, view: view, AREAS: AREAS,
     toggleFav: function () { onlyFav = !onlyFav; } };
 })();
 </script>
@@ -11392,7 +11825,7 @@ HxM.Club = (function () {
     if (mine && it && it.kind === 'dress') use = '<button class="btn block" id="pd-dress">Abrir no editor do Ateliê</button>';
     UI.sheet({
       title: p.name,
-      html: '<div class="pd"><span class="art">' + art(p) + '</span><p>' + esc(p.description) + '</p>' + (it ? '<p class="muted small">' + esc(HxM.Shop.how(it)) + '</p>' : '') +
+      html: '<div class="pd"><span class="art">' + art(p) + '</span><p>' + esc(p.description) + '</p>' + (p.sku ? HxM.Natal.rarTag(p.sku) : '') + (it ? '<p class="muted small">' + esc(HxM.Shop.how(it)) + '</p>' : '') +
         (mine ? '<p class="have">✓ Adquirido · é seu para sempre</p>' + use : priceTag(p) + (p.min_plan ? ' <span class="lbb ' + p.min_plan + '">' + p.min_plan.toUpperCase() + '</span>' : '') + '<button class="btn block" id="pd-buy"' + (!allowed || data.balance < cost(p) ? ' disabled' : '') + '>' + (!allowed ? 'Exclusivo de assinantes' : data.balance < cost(p) ? 'Faltam ' + fmt(cost(p) - data.balance) : 'Comprar') + '</button><button class="btn ghost block" id="pd-wish">' + (wish ? 'Tirar da wishlist' : '♡ Adicionar à wishlist') + '</button>') + '</div>',
       onMount: function (b, close) {
         const on = function (sel, fn) { const el = b.querySelector(sel); if (el) el.addEventListener('click', fn); };
@@ -11598,8 +12031,36 @@ HxM.Natal = (function () {
     { sku: 'natal-vestido-bengala', name: 'Doce Bengala', price: 180, desc: 'Curtinho listrado de vermelho e branco, com laços.',
       cfg: look(C('#C8243C', '#FFF6E8', '#C8243C', '#1E4D38', '#FFF6E8', '#1E4D38'), { neck: 'redondo', strap: 'fina', sleeve: 'curta', bust: 'simples', waist: 'laco', len: 'acima', shape: 'rodada', details: ['lacinhos', 'babado'], pat: { id: 'listras', zone: 'skirt', scale: 1, soft: 0, c: '#FFF6E8' }, acc: { meias: { id: 'listrada', c: '#C8243C' } } }) },
     { sku: 'natal-vestido-estrela', name: 'Estrela-Guia', price: 320, desc: 'Sereia dourada de paetês com cauda.',
-      cfg: look(C('#C9A04A', '#E8C16A', '#B98A32', '#FFF3E0', '#FFF6E8', '#FFF3E0'), { neck: 'vfundo', strap: 'fina', sleeve: 'sem', bust: 'sobreposicao', waist: 'cinto', len: 'chao', shape: 'sereia', train: 'sim', fab: F('paete'), acc: { colar: { id: 'pingente', c: '#FFF6E8' }, luvas: { id: 'longa', c: '#E8C16A' } } }) }
+      cfg: look(C('#C9A04A', '#E8C16A', '#B98A32', '#FFF3E0', '#FFF6E8', '#FFF3E0'), { neck: 'vfundo', strap: 'fina', sleeve: 'sem', bust: 'sobreposicao', waist: 'cinto', len: 'chao', shape: 'sereia', train: 'sim', fab: F('paete'), acc: { colar: { id: 'pingente', c: '#FFF6E8' }, luvas: { id: 'longa', c: '#E8C16A' } } }) },
+    { sku: "natal-mamae-noel", name: "Mamãe Noel de Gala", price: 0, desc: "Corpete de veludo, saia volumosa, pelo branco e laços dourados. Exclusivo do Club.", cfg: {"v": 2, "neck": "coracao", "strap": "sem", "sleeve": "caida", "bust": "corset", "bustDet": ["laco"], "waist": "laco", "len": "chao", "shape": "rodada", "details": ["arminho", "camadas", "perolas", "laco", "bordado"], "acc": {"chapeu": {"id": "noel", "c": "#A30F2D"}, "luvas": {"id": "longa", "c": "#FFF8F0"}}, "cols": {"bodice": "#A30F2D", "sleeves": "#A30F2D", "skirt": "#A30F2D", "waist": "#E8C16A", "trim": "#FFF8F0", "bows": "#E8C16A"}, "fab": {"bodice": "veludo", "sleeves": "veludo", "skirt": "veludo"}} },
+    { sku: "natal-noite-geada", name: "Noite de Geada", price: 0, desc: "Azul profundo com prata, cauda e flocos. Exclusivo do Club.", cfg: {"v": 2, "neck": "bardot", "strap": "sem", "sleeve": "sino", "bust": "drapeado", "waist": "faixa", "len": "chao", "shape": "gode", "train": "sim", "details": ["estrelinhas", "perolas", "barra"], "pat": {"id": "flocos", "zone": "skirt", "c": "#F2F6FF"}, "acc": {"colar": {"id": "perolas", "c": "#FFF8F0"}}, "cols": {"bodice": "#152A5C", "sleeves": "#BFD6F5", "skirt": "#152A5C", "waist": "#C9D4E8", "trim": "#F2F6FF", "bows": "#C9D4E8"}, "fab": {"bodice": "cetim", "sleeves": "cetim", "skirt": "cetim"}} },
+    { sku: "natal-biscoito", name: "Biscoito de Gengibre", price: 190, desc: "Curto cor de biscoito com glacê branco e botões.", cfg: {"v": 2, "neck": "redondo", "strap": "larga", "sleeve": "bufante", "waist": "faixa", "len": "curta", "shape": "rodada", "details": ["botoes", "babado", "costura"], "cols": {"bodice": "#A8642F", "sleeves": "#A8642F", "skirt": "#B87438", "waist": "#A30F2D", "trim": "#FFF8F0", "bows": "#1F5138"}, "fab": {"bodice": "algodao", "sleeves": "algodao", "skirt": "algodao"}} },
+    { sku: "natal-sinos", name: "Sinos de Prata", price: 230, desc: "Midi plissado claro com guizos e fitas.", cfg: {"v": 2, "neck": "alto", "sleeve": "longa", "waist": "cinto", "len": "midi", "shape": "plissada", "details": ["guizos", "fitas"], "cols": {"bodice": "#E7EAF2", "sleeves": "#E7EAF2", "skirt": "#D5DBE8", "waist": "#8E0F2B", "trim": "#FFF8F0", "bows": "#8E0F2B"}, "fab": {"bodice": "seda", "sleeves": "seda", "skirt": "seda"}} },
+    { sku: "natal-rosa-neve", name: "Algodão de Neve", price: 250, desc: "Natal delicado em rosa e branco, todo em tule.", cfg: {"v": 2, "neck": "coracao", "strap": "fina", "sleeve": "transparente", "waist": "laco", "len": "longa", "shape": "camadas", "details": ["flores", "perolas"], "cols": {"bodice": "#F4B9CB", "sleeves": "#FFF8F0", "skirt": "#F8CEDA", "waist": "#FFFFFF", "trim": "#FFFFFF", "bows": "#E58AA8"}, "fab": {"bodice": "tule", "sleeves": "tule", "skirt": "tule"}} },
+    { sku: "natal-lareira", name: "Serão na Lareira", price: 210, desc: "Mangas longas e lã vinho para as noites frias.", cfg: {"v": 2, "neck": "alto", "sleeve": "longa", "waist": "cintoLargo", "len": "longa", "shape": "evase", "details": ["botoes", "barra"], "acc": {"sapatos": {"id": "bota", "c": "#4A2A1C"}, "luvas": {"id": "curta", "c": "#F2D7B0"}}, "cols": {"bodice": "#6B2038", "sleeves": "#6B2038", "skirt": "#4A1528", "waist": "#C9784A", "trim": "#F2D7B0", "bows": "#C9784A"}, "fab": {"bodice": "linho", "sleeves": "linho", "skirt": "linho"}} }
   ];
+
+  /* ================= Christmas Wishes · parte 2 — expansão ================= */
+  const dress = function (sku, name, price, desc, cols, o, fab) { DRESSES.push({ sku: sku, name: name, price: price, desc: desc, cfg: look(C.apply(null, cols), Object.assign({ fab: typeof fab === 'string' ? F(fab) : fab }, o)) }); };
+  const AC = function (o) { const r = {}; Object.keys(o).forEach(function (k) { const v = o[k].split(' '); r[k] = { id: v[0], c: v[1] }; }); return r; };
+  /* cores: corpete, mangas, saia, cintura, acabamento, laços/capas */
+  dress('natal2-noelina', 'Noelina', 240, 'Curto de veludo vermelho com gola e punhos de pele, gorro e botas.', ['#B3123F', '#B3123F', '#B3123F', '#2E2129', '#FFF6E8', '#B3123F'], { neck: 'redondo', sleeve: 'longa', waist: 'cintoLargo', len: 'curta', shape: 'rodada', details: ['golapele', 'punhos', 'arminho', 'botoes'], acc: AC({ chapeu: 'noel #B3123F', sapatos: 'bota #2E2129', meias: 'lisa #FFF3E0' }) }, 'veludo');
+  dress('natal2-arvore', 'Noite da Árvore', 300, 'Saia em andares como um pinheiro, com bolinhas, festão e pisca-pisca.', ['#1F5138', '#2F6B4C', '#1F5138', '#C9A04A', '#E8C16A', '#B3123F'], { neck: 'coracao', strap: 'fina', sleeve: 'ombro', bust: 'corset', waist: 'faixa', len: 'chao', shape: 'pinheiro', details: ['bolinhas', 'festao', 'azevinhos'], acc: AC({ laco: 'tiara #E8C16A', brincos: 'gota #D92B45' }) }, 'veludo');
+  dress('natal2-champanhe', 'Champanhe e Pérolas', 320, 'Silhueta de sino em cetim marfim, pérolas, laços e festão dourado.', ['#F1E3C4', '#FFF6E8', '#EBDAB4', '#C9A04A', '#C9A04A', '#C9A04A'], { neck: 'bardot', strap: 'sem', sleeve: 'caida', bust: 'sobreposicao', waist: 'laco', len: 'chao', shape: 'sinonatal', details: ['perolas', 'festao', 'laco'], acc: AC({ colar: 'perolas #FFF8F0', luvas: 'longa #FFF3E0' }) }, 'cetim');
+  dress('natal2-capa-pinho', 'Passeio na Neve', 310, 'Mangas longas e capa verde até o chão, debruada de branco.', ['#6B2038', '#6B2038', '#4A1528', '#C9A04A', '#FFF6E8', '#1F5138'], { neck: 'alto', sleeve: 'longa', waist: 'cinto', len: 'chao', shape: 'evase', details: ['manto', 'punhos', 'botoes'], acc: AC({ chapeu: 'gorrola #1F5138', luvas: 'curta #1F5138' }) }, 'linho');
+  dress('natal2-bengala-gala', 'Bengala de Festa', 260, 'Saia listrada de bengala doce com capinha vermelha.', ['#FFF6E8', '#FFF6E8', '#FFF6E8', '#1F5138', '#C8243C', '#C8243C'], { neck: 'redondo', strap: 'larga', sleeve: 'bufante', waist: 'laco', len: 'midi', shape: 'balone', pat: { id: 'listras', zone: 'skirt', scale: 2, soft: 0, c: '#C8243C' }, details: ['capelet', 'babado'], acc: AC({ sapatos: 'salto #C8243C' }) }, 'algodao');
+  dress('natal2-glace', 'Casinha de Glacê', 220, 'Biscoito coberto de glacê escorrendo e botões de bala.', ['#B87438', '#B87438', '#A8642F', '#C8243C', '#FFF6E8', '#C8243C'], { neck: 'coracao', strap: 'larga', sleeve: 'bufante', waist: 'faixa', len: 'acima', shape: 'balone', details: ['glace', 'botoes'], acc: AC({ laco: 'laco #C8243C', meias: 'listrada #C8243C' }) }, 'algodao');
+  dress('natal2-ceu-geado', 'Céu de Dezembro', 270, 'Tule azul-noite com flocos bordados e estrelinhas.', ['#22386B', '#8FB4D9', '#22386B', '#C9D4E8', '#F2F6FF', '#C9D4E8'], { neck: 'v', strap: 'fina', sleeve: 'transparente', bust: 'drapeado', waist: 'faixa', len: 'longa', shape: 'gode', details: ['neve', 'estrelinhas'], acc: AC({ brincos: 'pendente #C9D4E8' }) }, 'tule');
+  dress('natal2-sininhos', 'Coral de Sinos', 230, 'Vermelho plissado com broche de azevinho e guizos.', ['#C8243C', '#FFF6E8', '#A8172F', '#1F5138', '#E8C16A', '#1F5138'], { neck: 'quadrado', strap: 'larga', sleeve: 'sino', waist: 'cinto', len: 'midi', shape: 'plissada', details: ['guizos', 'azevinhos'], acc: AC({ sapatos: 'sapatilha #1F5138' }) }, 'seda');
+  dress('natal2-casaco-carmim', 'Casaco Carmim', 280, 'Conjunto de inverno: casaco, cachecol, gorro, luvas e botas.', ['#FFF3E0', '#FFF3E0', '#1F5138', '#2E2129', '#FFF6E8', '#B3123F'], { neck: 'alto', sleeve: 'longa', waist: 'simples', len: 'acima', shape: 'evase', details: ['casaco', 'cachecol', 'punhos'], acc: AC({ chapeu: 'gorrola #B3123F', luvas: 'curta #2E2129', sapatos: 'bota #4A2A1C', meias: 'lisa #3A2430' }) }, 'linho');
+  dress('natal2-casaco-neve', 'Casaco Floco', 270, 'Casaco azul-gelo com gola de pele e protetor de orelhas.', ['#F7FAFF', '#F7FAFF', '#4A5C9A', '#4A5C9A', '#FFF6E8', '#8FB4D9'], { neck: 'alto', sleeve: 'longa', len: 'midi', shape: 'rodada', details: ['casaco', 'golapele', 'punhos'], acc: AC({ chapeu: 'orelheira #FFF3E0', luvas: 'curta #FFF3E0', sapatos: 'bota #E7EAF2' }) }, 'veludo');
+  dress('natal2-la-xadrez', 'Tarde de Chocolate', 200, 'Suéter creme, saia xadrez, cachecol e meias listradas.', ['#F1E3C4', '#F1E3C4', '#8E0F2B', '#1F5138', '#FFF6E8', '#1F5138'], { neck: 'alto', sleeve: 'longa', waist: 'cinto', len: 'curta', shape: 'evase', pat: { id: 'xadrez', zone: 'skirt', scale: 1, soft: 1, c: '#1F5138' }, details: ['cachecol'], acc: AC({ sapatos: 'bota #6B3A20', meias: 'listrada #8E0F2B', chapeu: 'boina #8E0F2B' }) }, 'algodao');
+  dress('natal2-algodao-rosa', 'Neve de Açúcar', 250, 'Rosa pastel em camadas com capinha branca.', ['#F4B9CB', '#FBD9E4', '#F8CEDA', '#E58AA8', '#FFFFFF', '#FFF3F7'], { neck: 'coracao', strap: 'fina', sleeve: 'transparente', waist: 'laco', len: 'longa', shape: 'camadas', details: ['capelet', 'neve', 'perolas'], acc: AC({ laco: 'presilha #FFFFFF' }) }, 'organza');
+  dress('natal2-floresta', 'Floresta Acesa', 290, 'Verde-azulado com cordões de luz e broche de azevinho.', ['#0F4A48', '#19675F', '#0F4A48', '#C9A04A', '#8FD0BC', '#0F4A48'], { neck: 'vfundo', strap: 'larga', sleeve: 'sino', waist: 'faixa', len: 'chao', shape: 'gode', details: ['luzinhas', 'ramos', 'azevinhos'], acc: AC({ laco: 'flor #D92B45' }) }, 'seda');
+  dress('natal2-azevinho', 'Marfim e Azevinho', 240, 'Marfim evasê com barra de pinheiro e broche.', ['#FFF3E0', '#FFF3E0', '#F6EBD6', '#B3123F', '#1F5138', '#B3123F'], { neck: 'amplo', sleeve: 'curta', bust: 'estruturado', waist: 'laco', len: 'midi', shape: 'sinonatal', details: ['ramos', 'azevinhos'], acc: AC({ colar: 'gargantilha #B3123F', sapatos: 'salto #B3123F' }) }, 'cetim');
+  /* exclusivos do Passe */
+  dress('natal2-x-imperial', 'Mamãe Noel Imperial', 0, 'Veludo volumoso, manto real, corpete com azevinho, pele macia, filigrana e laços de ouro. Com acessórios. Exclusivo do Passe.', ['#B3123F', '#B3123F', '#B3123F', '#E8C16A', '#FFF6E8', '#8E0F2B'], { neck: 'coracao', strap: 'sem', sleeve: 'longa', bust: 'corset', waist: 'laco', len: 'chao', shape: 'imperial', details: ['mantoreal', 'golapele', 'punhos', 'arminho', 'filigrana', 'festao', 'azevinhos', 'laco'], acc: AC({ chapeu: 'noel #B3123F', luvas: 'longa #FFF3E0', colar: 'perolas #FFF6E8', brincos: 'gota #E8C16A', sapatos: 'salto #E8C16A' }) }, 'veludo');
+  dress('natal2-x-aurora', 'Rainha do Inverno', 0, 'Azul-gelo e prata, manto azul-profundo, constelação dourada e coroa de neve. Exclusivo do Passe.', ['#DCEBFA', '#BFD6F5', '#CFE4F7', '#8FB4D9', '#FFFFFF', '#22386B'], { neck: 'vfundo', strap: 'fina', sleeve: 'sino', bust: 'sobreposicao', waist: 'cinto', len: 'chao', shape: 'imperial', details: ['mantoreal', 'constelacao', 'filigrana', 'neve', 'golapele'], acc: AC({ chapeu: 'coroaneve #E8C16A', colar: 'pingente #DCEBFA', brincos: 'pendente #FFFFFF', luvas: 'longa #FFFFFF' }) }, 'cetim');
 
   /* ---------- itens da coleção (desenhados pelo próprio serviço) ---------- */
   /* [sku, categoria, tipo, chave(s), nome, preço, descrição] */
@@ -11628,8 +12089,64 @@ HxM.Natal = (function () {
     ['natal-ceu-lua', 'ceu', 'sky', 'moon:natal', 'Lua de ceia', 80, 'Uma lua cor de luz de vela.'],
     ['natal-ceu-cons', 'ceu', 'sky', 'cons:natal', 'Constelações de festa', 60, 'Traços vermelhos e verdes.'],
     ['natal-ceu-neve', 'ceu', 'sky', 'fx:neve', 'Neve no céu', 100, 'Flocos caindo sobre a pintura.'],
-    ['natal-leitura', 'books', 'rd', 'natal', 'Papel Véspera', 60, 'Leitura em verde-noite.']
+    ['natal-leitura', 'books', 'rd', 'natal', 'Papel Véspera', 60, 'Leitura em verde-noite.'],
+    ["natal-capa-rosa", "capas", "cover", "natal_rosa", "Capa Natal Rosé", 90, "Neve delicada em rosa e pérola."],
+    ["natal-capa-noite", "capas", "cover", "natal_noite", "Capa Noite Estrelada", 90, "Azul profundo, estrelas e colinas nevadas."],
+    ["natal-capa-gala", "capas", "cover", "natal_gala", "Capa Gala Dourada", 0, "Cortinas vinho e luz dourada. Exclusiva do Club."],
+    ["natal-tema-bordo", "capas", "theme", "natal_bordo", "Paleta Ceia Dourada", 60, "Bordô e madeira quente."],
+    ["natal-moldura-flocos", "molduras", "frame", "flocosneve", "Moldura Flocos", 100, "Cristais de neve em volta da foto."],
+    ["natal-moldura-gala", "molduras", "frame", "natalgala", "Moldura Laço de Gala", 0, "Ouro, pérolas e laço vermelho. Exclusiva do Club."],
+    ["natal-adesivos-ceia", "adesivos", "sticker", "biscoito,sino,floco", "Pacote Ceia", 70, "Biscoito, sino e floco de neve."],
+    ["natal-gochi-mamae", "gochi", "gc", "hat:mamae", "Touca de Mamãe Noel do Gochi", 0, "Touca com laço dourado. Exclusiva do Club."]
   ].concat(DRESSES.map(function (d) { return [d.sku, 'atelie', 'dress', d.sku, d.name, d.price, d.desc]; }));
+  /* itens: exclusivos têm preço 0 e só chegam pelo Passe */
+  const it = function (sku, cat, kind, key, name, price, desc) { ITEMS.push([sku, cat, kind, key, name, price, desc]); };
+  const XP = ' Exclusivo do Passe.';
+  /* Ateliê */
+  [['capelet', 'capelet', 'Capinha com pele', 90], ['manto', 'manto', 'Capa longa', 110], ['casaco', 'casaco', 'Casaco de inverno', 120], ['cachecol', 'cachecol', 'Cachecol', 60], ['golapele', 'golapele', 'Gola de pele', 70], ['punhos', 'punhos', 'Punhos de pele', 60],
+   ['bolinhas', 'bolinhas', 'Bolinhas de árvore', 80], ['festao', 'festao', 'Festão dourado', 90], ['luzinhas', 'luzinhas', 'Pisca-pisca na saia', 90], ['neve', 'neve', 'Flocos bordados', 70], ['glace', 'glace', 'Glacê', 70], ['azevinhos', 'azevinhos', 'Broche de azevinho', 60], ['ramos', 'ramos', 'Barra de pinheiro', 70]
+  ].forEach(function (a) { it('natal2-peca-' + a[0], 'atelie', 'at', a[1], a[2], a[3], 'Detalhe para combinar em qualquer vestido.'); });
+  [['sinonatal', 'Silhueta Sino', 80], ['pinheiro', 'Silhueta Pinheiro', 100], ['balone', 'Silhueta Balonê', 80], ['imperial', 'Silhueta Imperial', 120]].forEach(function (a) { it('natal2-saia-' + a[0], 'atelie', 'at', a[0], a[1], a[2], 'Novo modelo de saia para o Ateliê.'); });
+  it('natal2-gorrola', 'atelie', 'at', 'gorrola', 'Gorro de lã', 60, 'Acessório com pompom.'); it('natal2-orelheira', 'atelie', 'at', 'orelheira', 'Protetor de orelhas', 60, 'Fofinho para o inverno.');
+  it('natal2-x-mantoreal', 'atelie', 'at', 'mantoreal', 'Manto real', 0, 'Manto com arminho e borda de ouro.' + XP); it('natal2-x-filigrana', 'atelie', 'at', 'filigrana', 'Filigrana de ouro', 0, 'Barra trabalhada em ouro.' + XP);
+  it('natal2-x-constelacao', 'atelie', 'at', 'constelacao', 'Constelação de inverno', 0, 'Estrelas bordadas pela saia.' + XP); it('natal2-x-coroaneve', 'atelie', 'at', 'coroaneve', 'Coroa de neve', 0, 'Coroa combinando com os vestidos do Passe.' + XP);
+  /* Floricultura */
+  [['amarilis', 'Amarílis', 90, 'Flor alta de inverno.'], ['heleboro', 'Rosa-de-natal', 80, 'Heléboro delicado.'], ['camelia', 'Camélia de inverno', 80, 'Camadas de pétalas.'], ['cravo', 'Cravo natalino', 60, 'Pétalas franzidas.'], ['pinheiro', 'Ramo de pinheiro', 60, 'Base verde para arranjos.'], ['eucaprata', 'Eucalipto prateado', 60, 'Folhagem fria e suave.'], ['algodao', 'Ramo de algodão', 70, 'Capulhos brancos.'], ['frutinhas', 'Ramo de frutinhas', 70, 'Galhos com bagas coloridas.'], ['pinheirinho', 'Pinheirinho decorado', 120, 'Árvore de mesa com estrela.'],
+   ['pinha', 'Pinha', 40, 'Um toque rústico.'], ['bolanatal', 'Bola de Natal', 50, 'Em várias cores.'], ['sininho', 'Sininho', 50, 'Com lacinho.'], ['lacofita', 'Laço de fita', 40, 'Fitas em várias cores.'], ['vela', 'Vela acesa', 60, 'Luz para o arranjo.'], ['luzinhas', 'Cordão de luzes', 70, 'Lâmpadas coloridas.'], ['bonequinho', 'Bonequinho de neve', 70, 'Para espetar no vaso.'], ['presentinho', 'Presentinho', 50, 'Caixinha com laço.'],
+   ['vnoel', 'Vaso Papai Noel', 130, 'Cachepô com rosto e barba.'], ['vboneco', 'Vaso Boneco de Neve', 130, 'Com cartola e cachecol.'], ['vrena', 'Vaso Rena', 130, 'Nariz vermelho e galhada.'], ['vpresente', 'Vaso Presente', 110, 'Caixa com laço dourado.'], ['vcesta', 'Cachepô de vime', 90, 'Trançado com laço vermelho.'], ['vtreno', 'Suporte trenó', 140, 'Arranjo sobre um trenó.'], ['vfitas', 'Vaso Laços e Estrelas', 110, 'Fita, laço e estrelas.']
+  ].forEach(function (a) { it('natal2-fl-' + a[0], 'flora', 'fl', a[0], a[1], a[2], a[3]); });
+  [['vglobo', 'Vaso Globo de Neve', 'Vidro com pinheiro e neve sobre base dourada.'], ['vimperial', 'Urna Imperial', 'Ouro, pérolas e veludo.'], ['arranjogala', 'Arranjo de Gala', 'Pinho, poinsétias, ouro e pequenas luzes.'], ['arranjoneve', 'Arranjo de Neve', 'Flores de gelo, prata e luzes.'], ['estrelaouro', 'Estrela imperial', 'Ponteira de ouro.'], ['lacoimperial', 'Laço imperial', 'Veludo com filetes dourados.']
+  ].forEach(function (a) { it('natal2-x-' + a[0], 'flora', 'fl', a[0], a[1], 0, a[2] + XP); });
+  /* Gochi */
+  [['fit:sueter', 'Suéter de Natal', 90, 'Listras e estampa de inverno.'], ['fit:rena', 'Fantasia de rena', 160, 'Macacão, galhadas e nariz vermelho.'], ['fit:boneco', 'Fantasia de boneco de neve', 160, 'Com cartola e nariz de cenoura.'], ['fit:arvore', 'Roupinha de árvore', 150, 'Pinheirinho com enfeites e estrela.'], ['fit:presente', 'Roupinha de presente', 130, 'Uma caixa com laço.'],
+   ['neck:cachecol', 'Cachecol vermelho', 60, 'Quentinho.'], ['neck:cachecolverde', 'Cachecol listrado', 60, 'Verde e dourado.'], ['neck:gravata', 'Laço de festa', 50, 'Gravatinha borboleta.'], ['neck:sino', 'Coleira com sino', 50, 'Tlim-tlim.'], ['back:neve', 'Asas de neve', 120, 'Asas azul-claras.'],
+   ['hat:la', 'Touca de lã', 70, 'Verde com pompom.'], ['hat:estrela', 'Estrela de topo', 70, 'Uma estrela entre as antenas.'], ['hat:azevinho', 'Laço de azevinho', 60, 'Folhas e frutinhas.'],
+   ['skin:rubi', 'Aparência Rubi', 140, 'Vermelho natalino.'], ['skin:pinho', 'Aparência Pinho', 140, 'Verde-pinheiro.'], ['skin:neve', 'Aparência Neve', 140, 'Branquinho.'], ['skin:gelo', 'Aparência Azul-gelo', 140, 'Azul bem claro.'], ['skin:noite', 'Aparência Noite Feliz', 150, 'Azul profundo.'],
+   ['scene:vila', 'Vila nevada', 120, 'Casinhas acesas na neve.']
+  ].forEach(function (a) { it('natal2-gochi-' + a[0].replace(':', '-'), 'gochi', 'gc', a[0], a[1], a[2], a[3]); });
+  [['fit:mamae', 'Gochi Mamãe Noel', 'Vestido vermelho com pele e touca.'], ['fit:duende', 'Ajudante do Noel', 'Roupa de duende com chapéu.'], ['back:ouro', 'Asas douradas', 'Asas de gala.'], ['skin:ourogala', 'Aparência Ouro de Gala', 'Dourado luminoso.'], ['skin:auroraboreal', 'Aparência Aurora', 'Lilás, rosa e azul.'], ['scene:auroragala', 'Céu de aurora', 'Aurora e estrelas na floresta.']
+  ].forEach(function (a) { it('natal2-x-gochi-' + a[0].replace(':', '-'), 'gochi', 'gc', a[0], a[1], 0, a[2] + XP); });
+  /* Perfil */
+  [['classico', 'Natal Tradicional', 'Árvores, presentes e guirlanda.'], ['pastel', 'Natal Algodão-doce', 'Rosa, branco e um coelhinho de neve.'], ['noite', 'Vila sob as Estrelas', 'Azul profundo e janelas acesas.'], ['salao', 'Sala Aconchegante', 'Lareira, madeira e luzes quentes.'], ['perolas', 'Salão de Pérolas', 'Arcos dourados e ornamentos.'], ['floresta', 'Floresta Mágica', 'Pinheiros nevados e luzinhas.'], ['doces', 'Casinha de Gengibre', 'Bengalas, balas e glacê.']
+  ].forEach(function (a) { it('natal2-capa-' + a[0], 'capas', 'cover', 'natal2_' + a[0], a[1], 110, a[2]); });
+  it('natal2-x-capa-baile', 'capas', 'cover', 'natal2_baile', 'Grande Baile de Natal', 0, 'Cortinas de veludo, lustres e a grande árvore.' + XP);
+  [['natal_algodao', 'Paleta Natal Pastel'], ['natal_polar', 'Paleta Meia-noite Polar'], ['natal_perola', 'Paleta Pérola e Ouro']].forEach(function (a) { it('natal2-' + a[0].replace('_', '-'), 'capas', 'theme', a[0], a[1], 60, 'Cores de Natal para o seu perfil.'); });
+  [['azevinhonatal', 'Moldura Azevinho', 100], ['docenatal', 'Moldura Doce Bengala', 100], ['nevepinho', 'Moldura Pinho Nevado', 110], ['sinosnatal', 'Moldura Sinos', 110]].forEach(function (a) { it('natal2-moldura-' + a[0], 'molduras', 'frame', a[0], a[1], a[2], 'Em volta da sua foto.'); });
+  it('natal2-x-moldura-coroa', 'molduras', 'frame', 'coroanatal', 'Moldura Coroa de Inverno', 0, 'Ouro, coroa, flocos e laço.' + XP);
+  Object.keys({ coelho: 1, boneco: 1, rena: 1, biscoito: 1, pinguim: 1, urso: 1 }).forEach(function (k) { it('natal2-av-' + k, 'molduras', 'avatar', k, 'Avatar ' + HxM.Look.XAV[k], 50, 'Avatar de Natal em pixel art.'); });
+  it('natal2-x-av-mamae', 'molduras', 'avatar', 'mamae', 'Avatar Coelha Mamãe Noel', 0, 'Avatar de gala.' + XP);
+  it('natal2-adesivos-inverno', 'adesivos', 'sticker', 'gorrinho,presente,rena,boneconeve', 'Pacote Bichinhos de Inverno', 70, 'Gorro, presente, rena e boneco de neve.');
+  it('natal2-adesivos-luzes', 'adesivos', 'sticker', 'vela,luzes,arvoreneve,estrelaouro', 'Pacote Luzes e Neve', 70, 'Vela, luzes, pinheiro e estrela.');
+  it('natal2-x-adesivos', 'adesivos', 'sticker', 'coelhonoel,globo,coroanevada,treno', 'Pacote Realeza de Inverno', 0, 'Coelho Noel, globo, coroa e trenó.' + XP);
+  [['neve', 'Neve caindo', 100], ['luzes', 'Luzes piscando', 90], ['estrelas', 'Estrelas brilhando', 90], ['flocos', 'Flocos atravessando', 90], ['particulas', 'Partículas de luz', 80], ['guirlanda', 'Guirlanda iluminada', 120], ['sinosbal', 'Sinos balançando', 90]].forEach(function (a) { it('natal2-deco-' + a[0], 'adesivos', 'deco', a[0], a[1], a[2], 'Enfeite animado para o banner.'); });
+  it('natal2-x-deco-guirlanda', 'adesivos', 'deco', 'guirlandaouro', 'Guirlanda imperial', 0, 'Guirlanda, luzes douradas e brilhos.' + XP);
+  it('natal2-x-deco-treno', 'adesivos', 'deco', 'treno', 'Trenó no céu', 0, 'Renas cruzando o banner.' + XP);
+  it('natal2-fundo-ouro', 'perfil', 'bg', 'natalouro', 'Fundo Poeira de Ouro', 120, 'Brilhos subindo devagar.'); it('natal2-fundo-pinhos', 'perfil', 'bg', 'natalpinhos', 'Fundo Pinheirinhos', 120, 'Pinheirinhos e neve caindo.');
+  it('natal2-x-fundo-aurora', 'perfil', 'bg', 'auroranatal', 'Fundo Aurora de Natal', 0, 'Aurora, estrelas e neve em movimento.' + XP);
+  it('natal2-cartao', 'perfil', 'card', 'natalino', 'Cartão de Natal', 90, 'Seu cartão com borda festiva.'); it('natal2-nome', 'perfil', 'name', 'natal', 'Nome festivo', 60, 'Seu nome em ouro e vermelho.');
+  const rarity = function (sku) { const i = HxM.Shop.item(sku); if (!i || sku.indexOf('natal') !== 0) return ''; return i.price === 0 ? 'Exclusivo do Passe' : i.price >= 250 ? 'Épico' : i.price >= 100 ? 'Raro' : 'Comum'; };
+  const rarTag = function (sku) { const r = rarity(sku); return r ? '<span class="nt-rar r-' + r.charAt(0).toLowerCase().replace('é', 'e') + '">' + r + '</span>' : ''; };
+
   HxM.Shop.add(ITEMS);
   const dressBy = function (sku) { return DRESSES.find(function (d) { return d.sku === sku; }); };
   const dressCache = {};
@@ -11656,7 +12173,7 @@ HxM.Natal = (function () {
     return kind === 'gc' ? !activeFor('a') && !activeFor('b') : !activeFor(slot || S.meId());
   }
   function filterCos(cos) {
-    const o = Object.assign({}, cos); ['hat', 'skin', 'scene'].forEach(function (k) { if (o[k] && lapsed('gc', k + ':' + o[k])) o[k] = ''; }); return o;
+    const o = Object.assign({}, cos); ['hat', 'skin', 'scene', 'fit', 'neck', 'back'].forEach(function (k) { if (o[k] && lapsed('gc', k + ':' + o[k])) o[k] = ''; }); return o;
   }
   /* desconto do plano: o banco recalcula na compra; aqui é só para mostrar o mesmo valor */
   function off(p) {
@@ -11679,7 +12196,7 @@ HxM.Natal = (function () {
   }
   function itemCard(sku, cls) {
     const i = HxM.Shop.item(sku);
-    return '<button class="nt-item ' + (cls || '') + '" data-action="natal:item" data-sku="' + sku + '" data-id="' + sku + '"><span class="nt-art">' + HxM.Shop.preview(sku) + '</span><b>' + esc(i.name) + '</b>' + priceHTML(sku) + '</button>';
+    return '<button class="nt-item ' + (cls || '') + '" data-action="natal:item" data-sku="' + sku + '" data-id="' + sku + '"><span class="nt-art">' + HxM.Shop.preview(sku) + '</span><b>' + esc(i.name) + '</b>' + rarTag(sku) + priceHTML(sku) + '</button>';
   }
   const rail = function (cards, cls) {
     return '<div class="rail ' + (cls || '') + '"><button class="rail-btn l" data-rail="-1" aria-label="Voltar">' + SQ.icon('back', 22) + '</button><div class="rail-scroll">' + cards.join('') + '</div><button class="rail-btn r" data-rail="1" aria-label="Avançar">' + SQ.icon('chev', 22) + '</button></div>';
@@ -11745,9 +12262,10 @@ HxM.Natal = (function () {
       '<nav class="nt-short" aria-label="Atalhos">' + short + '</nav>' + (base.hoje ? '<div class="nt-today">' + base.hoje + '</div>' : '') +
       cinema() +
       '<section class="nt-sec nt-runway">' + head('Ateliê', 'Christmas Runway', 'Vestidos prontos: comprou, vai para a coleção do Ateliê e pode ser personalizado.', 'app:go" data-id="atelie', 'Abrir o Ateliê') + rail(runway) + '</section>' +
+      '<section class="nt-sec">' + head('Meu Perfil', 'Christmas Decoration', 'Banners, molduras, avatares, adesivos e enfeites animados.', 'app:go" data-id="profile', 'Abrir meu perfil') + rail(pick(ITEMS.filter(function (a) { return a[0].indexOf('natal2-') === 0 && a[5] > 0 && ['capas', 'molduras', 'adesivos', 'perfil'].indexOf(a[1]) >= 0; }).map(function (a) { return a[0]; }))) + '</section>' +
       '<section class="nt-sec nt-coll">' + head('LoveBunny Store', 'Christmas Collection', '', 'natal:store', 'Ver toda a coleção') + rail(pick(['natal-capa-pinheiros', 'natal-moldura-luzes', 'natal-adesivos', 'natal-tema', 'natal-estampa-flocos', 'natal-detalhe-guizos', 'natal-ceu-lua', 'natal-ceu-cons', 'natal-leitura'])) + '</section>' +
-      '<section class="nt-sec nt-flora">' + head('Nossa Floricultura', 'Chegou na floricultura', '', 'app:go" data-id="flora', 'Montar um arranjo') + rail(pick(['natal-flor-poinsettia', 'natal-vaso', 'natal-folha-azevinho', 'natal-enfeite-estrela', 'natal-enfeite-bengala'])) + '</section>' +
-      '<section class="nt-sec nt-gochi">' + head('Gochi', 'O Natal do Gochi', '', 'app:go" data-id="gochi', 'Visitar o Gochi') + rail(pick(['natal-gochi-pisca', 'natal-gochi-noel', 'natal-gochi-rena'])) + '</section>' +
+      '<section class="nt-sec nt-flora">' + head('Nossa Floricultura', 'Chegou na floricultura', '', 'app:go" data-id="flora', 'Montar um arranjo') + rail(pick(['natal-flor-poinsettia', 'natal-vaso', 'natal-folha-azevinho', 'natal-enfeite-estrela', 'natal-enfeite-bengala'].concat(ITEMS.filter(function (a) { return a[0].indexOf('natal2-fl-') === 0; }).map(function (a) { return a[0]; })))) + '</section>' +
+      '<section class="nt-sec nt-gochi">' + head('Gochi', 'O Natal do Gochi', '', 'app:go" data-id="gochi', 'Visitar o Gochi') + rail(pick(['natal-gochi-pisca', 'natal-gochi-noel', 'natal-gochi-rena'].concat(ITEMS.filter(function (a) { return a[0].indexOf('natal2-gochi-') === 0; }).map(function (a) { return a[0]; })))) + '</section>' +
       '</div><div class="rows">' + base.continuar + base.lugares + base.resto + '</div>' + base.foot;
   }
 
@@ -11775,7 +12293,7 @@ HxM.Natal = (function () {
       SERVICES.map(function (sv) {
         const list = all.filter(function (x) { return svcOf(x[0]) === sv[0]; }); if (!list.length) return '';
         return '<section class="nt-svc"><h3>' + sv[1] + '</h3><div class="nt-perks">' + list.map(function (x) {
-          return '<div class="nt-perk"><span class="nt-art">' + HxM.Shop.preview(x[0]) + '</span><b>' + esc(HxM.Shop.item(x[0]).name) + '</b><small class="' + (x[1] ? 'perm' : 'temp') + '">' + (x[1] ? 'Fica para sempre' : 'Enquanto durar') + '</small></div>';
+          return '<button type="button" class="nt-perk" data-action="natal:peek" data-sku="' + x[0] + '" data-id="' + x[0] + '"><span class="nt-art">' + HxM.Shop.preview(x[0]) + '</span><b>' + esc(HxM.Shop.item(x[0]).name) + '</b><small class="' + (x[1] ? 'perm' : 'temp') + '">' + (mine(x[0]) ? '✓ Desbloqueado' : x[1] ? 'Fica para sempre' : 'Enquanto durar') + '</small></button>';
         }).join('') + '</div></section>';
       }).join('');
   }
@@ -11813,7 +12331,9 @@ HxM.Natal = (function () {
     return (avatars = (j.avatares || []).filter(function (a) { return a && a.id && a.nome && SQ.AVATAR.test(a.arquivo || ''); }));
   }
   async function pickAvatar() {
-    let list; try { list = await loadAvatars(); } catch (e) { return UI.toast('Não encontrei ' + base() + 'catalogo.json'); }
+    let list; try { list = await loadAvatars(); } catch (e) { list = []; }
+    list = Object.keys(HxM.Look.XAV).map(function (k) { return { id: k, nome: HxM.Look.XAV[k], arquivo: 'lb-natal-' + k + '.png', categoria: 'LoveBunny', sku: k === 'mamae' ? 'natal2-x-av-mamae' : 'natal2-av-' + k }; }).concat(list);
+    const srcOf = function (f) { return HxM.Look.avatarSrc(f) || base() + f; };
     const me = S.meId(), P = SQ.person(me), L = HxM.Look.norm(P.look);
     let chosen = null, cat = '';
     const cats = list.map(function (a) { return a.categoria || 'Natal'; }).filter(function (c, i, r) { return r.indexOf(c) === i; });
@@ -11825,7 +12345,7 @@ HxM.Natal = (function () {
       onMount: function (b, close) {
         const paint = function () {
           b.querySelector('.nt-cats').innerHTML = [''].concat(cats).map(function (c) { return '<button type="button" class="chip' + (c === cat ? ' active' : '') + '" data-c="' + esc(c) + '">' + esc(c || 'Todos') + '</button>'; }).join('');
-          b.querySelector('.nt-avs').innerHTML = list.filter(function (a) { return !cat || (a.categoria || 'Natal') === cat; }).map(function (a) { return '<button type="button" class="nt-av' + (chosen === a ? ' on' : '') + '" data-f="' + esc(a.arquivo) + '"><img alt="" loading="lazy" src="' + esc(base() + a.arquivo) + '"><span>' + esc(a.nome) + '</span></button>'; }).join('') || '<p class="muted">O catálogo está vazio.</p>';
+          b.querySelector('.nt-avs').innerHTML = list.filter(function (a) { return !cat || (a.categoria || 'Natal') === cat; }).map(function (a) { return '<button type="button" class="nt-av' + (chosen === a ? ' on' : '') + '" data-f="' + esc(a.arquivo) + '"><img alt="" loading="lazy" src="' + esc(srcOf(a.arquivo)) + '"><span>' + (a.sku && !mine(a.sku) ? '🔒 ' : '') + esc(a.nome) + '</span></button>'; }).join('') || '<p class="muted">O catálogo está vazio.</p>';
         };
         const save = function (file) {
           if (S.repo && S.repo.mode === 'remote' && !S.repo.lookOk) return UI.toast('Falta rodar o perfil-2.0.sql no Supabase');
@@ -11833,8 +12353,8 @@ HxM.Natal = (function () {
         };
         b.addEventListener('click', function (e) {
           const c = e.target.closest('[data-c]'); if (c) { cat = c.dataset.c; return paint(); }
-          const a = e.target.closest('[data-f]'); if (a) { chosen = list.find(function (x) { return x.arquivo === a.dataset.f; }); b.querySelector('[data-who="' + me + '"]').src = base() + chosen.arquivo; b.querySelector('#nt-use').disabled = false; return paint(); }
-          if (e.target.closest('#nt-use') && chosen) save(chosen.arquivo);
+          const a = e.target.closest('[data-f]'); if (a) { chosen = list.find(function (x) { return x.arquivo === a.dataset.f; }); b.querySelector('[data-who="' + me + '"]').src = srcOf(chosen.arquivo); b.querySelector('#nt-use').disabled = !!(chosen.sku && !mine(chosen.sku)); if (chosen.sku && !mine(chosen.sku)) UI.toast(HxM.Shop.item(chosen.sku).price ? 'Disponível na Christmas Collection' : 'Exclusivo do Passe'); return paint(); }
+          if (e.target.closest('#nt-use') && chosen && !(chosen.sku && !mine(chosen.sku))) save(chosen.arquivo);
           if (e.target.closest('#nt-back')) save('');
         });
         paint();
@@ -11850,13 +12370,19 @@ HxM.Natal = (function () {
       if (own) return HxM.Club.product(own.product.id);
       HxM.Club.load(); UI.toast(d ? 'Item indisponível: confira se o natal.sql foi rodado.' : 'Abrindo a Loja… toque de novo.');
     },
+    peek: function (el) {
+      const sku = el.dataset.sku, i = HxM.Shop.item(sku); if (!i) return;
+      const d = HxM.Club.data(), own = d && d.inventory.find(function (x) { return x.product.sku === sku; });
+      if (own) return HxM.Club.product(own.product.id);
+      UI.sheet({ title: i.name, html: '<div class="pd"><span class="art">' + HxM.Shop.preview(sku) + '</span><p>' + esc(i.desc) + '</p><p>' + rarTag(sku) + '</p><p class="muted small">Desbloqueado com o Christmas Club.</p></div>' });
+    },
     club: function () { HxM.Club.open('natal'); }, store: function () { HxM.Club.open('store', 'natal'); },
     avatars: pickAvatar, subscribe: subscribe, retry: function () { load(); }
   } };
   document.addEventListener('hxm:section', function () { load(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
 
-  return { active: active, home: home, clubTab: clubTab, load: load, grants: grants, lapsed: lapsed, filterCos: filterCos, off: off, price: price, discountOf: discountOf, dressImg: dressImg, openDress: openDress, DRESSES: DRESSES, ITEMS: ITEMS, activeFor: activeFor };
+  return { rarity: rarity, rarTag: rarTag, active: active, home: home, clubTab: clubTab, load: load, grants: grants, lapsed: lapsed, filterCos: filterCos, off: off, price: price, discountOf: discountOf, dressImg: dressImg, openDress: openDress, DRESSES: DRESSES, ITEMS: ITEMS, activeFor: activeFor };
 })();
 </script>
   <script>
