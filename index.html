@@ -2201,7 +2201,7 @@ HxM.views.missions = (function () {
       '<div class="m-title">' + U.esc(m.title) + '</div>' +
       '<div class="small muted">' + U.esc(m.description.length > 90 ? m.description.slice(0, 90) + '…' : m.description) + '</div>' +
       '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) +
-      '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + '</span></div>' +
+      '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' LB</span></div>' +
       (m.deadline ? '<div class="small ' + (overdue(m) ? 'overdue' : 'muted') + '" style="margin-top:6px">Prazo: ' + U.fmtDate(m.deadline) + (overdue(m) ? ' · atrasada' : '') + '</div>' : '') +
       '</div>';
   }
@@ -2241,7 +2241,7 @@ HxM.views.missions = (function () {
     if (!m) return '';
     return '<div class="m-panel"><div class="m-head"><span class="badge ' + m.status + '">' + STATUS[m.status] + '</span><button class="icon-btn" data-action="missions:unpin" aria-label="Fechar">✕</button></div>' +
       '<div class="m-title">' + U.esc(m.title) + '</div><div class="small muted">' + U.esc(m.description || 'Sem descrição') + '</div>' +
-      '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' pts</span></div>' +
+      '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' LB</span></div>' +
       '<button class="btn block" style="margin-top:12px" data-action="missions:open" data-id="' + m.id + '">Abrir missão</button></div>';
   }
   function legend() { return '<div class="legend">' + Object.keys(MC).map(function (k) { return '<span><i style="background:' + MC[k] + '"></i>' + STATUS[k].replace('Aguardando aprovação', 'Em aprovação') + '</span>'; }).join('') + '</div>'; }
@@ -2253,12 +2253,12 @@ HxM.views.missions = (function () {
     const sel = list.find(function (m) { return m.id === state.sel; }); if (!sel) state.sel = null;
     const next = all.filter(function (m) { return (m.to === me && (m.status === 'progress' || m.status === 'pending')) || (m.from === me && m.status === 'review'); }).sort(function (a, b) { return ORDER[a.status] - ORDER[b.status] || (a.deadline || '9').localeCompare(b.deadline || '9'); })[0];
     const chip = function (group, v, label) { return '<button class="chip ' + (state[group] === v ? 'active' : '') + '" data-action="missions:filter" data-group="' + group + '" data-v="' + v + '" aria-pressed="' + (state[group] === v) + '">' + label + '</button>'; };
-    const row = function (m) { return '<button class="obj" style="--c:' + MC[m.status] + '" data-action="missions:open" data-id="' + m.id + '"><i>' + (m.status === 'done' ? '✓' : GLYPH[m.category] || '✦') + '</i><span><b>' + U.esc(m.title) + '</b><small class="' + (overdue(m) ? 'overdue' : '') + '">' + U.esc(S.name(m.from)) + ' para ' + U.esc(S.name(m.to)) + (m.deadline ? ', até ' + U.fmtDate(m.deadline) : '') + '</small></span><em>+' + (Number(m.reward) || 0) + '</em></button>'; };
+    const row = function (m) { return '<button class="obj" style="--c:' + MC[m.status] + '" data-action="missions:open" data-id="' + m.id + '"><i>' + (m.status === 'done' ? '✓' : GLYPH[m.category] || '✦') + '</i><span><b>' + U.esc(m.title) + '</b><small class="' + (overdue(m) ? 'overdue' : '') + '">' + U.esc(S.name(m.from)) + ' para ' + U.esc(S.name(m.to)) + (m.deadline ? ', até ' + U.fmtDate(m.deadline) : '') + '</small></span><em>+' + (Number(m.reward) || 0) + ' LB</em></button>'; };
     const log = Object.keys(ORDER).sort(function (a, b) { return ORDER[a] - ORDER[b]; }).map(function (k) {
       const g = list.filter(function (m) { return m.status === k; });
       return g.length ? '<h2>' + (k === 'done' ? 'Histórico' : STATUS[k]) + '</h2>' + g.map(row).join('') : '';
     }).join('') || '<div class="empty">Nenhuma missão neste caminho. Toque em “Nova” para marcar a primeira no mapa.</div>';
-    const score = ['a', 'b'].map(function (p) { return '<span><b>' + all.reduce(function (n, m) { return n + (m.to === p && m.status === 'done' ? Number(m.reward) || 0 : 0); }, 0) + '</b>' + U.esc(S.name(p)) + ' conquistou</span>'; }).join('');
+    const score = ['a', 'b'].map(function (p) { return '<span><b>' + all.reduce(function (n, m) { return n + (m.to === p && m.status === 'done' ? Number(m.reward) || 0 : 0); }, 0) + ' LB</b>' + U.esc(S.name(p)) + ' conquistou</span>'; }).join('');
     return '<div class="li"><div class="add-bar"><div class="h-title">Missões</div><div style="display:flex;gap:8px"><button class="btn ghost" data-action="shop:open">Vales</button><button class="btn ghost" data-action="app:go" data-id="club">Club</button><button class="btn" data-action="missions:new">+ Nova</button></div></div>' +
       '<div class="li-cols wide-left"><div class="stick"><div class="world">' + mapSvg(list) + '</div>' +
       (sel ? panel(sel) : next ? '<button class="goal" data-action="missions:pin" data-id="' + next.id + '"><small>' + (next.status === 'review' ? 'Esperando sua aprovação' : 'Seu próximo objetivo') + '</small><b>' + U.esc(next.title) + '</b><span>Ver no mapa</span></button>' : '') + legend() + '</div>' +
@@ -2282,7 +2282,7 @@ HxM.views.missions = (function () {
       title: m.title,
       html: '<div class="m-head"><span class="badge">' + U.esc(m.category) + '</span><span class="badge ' + m.status + '">' + STATUS[m.status] + '</span></div>' +
         '<p>' + U.esc(m.description) + '</p>' +
-        '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' pts</span></div>' +
+        '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' LB</span></div>' +
         (m.deadline ? '<p class="small ' + (overdue(m) ? 'overdue' : 'muted') + '">Prazo: ' + U.fmtDate(m.deadline) + '</p>' : '') +
         (m.refusalNote ? '<div class="note">Recusada: ' + U.esc(m.refusalNote) + '</div>' : '') +
         (m.proof ? '<div class="section-title" style="margin-top:14px">Comprovação</div><div class="small">' + U.esc(m.proof.text || 'Sem texto') + '</div>' + (m.proof.image ? '<img class="proof-img" src="' + m.proof.image + '" alt="Comprovação">' : '') : '') +
@@ -2295,23 +2295,20 @@ HxM.views.missions = (function () {
   function form(m) {
     const me = S.meId(), edit = !!m;
     m = m || { title: '', description: '', category: 'Encontro', reward: 50, from: me, to: S.partnerId(), deadline: '' };
-    const people = [{ v: 'a', l: S.name('a') }, { v: 'b', l: S.name('b') }];
     UI.sheet({
       title: edit ? 'Editar missão' : 'Nova missão',
       html: '<form>' + UI.field('Título', '<input name="title" required maxlength="80" value="' + U.esc(m.title) + '">') +
         UI.field('Descrição', '<textarea name="description" maxlength="400">' + U.esc(m.description) + '</textarea>') +
         '<div class="row2">' + UI.field('Categoria', '<select name="category">' + UI.options(CATS, m.category) + '</select>') +
-        UI.field('Recompensa (pts)', '<input name="reward" type="number" min="0" max="1000" value="' + m.reward + '">') + '</div>' +
-        '<div class="row2">' + UI.field('Quem envia', '<select name="from">' + UI.options(people, m.from) + '</select>') +
-        UI.field('Quem recebe', '<select name="to">' + UI.options(people, m.to) + '</select>') + '</div>' +
+        UI.field('Recompensa (LB)', '<input name="reward" type="number" min="0" max="1000" value="' + m.reward + '">') + '</div>' +
+        '<div class="note">' + U.esc(S.name(m.to)) + ' recebe os LB quando a missão for concluída.</div>' +
         UI.field('Prazo (opcional)', '<input name="deadline" type="date" value="' + U.esc(m.deadline) + '">') +
         '<button class="btn block" type="submit">' + (edit ? 'Salvar' : 'Criar missão') + '</button></form>',
       onMount: function (b) {
         b.querySelector('form').addEventListener('submit', function (e) {
           e.preventDefault();
           const f = new FormData(e.target);
-          let from = f.get('from'), to = f.get('to');
-          if (from === to) to = from === 'a' ? 'b' : 'a';
+          const from = m.from, to = m.to;
           const vals = { title: f.get('title').trim(), description: f.get('description').trim(), category: f.get('category'), reward: Number(f.get('reward')) || 0, from: from, to: to, deadline: f.get('deadline') || '' };
           if (!vals.title) return;
           S.commit(function (d) {
@@ -2362,7 +2359,7 @@ HxM.views.missions = (function () {
     approve: function (el) {
       const m0 = find(el.dataset.id);
       S.commit(function (d) { const m = d.missions.find(function (x) { return x.id === el.dataset.id; }); m.status = 'done'; log(m, 'Aprovada (+' + m.reward + ')'); });
-      UI.closeSheet(); UI.toast('Aprovada! +' + (Number(m0.reward) || 0) + ' pontos para ' + S.name(m0.to));
+      UI.closeSheet(); UI.toast('Aprovada! +' + (Number(m0.reward) || 0) + ' LB para ' + S.name(m0.to));
     },
     refuse: function (el) {
       const id = el.dataset.id;
@@ -4915,7 +4912,7 @@ HxM.views.gochi = (function () {
 
 </script>
   <script>
-/* shop.js — Loja: troque os pontos das missões por vales */
+/* shop.js — Loja: troque os LB por vales. Com Supabase, quem cobra é o banco (voucher_buy). */
 HxM.views = HxM.views || {};
 HxM.views.shop = (function () {
   const U = HxM.Utils, S = HxM.Store, UI = HxM.UI;
@@ -4926,15 +4923,20 @@ HxM.views.shop = (function () {
   ];
   const item = function (kind) { return CATALOG.find(function (c) { return c.kind === kind; }); };
 
-  function open() {
-    const me = S.meId(), other = S.partnerId(), bal = S.balance(me);
+  let buying = false;
+  const remote = function () { return S.repo && S.repo.mode === 'remote' && S.repo.client; };
+  const wallet = function () { if (!remote()) return S.balance(S.meId()); const d = HxM.Club.data(); return d ? d.balance : null; };
+
+  async function open() {
+    if (remote() && wallet() === null) await HxM.Club.load();
+    const me = S.meId(), other = S.partnerId(), bal = wallet();
     const mine = S.data.vouchers.filter(function (v) { return v.owner === me; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
     const theirs = S.data.vouchers.filter(function (v) { return v.owner === other; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
     const ownedMine = mine.filter(function (v) { return v.status === 'owned'; }), usedMine = mine.filter(function (v) { return v.status === 'used'; });
 
     const shop = CATALOG.map(function (c) {
       return '<div class="card voucher"><div class="v-emoji">' + c.emoji + '</div><div class="grow"><b>' + c.title + '</b><span class="small muted">' + c.desc + '</span></div>' +
-        '<button class="btn" data-action="shop:buy" data-kind="' + c.kind + '"' + (bal < c.cost ? ' disabled' : '') + '>' + c.cost + ' pts</button></div>';
+        '<button class="btn" data-action="shop:buy" data-kind="' + c.kind + '"' + (bal === null || bal < c.cost ? ' disabled' : '') + '>' + c.cost + ' LB</button></div>';
     }).join('');
     const owned = ownedMine.length ? ownedMine.map(function (v) {
       const c = item(v.kind);
@@ -4947,7 +4949,7 @@ HxM.views.shop = (function () {
 
     UI.sheet({
       title: '🛍 Loja de vales',
-      html: '<div class="card level"><div class="lv">' + bal + '</div><div class="small muted">pontos disponíveis<br>Ganhe pontos concluindo missões que recebe.</div></div>' +
+      html: '<div class="card level"><div class="lv">' + (bal === null ? '–' : bal) + '</div><div class="small muted">' + (bal === null ? 'Sem conexão com a carteira agora.' : 'LB disponíveis<br>Ganhe LB concluindo missões que recebe.') + '</div></div>' +
         '<div class="section-title" style="margin-top:6px">Vales</div>' + shop +
         '<div class="section-title">Meus vales</div>' + owned +
         (usedMine.length ? '<div class="small muted" style="margin:8px 2px">' + usedMine.length + ' vale(s) já usado(s)</div>' : '') +
@@ -4959,11 +4961,25 @@ HxM.views.shop = (function () {
     open: open,
     buy: function (el) {
       const c = item(el.dataset.kind), me = S.meId();
-      if (S.balance(me) < c.cost) { UI.toast('Pontos insuficientes'); return; }
-      UI.confirmBox('Comprar ' + c.title + '?', 'Isso vai gastar ' + c.cost + ' pontos.', 'Comprar', function () {
-        if (S.balance(me) < c.cost) return;
-        S.commit(function (d) { const now = Date.now(); d.vouchers.unshift({ id: U.uid(), owner: me, kind: c.kind, cost: c.cost, status: 'owned', usedAt: null, createdAt: now, updatedAt: now }); });
-        UI.toast(c.emoji + ' Vale comprado!'); open();
+      if (wallet() === null || wallet() < c.cost) { UI.toast('LB insuficientes'); return; }
+      UI.confirmBox('Comprar ' + c.title + '?', 'Isso vai gastar ' + c.cost + ' LB.', 'Comprar', async function () {
+        if (buying || wallet() < c.cost) return;
+        const id = U.uid();
+        if (!remote()) {
+          S.commit(function (d) { const now = Date.now(); d.vouchers.unshift({ id: id, owner: me, kind: c.kind, cost: c.cost, status: 'owned', usedAt: null, createdAt: now, updatedAt: now }); });
+          UI.toast(c.emoji + ' Vale comprado!'); return open();
+        }
+        buying = true;
+        try {
+          const r = await S.repo.client.rpc('voucher_buy', { p_slot: me, p_kind: c.kind, p_id: id });
+          if (r.error) throw r.error;
+          if (!r.data.ok) { UI.toast(r.data.reason === 'saldo' ? 'LB insuficientes' : 'Não deu certo.'); return; }
+          for (let i = 0; i < 8 && !S.data.vouchers.some(function (v) { return v.id === id; }); i++) { await S.repo.reload(); await new Promise(function (f) { setTimeout(f, 400); }); }
+          await HxM.Club.load();
+          UI.toast(c.emoji + ' Vale comprado!'); open();
+        } catch (e) {
+          UI.toast(/voucher_buy|schema cache/i.test(e.message || '') ? 'Falta rodar o missoes-lb.sql no Supabase.' : 'Sem conexão. Nada foi cobrado se o vale não aparecer.');
+        } finally { buying = false; }
       });
     },
     use: function (el) {
@@ -11003,7 +11019,7 @@ HxM.views.home = (function () {
     const d = S.data, me = S.meId(), P = SQ.person(me), rows = [];
     const rd = reading(me).map(function (x) { return bookCard(x.b, x.r, Math.round(x.r.pct * 100) + '% lido'); });
     const act = d.missions.filter(function (m) { return m.status === 'progress' && m.to === me; }).slice(0, 6).map(function (m) {
-      return '<button class="card-t" data-action="app:go" data-id="missions"><span class="k">Missão em andamento</span><b>' + esc(m.title) + '</b><small>de ' + esc(who(m.from)) + ' · ' + m.reward + ' pts</small></button>';
+      return '<button class="card-t" data-action="app:go" data-id="missions"><span class="k">Missão em andamento</span><b>' + esc(m.title) + '</b><small>de ' + esc(who(m.from)) + ' · ' + m.reward + ' LB</small></button>';
     });
     rows.push(row('Continue de onde paramos', rd.concat(act), 'continuar'));
     const hi = [], nd = S.nextDate();
@@ -11787,7 +11803,7 @@ HxM.Club = (function () {
   }
   function walletHTML() {
     const R = data.rules, row = function (label, k) { const r = R[k]; return '<li><div><b>' + label + '</b><small>' + (r.daily_limit == null ? 'sem limite diário' : (data.today[k] || 0) + ' de ' + r.daily_limit + ' hoje') + '</small></div><span class="in">+' + fmt(r.amount) + '</span></li>'; };
-    return '<h2>Como ganhar</h2><ul class="ledger">' + row('Missão normal', 'mission') + row('Missão especial (' + R.mission.special_from + ' pts ou mais)', 'mission_special') + row('Criar um vestido', 'dress') + row('Preparar uma receita', 'recipe') + row('Achar o Gochi', 'gochi') + '</ul><h2>Extrato</h2>' + historyHTML(data.history, 'Nenhuma movimentação ainda. Conclua uma missão para começar.');
+    return '<h2>Como ganhar</h2><ul class="ledger">' + '<li><div><b>Concluir uma missão</b><small>sem limite diário</small></div><span class="in">o valor da missão</span></li>' + row('Criar um vestido', 'dress') + row('Preparar uma receita', 'recipe') + row('Achar o Gochi', 'gochi') + '</ul><h2>Extrato</h2>' + historyHTML(data.history, 'Nenhuma movimentação ainda. Conclua uma missão para começar.');
   }
 
   function render() {
