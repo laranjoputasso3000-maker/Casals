@@ -10732,16 +10732,17 @@ HxM.views.books = HxM.Books;
 </script>
   <style>
 .page-freq { display:flex; flex-direction:column; }
-.page-freq > .fq-box { position:relative; flex:1 0 300px; max-height:640px; margin:4px 0 12px; border-radius:22px; background:#151515; border:1px solid rgba(217,140,158,.22); overflow:hidden; }
+.page-freq > .fq-box { position:relative; flex:1 0 300px; max-height:640px; margin:4px 0 12px; border-radius:22px; background:#151515; border:1px solid rgba(183,156,255,.45); overflow:hidden; box-shadow:0 0 28px rgba(183,156,255,.22); }
+.page-freq .btn { border-radius:999px; }
 .fq-box canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; -webkit-user-select:none; user-select:none; }
 .fq-hint { position:absolute; inset:0; display:grid; place-content:center; text-align:center; padding:24px; color:var(--muted); pointer-events:none; }
 .fq-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-bottom:max(12px, env(safe-area-inset-bottom)); }
 .fq-send { display:flex; gap:8px; } .fq-send input { flex:1; min-width:0; padding:10px 14px; border-radius:14px; border:1px solid rgba(217,140,158,.3); background:#151515; color:var(--text); font:inherit; }
 .fq-list { display:grid; gap:8px; padding-bottom:24px; flex:none; }
 .page-freq > * { flex-shrink:0; }
-.fq-bar .btn.on { background:#93032E; color:#fff; }
+.fq-bar .btn.on { background:#B79CFF; color:#1B1038; }
 .fq-bar label { display:flex; flex:1 1 150px; align-items:center; gap:8px; color:var(--muted); font-size:.85rem; }
-.fq-bar input { flex:1; min-width:0; accent-color:#D98C9E; }
+.fq-bar input { flex:1; min-width:0; accent-color:#B79CFF; }
 </style>
 <script>
 HxM.views.freq = (function () {
@@ -10780,14 +10781,24 @@ HxM.views.freq = (function () {
     drone.gain.value = 0; tone(drone, 129.45, 1); tone(drone, 130.3, 0.6); tone(drone, 194, 0.4); // Dó e Sol ao fundo
     amp.gain.value = 0; amp.connect(e.input); drone.connect(e.input);
     drone.gain.setValueAtTime(0, t); drone.gain.setTargetAtTime(0.055, t, 0.6);
+    const pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain(), bell = c.createGain();
+    amp.disconnect(); amp.connect(pan); pan.connect(e.input); bell.connect(e.input);
     const v = {
-      set: function (y, at) {
+      chime: function (y, at) {
+        [[2, 0.05, 0], [3, 0.03, 0.09], [4, 0.018, 0.18]].forEach(function (n) {
+          const o = c.createOscillator(), g = c.createGain(), t1 = at + n[2];
+          o.frequency.value = freqAt(y) * n[0]; g.gain.setValueAtTime(0, at); g.gain.setTargetAtTime(n[1], t1, 0.012); g.gain.setTargetAtTime(0, t1 + 0.07, 0.3);
+          o.connect(g); g.connect(bell); o.start(t1); o.stop(t1 + 1.6);
+        });
+      },
+      set: function (y, at, x) {
+        if (pan.pan && x !== undefined) pan.pan.setTargetAtTime((x - 0.5) * 1.3, at, 0.08);
         const f = freqAt(y);
         mel.forEach(function (m) { m.o.frequency.setTargetAtTime(f * m.p[0] + m.p[2], at, 0.07); });
         amp.gain.setTargetAtTime(0.15 * Math.min(1.15, Math.pow(260 / f, 0.35)), at, 0.16);
       },
       stop: function (at) {
-        [amp.gain, drone.gain].forEach(function (g) {
+        [amp.gain, drone.gain, bell.gain].forEach(function (g) {
           if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(at); else g.cancelScheduledValues(at);
           g.setTargetAtTime(0, at, 0.45);
         });
@@ -10803,22 +10814,36 @@ HxM.views.freq = (function () {
     return A;
   }
   // toca o traço: x é o tempo, y é a altura
+  function at(list, t) { // posição do traço no instante t
+    let a = 0, b = list.length - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (list[m].t <= t) a = m; else b = m; }
+    const p = list[a], q = list[b], k = q.t > p.t ? Math.min(1, Math.max(0, (t - p.t) / (q.t - p.t))) : 1;
+    return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k };
+  }
   function schedule(e, list, t0) {
-    const x0 = list[0].x, secs = Math.max(1, (list[list.length - 1].x - x0) * DUR), v = newVoice(e, list[0].y, t0);
-    let j = 0;
-    for (let t = 0.015; t <= secs; t += 0.015) {
-      const x = x0 + t / DUR;
-      while (j < list.length - 2 && list[j + 1].x < x) j++;
-      const a = list[j], b = list[j + 1] || a, k = b.x > a.x ? Math.min(1, Math.max(0, (x - a.x) / (b.x - a.x))) : 1;
-      v.set(a.y + (b.y - a.y) * k, t0 + t);
-    }
+    const secs = Math.max(1, list[list.length - 1].t), v = newVoice(e, list[0].y, t0);
+    for (let t = 0.02; t <= secs; t += 0.02) { const p = at(list, t); v.set(p.y, t0 + t, p.x); }
+    list.forEach(function (p) { if (p.c) v.chime(p.y, t0 + p.t); });
     v.stop(t0 + secs);
     return { v: v, secs: secs };
+  }
+  // o último pedaço cruzou o traço? então fechou um laço
+  function crossed(list, i) {
+    const c = list[i - 1], d = list[i];
+    const side = function (p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); };
+    for (let j = 1; j < i - 2; j++) {
+      const a = list[j - 1], b = list[j];
+      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) {
+        for (let k = i - 1; k > 0 && d.t - list[k].t < 0.3; k--) if (list[k].c) return false;
+        return true;
+      }
+    }
+    return false;
   }
   function stop() {
     if (voice) { voice.stop(A.c.currentTime); voice = null; }
     voices.forEach(function (v) { v.stop(A.c.currentTime); }); voices = [];
-    clearTimeout(endTimer); cancelAnimationFrame(raf); playT = 0; pid = null; mark(false); draw();
+    clearTimeout(endTimer); playT = 0; pid = null; mark(false); draw();
   }
   function mark(playing) {
     if (!box) return;
@@ -10829,39 +10854,57 @@ HxM.views.freq = (function () {
     box.querySelector('[data-action="freq:send"]').disabled = !pts.length;
     box.querySelector('.fq-hint').hidden = !!pts.length;
   }
+  const HUES = ['#7CF5C8', '#7FD4FF', '#B79CFF', '#FF9FD6', '#7CF5C8'];
+  const STARS = Array.from({ length: 46 }, function (_, i) { return { x: (i * 0.618034) % 1, y: (i * 0.754877) % 1, r: i % 7 ? 1 : 1.8 }; });
+  function star(x, y, r) { g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); }
+  function spirit(x, y, s) { // lua-espírito que acompanha o som
+    g.save(); g.translate(x, y); g.shadowColor = '#CFF9FF'; g.shadowBlur = 24; g.fillStyle = '#FFFDF4';
+    g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = 'rgba(255,140,180,.6)'; g.fillRect(-10, 1, 4, 3); g.fillRect(6, 1, 4, 3);
+    g.strokeStyle = g.fillStyle = '#3A2B5C'; g.lineWidth = 1.6;
+    [-4.5, 4.5].forEach(function (ex) { g.beginPath(); if (s) g.arc(ex, -2, 2.6, Math.PI, 0); else g.arc(ex, -2, 1.8, 0, 7); if (s) g.stroke(); else g.fill(); });
+    g.beginPath(); g.arc(0, 2, 2.4, 0.2, Math.PI - 0.2); g.stroke(); g.restore();
+  }
   function draw() {
     if (!g || !cv.clientWidth) return;
     const d = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    const now = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now() / 1000;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0C0B26'); sky.addColorStop(1, '#241038'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    ['124,245,200', '127,180,255', '201,140,255'].forEach(function (rgb, i) { // cortinas de aurora
+      for (let x = 0; x < W; x += 6) {
+        const top = H * (0.08 + i * 0.13) + Math.sin(x / 70 + now * 0.35 + i * 2) * 26 + Math.sin(x / 31 - now * 0.22) * 10, len = H * 0.34;
+        const gr = g.createLinearGradient(0, top, 0, top + len);
+        gr.addColorStop(0, 'rgba(' + rgb + ',0)'); gr.addColorStop(0.75, 'rgba(' + rgb + ',' + (0.11 + 0.06 * Math.sin(x / 19 + now * 0.7 + i)) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+        g.fillStyle = gr; g.fillRect(x, top, 6, len);
+      }
+    });
+    STARS.forEach(function (s, i) { g.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.3 * Math.sin(now * 1.3 + i)) + ')'; star(s.x * W, s.y * H, s.r * 2); });
     const Y = function (y) { return 14 + y * (H - 28); };
-    for (let n = 0; n <= SPAN; n++) { if (PENTA.indexOf(n % 12) < 0) continue; g.fillStyle = 'rgba(232,223,229,' + (n % 12 ? 0.05 : 0.13) + ')'; g.fillRect(0, Y(1 - n / SPAN), W, 1); }
-    for (let s = 1; s < DUR; s++) { g.fillStyle = 'rgba(232,223,229,.05)'; g.fillRect(s * W / DUR, 0, 1, H); }
-    if (!pts.length) return;
+    if (!pts.length) { spirit(W / 2, H * 0.34 + Math.sin(now * 1.5) * 5, true); return; }
+    const grad = g.createLinearGradient(0, 0, W, H); HUES.forEach(function (c, i) { grad.addColorStop(i / 4, c); });
     g.lineCap = g.lineJoin = 'round'; g.beginPath();
     pts.forEach(function (p, i) { if (i) g.lineTo(p.x * W, Y(p.y)); else g.moveTo(p.x * W, Y(p.y)); });
     g.lineTo(pts[pts.length - 1].x * W + 0.01, Y(pts[pts.length - 1].y));
-    g.strokeStyle = 'rgba(147,3,46,.55)'; g.lineWidth = 14; g.stroke();
-    g.strokeStyle = '#F0A8BA'; g.lineWidth = 3.5; g.stroke();
+    g.strokeStyle = grad; g.shadowColor = '#B79CFF'; g.shadowBlur = 20; g.lineWidth = 7; g.stroke(); g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.stroke();
+    pts.forEach(function (p, i) { if (p.c) { g.fillStyle = '#FFF3B0'; star(p.x * W, Y(p.y), 9 + Math.sin(now * 3 + i) * 3); } });
     let dot = pid !== null ? pts[pts.length - 1] : null;
-    if (playT) {
-      const x = pts[0].x + Math.max(0, A.c.currentTime - playT) / DUR;
-      let i = 0; while (i < pts.length - 1 && pts[i + 1].x <= x) i++;
-      const a = pts[i], b = pts[i + 1] || a, k = b.x > a.x ? Math.min(1, (x - a.x) / (b.x - a.x)) : 0;
-      dot = { x: Math.min(x, pts[pts.length - 1].x), y: a.y + (b.y - a.y) * k };
-    }
-    if (dot) { g.fillStyle = '#fff'; g.shadowColor = '#F0A8BA'; g.shadowBlur = 18; g.beginPath(); g.arc(dot.x * W, Y(dot.y), 7, 0, 7); g.fill(); g.shadowBlur = 0; }
+    if (playT) dot = at(pts, A.c.currentTime - playT);
+    if (dot) spirit(dot.x * W, Y(dot.y), false);
   }
+  function animate() { cancelAnimationFrame(raf); (function frame() { const a = document.getElementById('app'); if (!a || a.dataset.section !== 'freq' || document.hidden) return; draw(); raf = requestAnimationFrame(frame); })(); }
   function cycle(t0) { // toca uma volta e, em looping, agenda a próxima
     const s = schedule(A, pts, t0), end = t0 + s.secs;
     voices = voices.slice(-1); voices.push(s.v);
     setTimeout(function () { if (playT && A.c.currentTime >= t0 - 0.3) playT = t0; }, Math.max(0, (t0 - A.c.currentTime) * 1000));
-    endTimer = setTimeout(function () { if (loop) cycle(end); else { playT = 0; cancelAnimationFrame(raf); mark(false); draw(); } }, Math.max(0, (end - A.c.currentTime - 0.25) * 1000));
+    endTimer = setTimeout(function () { if (loop) cycle(end); else { playT = 0; mark(false); draw(); } }, Math.max(0, (end - A.c.currentTime - 0.25) * 1000));
   }
   function start() {
     stop(); if (!pts.length || !audio()) return;
     const t0 = A.c.currentTime + 0.05; playT = t0; mark(true); cycle(t0);
-    (function frame() { draw(); if (playT) raf = requestAnimationFrame(frame); })();
+    animate();
   }
   /* ---------- mensagens ---------- */
   const online = function () { const r = HxM.Store.repo; return r && r.mode === 'remote' && r.client; };
@@ -10886,7 +10929,7 @@ HxM.views.freq = (function () {
     if (!pts.length || btn.disabled) return;
     if (!online()) return say('Sem conexão com o banco: não dá para enviar agora.');
     const note = box.querySelector('.fq-note'), step = Math.ceil(pts.length / 400);
-    const data = pts.filter(function (p, i) { return i % step === 0 || i === pts.length - 1; }).map(function (p) { return [+p.x.toFixed(4), +p.y.toFixed(4)]; });
+    const data = pts.filter(function (p, i) { return i % step === 0 || i === pts.length - 1; }).map(function (p) { return [+p.x.toFixed(4), +p.y.toFixed(4), p.t]; });
     btn.disabled = true;
     try { await rpc('freq_send', { p_from: HxM.Store.meId(), p_note: note.value.trim(), p_points: data }); note.value = ''; say('Frequência enviada.'); }
     catch (e) { say('Não enviou. Confira a conexão e se o frequencia.sql foi rodado.'); }
@@ -10897,9 +10940,12 @@ HxM.views.freq = (function () {
     const r = cv.getBoundingClientRect(), c = function (n) { return Math.min(1, Math.max(0, n)); };
     return { x: c((e.clientX - r.left) / r.width), y: c((e.clientY - r.top - 14) / (r.height - 28)) };
   }
-  function add(p) { // voltar no tempo redesenha aquele trecho
-    while (pts.length && pts[pts.length - 1].x >= p.x) pts.pop();
-    pts.push(p);
+  let began = 0, last = 0, clock = 0;
+  function add(p) { // o tempo segue o gesto; pausas longas são encurtadas
+    const now = performance.now() / 1000, q = pts[pts.length - 1];
+    if (clock > 30) return;
+    clock += Math.min(1, now - last); last = now; p.t = +clock.toFixed(3); pts.push(p);
+    if (q && crossed(pts, pts.length - 1)) { p.c = true; if (voice) voice.chime(p.y, A.c.currentTime); }
   }
   function mount(page) {
     box = page; cv = page.querySelector('canvas'); g = cv.getContext('2d');
@@ -10908,30 +10954,30 @@ HxM.views.freq = (function () {
       if (pid !== null || e.button > 0) return;
       e.preventDefault(); e.stopPropagation(); stop();
       pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (x) { }
-      pts = [point(e)];
+      pts = [point(e)]; pts[0].t = 0; clock = 0; last = performance.now() / 1000;
       if (audio()) voice = newVoice(A, pts[0].y, A.c.currentTime);
       mark(false); draw();
     });
     cv.addEventListener('pointermove', function (e) {
       if (e.pointerId !== pid) return;
       const p = point(e); add(p);
-      if (voice) voice.set(p.y, A.c.currentTime);
+      if (voice) voice.set(p.y, A.c.currentTime, p.x);
       draw();
     });
-    const up = function (e) { if (e.pointerId !== pid) return; pid = null; if (voice) { voice.stop(A.c.currentTime + 0.04); voice = null; } mark(false); draw(); };
+    const up = function (e) { if (e.pointerId !== pid) return; add(point(e)); pid = null; if (voice) { voice.stop(A.c.currentTime + 0.04); voice = null; } mark(false); draw(); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     page.querySelector('input[type="range"]').addEventListener('input', function (e) { vol = e.target.value / 100; if (A) A.master.gain.setTargetAtTime(vol * vol, A.c.currentTime, 0.03); });
     if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);
-    mark(false);
+    mark(false); animate();
   }
-  document.addEventListener('hxm:section', function (e) { if (e.detail !== 'freq') stop(); else { draw(); load(); } });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
+  document.addEventListener('hxm:section', function (e) { if (e.detail !== 'freq') stop(); else { animate(); load(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else animate(); });
   return {
     render: function () {
-      return '<h1 class="h-title">Frequência</h1><p class="h-sub">Para cima, agudo. Para baixo, grave.</p>' +
-        '<div class="fq-box"><canvas aria-label="Área de desenho sonoro"></canvas><div class="fq-hint">Arraste o dedo para ouvir seu traço</div></div>' +
+      return '<h1 class="h-title">Frequência</h1><p class="h-sub">Para cima, agudo. Para baixo, grave. Faça um laço e ouça a estrelinha.</p>' +
+        '<div class="fq-box"><canvas aria-label="Área de desenho sonoro"></canvas><div class="fq-hint">Desenhe no céu com o dedo ✨</div></div>' +
         '<div class="fq-bar"><button class="btn ghost" data-action="freq:draw">Desenhar</button><button class="btn ghost" data-action="freq:play">Ouvir de novo</button><button class="btn ghost" data-action="freq:clear">Limpar</button>' +
-        '<button class="btn ghost" data-action="freq:loop" aria-pressed="false">Looping</button>' +
+        '<button class="btn ghost" data-action="freq:loop" aria-pressed="false">Repetir</button>' +
         '<label>Volume<input type="range" min="0" max="100" value="' + Math.round(vol * 100) + '"></label></div>' +
         '<div class="fq-send"><input class="fq-note" maxlength="140" placeholder="Escreva um recado (opcional)" aria-label="Recado"><button class="btn" data-action="freq:send">Enviar</button></div>' +
         '<p class="fq-status muted" role="status"></p><h2>Recebidas</h2><div class="fq-list"></div>';
@@ -10945,7 +10991,8 @@ HxM.views.freq = (function () {
       send: function (el) { send(el); },
       open: function (el) {
         const m = inbox[el.dataset.id]; if (!m) return;
-        stop(); pts = m.points.map(function (p) { return { x: +p[0], y: +p[1] }; });
+        stop(); pts = m.points.map(function (p) { return { x: +p[0], y: +p[1], t: p[2] === undefined ? Math.max(0, (p[0] - m.points[0][0]) * 10) : +p[2] }; });
+        pts.forEach(function (p, i) { if (i && crossed(pts, i)) p.c = true; });
         box.scrollTop = 0; start();
       }
     },
