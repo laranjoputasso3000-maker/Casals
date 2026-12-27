@@ -2201,7 +2201,7 @@ HxM.views.missions = (function () {
       '<div class="m-title">' + U.esc(m.title) + '</div>' +
       '<div class="small muted">' + U.esc(m.description.length > 90 ? m.description.slice(0, 90) + '…' : m.description) + '</div>' +
       '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) +
-      '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' LB</span></div>' +
+      '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + '</span></div>' +
       (m.deadline ? '<div class="small ' + (overdue(m) ? 'overdue' : 'muted') + '" style="margin-top:6px">Prazo: ' + U.fmtDate(m.deadline) + (overdue(m) ? ' · atrasada' : '') + '</div>' : '') +
       '</div>';
   }
@@ -2241,7 +2241,7 @@ HxM.views.missions = (function () {
     if (!m) return '';
     return '<div class="m-panel"><div class="m-head"><span class="badge ' + m.status + '">' + STATUS[m.status] + '</span><button class="icon-btn" data-action="missions:unpin" aria-label="Fechar">✕</button></div>' +
       '<div class="m-title">' + U.esc(m.title) + '</div><div class="small muted">' + U.esc(m.description || 'Sem descrição') + '</div>' +
-      '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' LB</span></div>' +
+      '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' pts</span></div>' +
       '<button class="btn block" style="margin-top:12px" data-action="missions:open" data-id="' + m.id + '">Abrir missão</button></div>';
   }
   function legend() { return '<div class="legend">' + Object.keys(MC).map(function (k) { return '<span><i style="background:' + MC[k] + '"></i>' + STATUS[k].replace('Aguardando aprovação', 'Em aprovação') + '</span>'; }).join('') + '</div>'; }
@@ -2253,12 +2253,12 @@ HxM.views.missions = (function () {
     const sel = list.find(function (m) { return m.id === state.sel; }); if (!sel) state.sel = null;
     const next = all.filter(function (m) { return (m.to === me && (m.status === 'progress' || m.status === 'pending')) || (m.from === me && m.status === 'review'); }).sort(function (a, b) { return ORDER[a.status] - ORDER[b.status] || (a.deadline || '9').localeCompare(b.deadline || '9'); })[0];
     const chip = function (group, v, label) { return '<button class="chip ' + (state[group] === v ? 'active' : '') + '" data-action="missions:filter" data-group="' + group + '" data-v="' + v + '" aria-pressed="' + (state[group] === v) + '">' + label + '</button>'; };
-    const row = function (m) { return '<button class="obj" style="--c:' + MC[m.status] + '" data-action="missions:open" data-id="' + m.id + '"><i>' + (m.status === 'done' ? '✓' : GLYPH[m.category] || '✦') + '</i><span><b>' + U.esc(m.title) + '</b><small class="' + (overdue(m) ? 'overdue' : '') + '">' + U.esc(S.name(m.from)) + ' para ' + U.esc(S.name(m.to)) + (m.deadline ? ', até ' + U.fmtDate(m.deadline) : '') + '</small></span><em>+' + (Number(m.reward) || 0) + ' LB</em></button>'; };
+    const row = function (m) { return '<button class="obj" style="--c:' + MC[m.status] + '" data-action="missions:open" data-id="' + m.id + '"><i>' + (m.status === 'done' ? '✓' : GLYPH[m.category] || '✦') + '</i><span><b>' + U.esc(m.title) + '</b><small class="' + (overdue(m) ? 'overdue' : '') + '">' + U.esc(S.name(m.from)) + ' para ' + U.esc(S.name(m.to)) + (m.deadline ? ', até ' + U.fmtDate(m.deadline) : '') + '</small></span><em>+' + (Number(m.reward) || 0) + '</em></button>'; };
     const log = Object.keys(ORDER).sort(function (a, b) { return ORDER[a] - ORDER[b]; }).map(function (k) {
       const g = list.filter(function (m) { return m.status === k; });
       return g.length ? '<h2>' + (k === 'done' ? 'Histórico' : STATUS[k]) + '</h2>' + g.map(row).join('') : '';
     }).join('') || '<div class="empty">Nenhuma missão neste caminho. Toque em “Nova” para marcar a primeira no mapa.</div>';
-    const score = ['a', 'b'].map(function (p) { return '<span><b>' + all.reduce(function (n, m) { return n + (m.to === p && m.status === 'done' ? Number(m.reward) || 0 : 0); }, 0) + ' LB</b>' + U.esc(S.name(p)) + ' conquistou</span>'; }).join('');
+    const score = ['a', 'b'].map(function (p) { return '<span><b>' + all.reduce(function (n, m) { return n + (m.to === p && m.status === 'done' ? Number(m.reward) || 0 : 0); }, 0) + '</b>' + U.esc(S.name(p)) + ' conquistou</span>'; }).join('');
     return '<div class="li"><div class="add-bar"><div class="h-title">Missões</div><div style="display:flex;gap:8px"><button class="btn ghost" data-action="shop:open">Vales</button><button class="btn ghost" data-action="app:go" data-id="club">Club</button><button class="btn" data-action="missions:new">+ Nova</button></div></div>' +
       '<div class="li-cols wide-left"><div class="stick"><div class="world">' + mapSvg(list) + '</div>' +
       (sel ? panel(sel) : next ? '<button class="goal" data-action="missions:pin" data-id="' + next.id + '"><small>' + (next.status === 'review' ? 'Esperando sua aprovação' : 'Seu próximo objetivo') + '</small><b>' + U.esc(next.title) + '</b><span>Ver no mapa</span></button>' : '') + legend() + '</div>' +
@@ -2282,7 +2282,7 @@ HxM.views.missions = (function () {
       title: m.title,
       html: '<div class="m-head"><span class="badge">' + U.esc(m.category) + '</span><span class="badge ' + m.status + '">' + STATUS[m.status] + '</span></div>' +
         '<p>' + U.esc(m.description) + '</p>' +
-        '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' LB</span></div>' +
+        '<div class="m-route">' + UI.avatar(m.from) + '<span class="arrow">→</span>' + UI.avatar(m.to) + '<span class="small muted">' + U.esc(S.name(m.from)) + ' → ' + U.esc(S.name(m.to)) + '</span><span class="reward">+' + (Number(m.reward) || 0) + ' pts</span></div>' +
         (m.deadline ? '<p class="small ' + (overdue(m) ? 'overdue' : 'muted') + '">Prazo: ' + U.fmtDate(m.deadline) + '</p>' : '') +
         (m.refusalNote ? '<div class="note">Recusada: ' + U.esc(m.refusalNote) + '</div>' : '') +
         (m.proof ? '<div class="section-title" style="margin-top:14px">Comprovação</div><div class="small">' + U.esc(m.proof.text || 'Sem texto') + '</div>' + (m.proof.image ? '<img class="proof-img" src="' + m.proof.image + '" alt="Comprovação">' : '') : '') +
@@ -2295,20 +2295,23 @@ HxM.views.missions = (function () {
   function form(m) {
     const me = S.meId(), edit = !!m;
     m = m || { title: '', description: '', category: 'Encontro', reward: 50, from: me, to: S.partnerId(), deadline: '' };
+    const people = [{ v: 'a', l: S.name('a') }, { v: 'b', l: S.name('b') }];
     UI.sheet({
       title: edit ? 'Editar missão' : 'Nova missão',
       html: '<form>' + UI.field('Título', '<input name="title" required maxlength="80" value="' + U.esc(m.title) + '">') +
         UI.field('Descrição', '<textarea name="description" maxlength="400">' + U.esc(m.description) + '</textarea>') +
         '<div class="row2">' + UI.field('Categoria', '<select name="category">' + UI.options(CATS, m.category) + '</select>') +
-        UI.field('Recompensa (LB)', '<input name="reward" type="number" min="0" max="1000" value="' + m.reward + '">') + '</div>' +
-        '<div class="note">' + U.esc(S.name(m.to)) + ' recebe os LB quando a missão for concluída.</div>' +
+        UI.field('Recompensa (pts)', '<input name="reward" type="number" min="0" max="1000" value="' + m.reward + '">') + '</div>' +
+        '<div class="row2">' + UI.field('Quem envia', '<select name="from">' + UI.options(people, m.from) + '</select>') +
+        UI.field('Quem recebe', '<select name="to">' + UI.options(people, m.to) + '</select>') + '</div>' +
         UI.field('Prazo (opcional)', '<input name="deadline" type="date" value="' + U.esc(m.deadline) + '">') +
         '<button class="btn block" type="submit">' + (edit ? 'Salvar' : 'Criar missão') + '</button></form>',
       onMount: function (b) {
         b.querySelector('form').addEventListener('submit', function (e) {
           e.preventDefault();
           const f = new FormData(e.target);
-          const from = m.from, to = m.to;
+          let from = f.get('from'), to = f.get('to');
+          if (from === to) to = from === 'a' ? 'b' : 'a';
           const vals = { title: f.get('title').trim(), description: f.get('description').trim(), category: f.get('category'), reward: Number(f.get('reward')) || 0, from: from, to: to, deadline: f.get('deadline') || '' };
           if (!vals.title) return;
           S.commit(function (d) {
@@ -2359,7 +2362,7 @@ HxM.views.missions = (function () {
     approve: function (el) {
       const m0 = find(el.dataset.id);
       S.commit(function (d) { const m = d.missions.find(function (x) { return x.id === el.dataset.id; }); m.status = 'done'; log(m, 'Aprovada (+' + m.reward + ')'); });
-      UI.closeSheet(); UI.toast('Aprovada! +' + (Number(m0.reward) || 0) + ' LB para ' + S.name(m0.to));
+      UI.closeSheet(); UI.toast('Aprovada! +' + (Number(m0.reward) || 0) + ' pontos para ' + S.name(m0.to));
     },
     refuse: function (el) {
       const id = el.dataset.id;
@@ -4912,7 +4915,7 @@ HxM.views.gochi = (function () {
 
 </script>
   <script>
-/* shop.js — Loja: troque os LB por vales. Com Supabase, quem cobra é o banco (voucher_buy). */
+/* shop.js — Loja: troque os pontos das missões por vales */
 HxM.views = HxM.views || {};
 HxM.views.shop = (function () {
   const U = HxM.Utils, S = HxM.Store, UI = HxM.UI;
@@ -4923,20 +4926,15 @@ HxM.views.shop = (function () {
   ];
   const item = function (kind) { return CATALOG.find(function (c) { return c.kind === kind; }); };
 
-  let buying = false;
-  const remote = function () { return S.repo && S.repo.mode === 'remote' && S.repo.client; };
-  const wallet = function () { if (!remote()) return S.balance(S.meId()); const d = HxM.Club.data(); return d ? d.balance : null; };
-
-  async function open() {
-    if (remote() && wallet() === null) await HxM.Club.load();
-    const me = S.meId(), other = S.partnerId(), bal = wallet();
+  function open() {
+    const me = S.meId(), other = S.partnerId(), bal = S.balance(me);
     const mine = S.data.vouchers.filter(function (v) { return v.owner === me; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
     const theirs = S.data.vouchers.filter(function (v) { return v.owner === other; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
     const ownedMine = mine.filter(function (v) { return v.status === 'owned'; }), usedMine = mine.filter(function (v) { return v.status === 'used'; });
 
     const shop = CATALOG.map(function (c) {
       return '<div class="card voucher"><div class="v-emoji">' + c.emoji + '</div><div class="grow"><b>' + c.title + '</b><span class="small muted">' + c.desc + '</span></div>' +
-        '<button class="btn" data-action="shop:buy" data-kind="' + c.kind + '"' + (bal === null || bal < c.cost ? ' disabled' : '') + '>' + c.cost + ' LB</button></div>';
+        '<button class="btn" data-action="shop:buy" data-kind="' + c.kind + '"' + (bal < c.cost ? ' disabled' : '') + '>' + c.cost + ' pts</button></div>';
     }).join('');
     const owned = ownedMine.length ? ownedMine.map(function (v) {
       const c = item(v.kind);
@@ -4949,7 +4947,7 @@ HxM.views.shop = (function () {
 
     UI.sheet({
       title: '🛍 Loja de vales',
-      html: '<div class="card level"><div class="lv">' + (bal === null ? '–' : bal) + '</div><div class="small muted">' + (bal === null ? 'Sem conexão com a carteira agora.' : 'LB disponíveis<br>Ganhe LB concluindo missões que recebe.') + '</div></div>' +
+      html: '<div class="card level"><div class="lv">' + bal + '</div><div class="small muted">pontos disponíveis<br>Ganhe pontos concluindo missões que recebe.</div></div>' +
         '<div class="section-title" style="margin-top:6px">Vales</div>' + shop +
         '<div class="section-title">Meus vales</div>' + owned +
         (usedMine.length ? '<div class="small muted" style="margin:8px 2px">' + usedMine.length + ' vale(s) já usado(s)</div>' : '') +
@@ -4961,25 +4959,11 @@ HxM.views.shop = (function () {
     open: open,
     buy: function (el) {
       const c = item(el.dataset.kind), me = S.meId();
-      if (wallet() === null || wallet() < c.cost) { UI.toast('LB insuficientes'); return; }
-      UI.confirmBox('Comprar ' + c.title + '?', 'Isso vai gastar ' + c.cost + ' LB.', 'Comprar', async function () {
-        if (buying || wallet() < c.cost) return;
-        const id = U.uid();
-        if (!remote()) {
-          S.commit(function (d) { const now = Date.now(); d.vouchers.unshift({ id: id, owner: me, kind: c.kind, cost: c.cost, status: 'owned', usedAt: null, createdAt: now, updatedAt: now }); });
-          UI.toast(c.emoji + ' Vale comprado!'); return open();
-        }
-        buying = true;
-        try {
-          const r = await S.repo.client.rpc('voucher_buy', { p_slot: me, p_kind: c.kind, p_id: id });
-          if (r.error) throw r.error;
-          if (!r.data.ok) { UI.toast(r.data.reason === 'saldo' ? 'LB insuficientes' : 'Não deu certo.'); return; }
-          for (let i = 0; i < 8 && !S.data.vouchers.some(function (v) { return v.id === id; }); i++) { await S.repo.reload(); await new Promise(function (f) { setTimeout(f, 400); }); }
-          await HxM.Club.load();
-          UI.toast(c.emoji + ' Vale comprado!'); open();
-        } catch (e) {
-          UI.toast(/voucher_buy|schema cache/i.test(e.message || '') ? 'Falta rodar o missoes-lb.sql no Supabase.' : 'Sem conexão. Nada foi cobrado se o vale não aparecer.');
-        } finally { buying = false; }
+      if (S.balance(me) < c.cost) { UI.toast('Pontos insuficientes'); return; }
+      UI.confirmBox('Comprar ' + c.title + '?', 'Isso vai gastar ' + c.cost + ' pontos.', 'Comprar', function () {
+        if (S.balance(me) < c.cost) return;
+        S.commit(function (d) { const now = Date.now(); d.vouchers.unshift({ id: U.uid(), owner: me, kind: c.kind, cost: c.cost, status: 'owned', usedAt: null, createdAt: now, updatedAt: now }); });
+        UI.toast(c.emoji + ' Vale comprado!'); open();
       });
     },
     use: function (el) {
@@ -9550,6 +9534,7 @@ HxM.SDQ = (function () {
     upload: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
     hl: '<path d="M4 20h6M14 4l6 6-9 9-6-6z"/>',
     note: '<path d="M5 4h14v12l-5 4H5zM14 20v-4h5"/>',
+    freq: '<path d="M3 12c2 0 2-6 4-6s2 12 5 12 2-9 4-9 2 3 5 3"/>',
     quote: '<path d="M6 17c0-4 1-7 4-9M14 17c0-4 1-7 4-9"/>'
   };
   const icon = function (n, s) { return '<svg class="ic" viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[n] || '') + '</svg>'; };
@@ -9557,7 +9542,7 @@ HxM.SDQ = (function () {
   const NAV = [
     { id: 'profile', label: 'Meu Perfil', ic: 'profile' }, { id: 'tv', label: 'Streaming', ic: 'tv' }, { id: 'books', label: 'Books', ic: 'books' },
     { id: 'mood', label: 'Escrivaninha', ic: 'mood' }, { id: 'gochi', label: 'Gochi', ic: 'gochi' }, { id: 'flora', label: 'Floricultura', ic: 'flora' },
-    { id: 'atelie', label: 'Ateliê', ic: 'atelie' }, { id: 'gastro', label: 'Cozinha', ic: 'gastro' }, { id: 'sky', label: 'Nosso Céu', ic: 'sky' },
+    { id: 'atelie', label: 'Ateliê', ic: 'atelie' }, { id: 'gastro', label: 'Cozinha', ic: 'gastro' }, { id: 'sky', label: 'Nosso Céu', ic: 'sky' }, { id: 'freq', label: 'Frequência', ic: 'freq' },
     { id: 'missions', label: 'Missões', ic: 'missions' }, { id: 'space', label: 'Datas & Gostos', ic: 'space' }, { id: 'club', label: 'Club & Store', ic: 'club' }
   ];
   const labelOf = function (id) { const n = NAV.find(function (x) { return x.id === id; }); return n ? n.label : BRAND; };
@@ -10745,6 +10730,229 @@ HxM.Books = (function () {
 })();
 HxM.views.books = HxM.Books;
 </script>
+  <style>
+.page-freq { display:flex; flex-direction:column; }
+.page-freq > .fq-box { position:relative; flex:1 0 300px; max-height:640px; margin:4px 0 12px; border-radius:22px; background:#151515; border:1px solid rgba(217,140,158,.22); overflow:hidden; }
+.fq-box canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; -webkit-user-select:none; user-select:none; }
+.fq-hint { position:absolute; inset:0; display:grid; place-content:center; text-align:center; padding:24px; color:var(--muted); pointer-events:none; }
+.fq-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-bottom:max(12px, env(safe-area-inset-bottom)); }
+.fq-send { display:flex; gap:8px; } .fq-send input { flex:1; min-width:0; padding:10px 14px; border-radius:14px; border:1px solid rgba(217,140,158,.3); background:#151515; color:var(--text); font:inherit; }
+.fq-list { display:grid; gap:8px; padding-bottom:24px; flex:none; }
+.page-freq > * { flex-shrink:0; }
+.fq-bar .btn.on { background:#93032E; color:#fff; }
+.fq-bar label { display:flex; flex:1 1 150px; align-items:center; gap:8px; color:var(--muted); font-size:.85rem; }
+.fq-bar input { flex:1; min-width:0; accent-color:#D98C9E; }
+</style>
+<script>
+HxM.views.freq = (function () {
+  const DUR = 10, LOW = 48, SPAN = 24; // 10 s de largura; Dó3 a Dó5
+  const PENTA = [0, 2, 4, 7, 9, 12];
+  let A = null, voice = null, pts = [], box, cv, g, pid = null, raf = 0, playT = 0, endTimer = 0, vol = 0.7, loop = false, voices = [], inbox = [];
+
+  // altura contínua, com um leve "ímã" nas notas da escala pentatônica
+  function freqAt(y) {
+    const s = LOW + (1 - y) * SPAN, oct = Math.floor(s / 12), r = s - oct * 12;
+    let i = 0; while (i < 4 && r >= PENTA[i + 1]) i++;
+    const a = PENTA[i], w = PENTA[i + 1] - a, t = (r - a) / w;
+    const n = oct * 12 + a + w * (t + 0.85 * (t * t * (3 - 2 * t) - t));
+    return 432 * Math.pow(2, (n - 69) / 12);
+  }
+  function engine(c) {
+    const input = c.createGain(), verb = c.createConvolver(), wet = c.createGain(), comp = c.createDynamicsCompressor(), master = c.createGain();
+    const len = Math.floor(c.sampleRate * 4.5), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let l = 0; for (let i = 0; i < len; i++) { l += 0.25 * (Math.random() * 2 - 1 - l); d[i] = l * Math.pow(1 - i / len, 3); } }
+    verb.buffer = ir; wet.gain.value = 0.6;
+    comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.005; comp.release.value = 0.2;
+    master.gain.value = vol * vol;
+    input.connect(comp); input.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(master); master.connect(c.destination);
+    const wave = c.createPeriodicWave(new Float32Array(6), new Float32Array([0, 1, 0.12, 0.04, 0.012, 0.004]));
+    return { c: c, input: input, master: master, wave: wave };
+  }
+  function newVoice(e, y, t) {
+    const c = e.c, amp = c.createGain(), drone = c.createGain(), lfo = c.createOscillator(), depth = c.createGain(), all = [lfo];
+    lfo.frequency.value = 0.18; depth.gain.value = 0.025; lfo.connect(depth); depth.connect(drone.gain); // "respiração" lenta
+    const tone = function (out, f, level) {
+      const o = c.createOscillator(), g = c.createGain(); o.setPeriodicWave(e.wave); o.frequency.value = f; g.gain.value = level;
+      o.connect(g); g.connect(out); all.push(o); return o;
+    };
+    // melodia com batimento suave e um harmônico de tigela tibetana
+    const f0 = freqAt(y), mel = [[1, 0.6, -0.6], [1, 0.6, 0.9], [2.76, 0.035, 0]].map(function (p) { return { o: tone(amp, f0 * p[0] + p[2], p[1]), p: p }; });
+    drone.gain.value = 0; tone(drone, 129.45, 1); tone(drone, 130.3, 0.6); tone(drone, 194, 0.4); // Dó e Sol ao fundo
+    amp.gain.value = 0; amp.connect(e.input); drone.connect(e.input);
+    drone.gain.setValueAtTime(0, t); drone.gain.setTargetAtTime(0.055, t, 0.6);
+    const v = {
+      set: function (y, at) {
+        const f = freqAt(y);
+        mel.forEach(function (m) { m.o.frequency.setTargetAtTime(f * m.p[0] + m.p[2], at, 0.07); });
+        amp.gain.setTargetAtTime(0.15 * Math.min(1.15, Math.pow(260 / f, 0.35)), at, 0.16);
+      },
+      stop: function (at) {
+        [amp.gain, drone.gain].forEach(function (g) {
+          if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(at); else g.cancelScheduledValues(at);
+          g.setTargetAtTime(0, at, 0.45);
+        });
+        all.forEach(function (o) { o.stop(at + 3.5); });
+      }
+    };
+    v.set(y, t); all.forEach(function (o) { o.start(t); });
+    return v;
+  }
+  function audio() {
+    if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; A = engine(new C({ latencyHint: 'interactive' })); }
+    if (A.c.state === 'suspended') A.c.resume();
+    return A;
+  }
+  // toca o traço: x é o tempo, y é a altura
+  function schedule(e, list, t0) {
+    const x0 = list[0].x, secs = Math.max(1, (list[list.length - 1].x - x0) * DUR), v = newVoice(e, list[0].y, t0);
+    let j = 0;
+    for (let t = 0.015; t <= secs; t += 0.015) {
+      const x = x0 + t / DUR;
+      while (j < list.length - 2 && list[j + 1].x < x) j++;
+      const a = list[j], b = list[j + 1] || a, k = b.x > a.x ? Math.min(1, Math.max(0, (x - a.x) / (b.x - a.x))) : 1;
+      v.set(a.y + (b.y - a.y) * k, t0 + t);
+    }
+    v.stop(t0 + secs);
+    return { v: v, secs: secs };
+  }
+  function stop() {
+    if (voice) { voice.stop(A.c.currentTime); voice = null; }
+    voices.forEach(function (v) { v.stop(A.c.currentTime); }); voices = [];
+    clearTimeout(endTimer); cancelAnimationFrame(raf); playT = 0; pid = null; mark(false); draw();
+  }
+  function mark(playing) {
+    if (!box) return;
+    const p = box.querySelector('[data-action="freq:play"]');
+    p.disabled = !pts.length; p.textContent = playing ? 'Parar' : 'Ouvir de novo';
+    box.querySelector('[data-action="freq:draw"]').classList.toggle('on', !playing);
+    box.querySelector('[data-action="freq:clear"]').disabled = !pts.length;
+    box.querySelector('[data-action="freq:send"]').disabled = !pts.length;
+    box.querySelector('.fq-hint').hidden = !!pts.length;
+  }
+  function draw() {
+    if (!g || !cv.clientWidth) return;
+    const d = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    const Y = function (y) { return 14 + y * (H - 28); };
+    for (let n = 0; n <= SPAN; n++) { if (PENTA.indexOf(n % 12) < 0) continue; g.fillStyle = 'rgba(232,223,229,' + (n % 12 ? 0.05 : 0.13) + ')'; g.fillRect(0, Y(1 - n / SPAN), W, 1); }
+    for (let s = 1; s < DUR; s++) { g.fillStyle = 'rgba(232,223,229,.05)'; g.fillRect(s * W / DUR, 0, 1, H); }
+    if (!pts.length) return;
+    g.lineCap = g.lineJoin = 'round'; g.beginPath();
+    pts.forEach(function (p, i) { if (i) g.lineTo(p.x * W, Y(p.y)); else g.moveTo(p.x * W, Y(p.y)); });
+    g.lineTo(pts[pts.length - 1].x * W + 0.01, Y(pts[pts.length - 1].y));
+    g.strokeStyle = 'rgba(147,3,46,.55)'; g.lineWidth = 14; g.stroke();
+    g.strokeStyle = '#F0A8BA'; g.lineWidth = 3.5; g.stroke();
+    let dot = pid !== null ? pts[pts.length - 1] : null;
+    if (playT) {
+      const x = pts[0].x + Math.max(0, A.c.currentTime - playT) / DUR;
+      let i = 0; while (i < pts.length - 1 && pts[i + 1].x <= x) i++;
+      const a = pts[i], b = pts[i + 1] || a, k = b.x > a.x ? Math.min(1, (x - a.x) / (b.x - a.x)) : 0;
+      dot = { x: Math.min(x, pts[pts.length - 1].x), y: a.y + (b.y - a.y) * k };
+    }
+    if (dot) { g.fillStyle = '#fff'; g.shadowColor = '#F0A8BA'; g.shadowBlur = 18; g.beginPath(); g.arc(dot.x * W, Y(dot.y), 7, 0, 7); g.fill(); g.shadowBlur = 0; }
+  }
+  function cycle(t0) { // toca uma volta e, em looping, agenda a próxima
+    const s = schedule(A, pts, t0), end = t0 + s.secs;
+    voices = voices.slice(-1); voices.push(s.v);
+    setTimeout(function () { if (playT && A.c.currentTime >= t0 - 0.3) playT = t0; }, Math.max(0, (t0 - A.c.currentTime) * 1000));
+    endTimer = setTimeout(function () { if (loop) cycle(end); else { playT = 0; cancelAnimationFrame(raf); mark(false); draw(); } }, Math.max(0, (end - A.c.currentTime - 0.25) * 1000));
+  }
+  function start() {
+    stop(); if (!pts.length || !audio()) return;
+    const t0 = A.c.currentTime + 0.05; playT = t0; mark(true); cycle(t0);
+    (function frame() { draw(); if (playT) raf = requestAnimationFrame(frame); })();
+  }
+  /* ---------- mensagens ---------- */
+  const online = function () { const r = HxM.Store.repo; return r && r.mode === 'remote' && r.client; };
+  const say = function (t) { if (box) box.querySelector('.fq-status').textContent = t; };
+  async function rpc(fn, args) { const r = await online().rpc(fn, args); if (r.error) throw r.error; return r.data; }
+  async function load() {
+    if (!online()) return say('Sem conexão com o banco: não dá para enviar agora.');
+    try { inbox = await rpc('freq_inbox', { p_slot: HxM.Store.meId() }) || []; say(''); list(); }
+    catch (e) { say('Não carregou as mensagens. Confira se o frequencia.sql foi rodado.'); }
+  }
+  function list() {
+    const ul = box.querySelector('.fq-list'); ul.textContent = '';
+    inbox.forEach(function (m, i) {
+      const b = document.createElement('button'), s = document.createElement('small');
+      b.className = 'btn ghost block'; b.dataset.action = 'freq:open'; b.dataset.id = i;
+      b.textContent = '♪ ' + (m.note || 'Uma frequência para você');
+      s.textContent = ' ' + new Date(m.created_at).toLocaleDateString('pt-BR'); b.appendChild(s); ul.appendChild(b);
+    });
+    if (!inbox.length) ul.textContent = 'Nada por aqui ainda.';
+  }
+  async function send(btn) {
+    if (!pts.length || btn.disabled) return;
+    if (!online()) return say('Sem conexão com o banco: não dá para enviar agora.');
+    const note = box.querySelector('.fq-note'), step = Math.ceil(pts.length / 400);
+    const data = pts.filter(function (p, i) { return i % step === 0 || i === pts.length - 1; }).map(function (p) { return [+p.x.toFixed(4), +p.y.toFixed(4)]; });
+    btn.disabled = true;
+    try { await rpc('freq_send', { p_from: HxM.Store.meId(), p_note: note.value.trim(), p_points: data }); note.value = ''; say('Frequência enviada.'); }
+    catch (e) { say('Não enviou. Confira a conexão e se o frequencia.sql foi rodado.'); }
+    btn.disabled = !pts.length;
+  }
+  function point(e) {
+
+    const r = cv.getBoundingClientRect(), c = function (n) { return Math.min(1, Math.max(0, n)); };
+    return { x: c((e.clientX - r.left) / r.width), y: c((e.clientY - r.top - 14) / (r.height - 28)) };
+  }
+  function add(p) { // voltar no tempo redesenha aquele trecho
+    while (pts.length && pts[pts.length - 1].x >= p.x) pts.pop();
+    pts.push(p);
+  }
+  function mount(page) {
+    box = page; cv = page.querySelector('canvas'); g = cv.getContext('2d');
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (n) { cv.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
+    cv.addEventListener('pointerdown', function (e) {
+      if (pid !== null || e.button > 0) return;
+      e.preventDefault(); e.stopPropagation(); stop();
+      pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (x) { }
+      pts = [point(e)];
+      if (audio()) voice = newVoice(A, pts[0].y, A.c.currentTime);
+      mark(false); draw();
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== pid) return;
+      const p = point(e); add(p);
+      if (voice) voice.set(p.y, A.c.currentTime);
+      draw();
+    });
+    const up = function (e) { if (e.pointerId !== pid) return; pid = null; if (voice) { voice.stop(A.c.currentTime + 0.04); voice = null; } mark(false); draw(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    page.querySelector('input[type="range"]').addEventListener('input', function (e) { vol = e.target.value / 100; if (A) A.master.gain.setTargetAtTime(vol * vol, A.c.currentTime, 0.03); });
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);
+    mark(false);
+  }
+  document.addEventListener('hxm:section', function (e) { if (e.detail !== 'freq') stop(); else { draw(); load(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
+  return {
+    render: function () {
+      return '<h1 class="h-title">Frequência</h1><p class="h-sub">Para cima, agudo. Para baixo, grave.</p>' +
+        '<div class="fq-box"><canvas aria-label="Área de desenho sonoro"></canvas><div class="fq-hint">Arraste o dedo para ouvir seu traço</div></div>' +
+        '<div class="fq-bar"><button class="btn ghost" data-action="freq:draw">Desenhar</button><button class="btn ghost" data-action="freq:play">Ouvir de novo</button><button class="btn ghost" data-action="freq:clear">Limpar</button>' +
+        '<button class="btn ghost" data-action="freq:loop" aria-pressed="false">Looping</button>' +
+        '<label>Volume<input type="range" min="0" max="100" value="' + Math.round(vol * 100) + '"></label></div>' +
+        '<div class="fq-send"><input class="fq-note" maxlength="140" placeholder="Escreva um recado (opcional)" aria-label="Recado"><button class="btn" data-action="freq:send">Enviar</button></div>' +
+        '<p class="fq-status muted" role="status"></p><h2>Recebidas</h2><div class="fq-list"></div>';
+    },
+    mount: mount,
+    actions: {
+      draw: function () { stop(); },
+      clear: function () { pts = []; stop(); },
+      play: function () { if (playT) stop(); else start(); },
+      loop: function (el) { loop = !loop; el.classList.toggle('on', loop); el.setAttribute('aria-pressed', loop); if (loop && !playT) start(); },
+      send: function (el) { send(el); },
+      open: function (el) {
+        const m = inbox[el.dataset.id]; if (!m) return;
+        stop(); pts = m.points.map(function (p) { return { x: +p[0], y: +p[1] }; });
+        box.scrollTop = 0; start();
+      }
+    },
+    _test: { engine: engine, schedule: schedule }
+  };
+})();
+</script>
   <script>
 HxM.App = (function () {
   const S = HxM.Store, UI = HxM.UI, SQ = HxM.SDQ, U = HxM.Utils;
@@ -10752,7 +10960,7 @@ HxM.App = (function () {
   const SECTIONS = [
     { id: 'home', label: SQ.BRAND }, { id: 'profile', label: 'Meu Perfil' }, { id: 'tv', label: 'Streaming' }, { id: 'books', label: 'Books' }, { id: 'mood', label: 'Escrivaninha', legacy: 1 },
     { id: 'gochi', label: 'Gochi', legacy: 1 }, { id: 'flora', label: 'Floricultura', legacy: 1 }, { id: 'atelie', label: 'Ateliê', legacy: 1 }, { id: 'gastro', label: 'Cozinha', legacy: 1 },
-    { id: 'sky', label: 'Nosso Céu', legacy: 1 }, { id: 'missions', label: 'Missões', legacy: 1 }, { id: 'space', label: 'Datas & Gostos', legacy: 1 }, { id: 'club', label: 'Club & Store' }
+    { id: 'sky', label: 'Nosso Céu', legacy: 1 }, { id: 'freq', label: 'Frequência', legacy: 1 }, { id: 'missions', label: 'Missões', legacy: 1 }, { id: 'space', label: 'Datas & Gostos', legacy: 1 }, { id: 'club', label: 'Club & Store' }
   ];
   let index = 0, current = 'home', started = false;
   const app = document.getElementById('app'), pager = document.getElementById('pager'), track = document.getElementById('track');
@@ -11019,7 +11227,7 @@ HxM.views.home = (function () {
     const d = S.data, me = S.meId(), P = SQ.person(me), rows = [];
     const rd = reading(me).map(function (x) { return bookCard(x.b, x.r, Math.round(x.r.pct * 100) + '% lido'); });
     const act = d.missions.filter(function (m) { return m.status === 'progress' && m.to === me; }).slice(0, 6).map(function (m) {
-      return '<button class="card-t" data-action="app:go" data-id="missions"><span class="k">Missão em andamento</span><b>' + esc(m.title) + '</b><small>de ' + esc(who(m.from)) + ' · ' + m.reward + ' LB</small></button>';
+      return '<button class="card-t" data-action="app:go" data-id="missions"><span class="k">Missão em andamento</span><b>' + esc(m.title) + '</b><small>de ' + esc(who(m.from)) + ' · ' + m.reward + ' pts</small></button>';
     });
     rows.push(row('Continue de onde paramos', rd.concat(act), 'continuar'));
     const hi = [], nd = S.nextDate();
@@ -11803,7 +12011,7 @@ HxM.Club = (function () {
   }
   function walletHTML() {
     const R = data.rules, row = function (label, k) { const r = R[k]; return '<li><div><b>' + label + '</b><small>' + (r.daily_limit == null ? 'sem limite diário' : (data.today[k] || 0) + ' de ' + r.daily_limit + ' hoje') + '</small></div><span class="in">+' + fmt(r.amount) + '</span></li>'; };
-    return '<h2>Como ganhar</h2><ul class="ledger">' + '<li><div><b>Concluir uma missão</b><small>sem limite diário</small></div><span class="in">o valor da missão</span></li>' + row('Criar um vestido', 'dress') + row('Preparar uma receita', 'recipe') + row('Achar o Gochi', 'gochi') + '</ul><h2>Extrato</h2>' + historyHTML(data.history, 'Nenhuma movimentação ainda. Conclua uma missão para começar.');
+    return '<h2>Como ganhar</h2><ul class="ledger">' + row('Missão normal', 'mission') + row('Missão especial (' + R.mission.special_from + ' pts ou mais)', 'mission_special') + row('Criar um vestido', 'dress') + row('Preparar uma receita', 'recipe') + row('Achar o Gochi', 'gochi') + '</ul><h2>Extrato</h2>' + historyHTML(data.history, 'Nenhuma movimentação ainda. Conclua uma missão para começar.');
   }
 
   function render() {
@@ -12207,7 +12415,6 @@ HxM.Natal = (function () {
   function priceHTML(sku) {
     const p = prod(sku), i = HxM.Shop.item(sku);
     if (mine(sku)) return '<span class="nt-have">✓ É seu</span>';
-    if (i.price === 0) return '<span class="nt-price">Exclusivo do Passe</span>';
     if (!p) return '<span class="nt-price">◈ ' + i.price + ' LB</span>';
     const f = price(p); return '<span class="nt-price">' + (f < p.price ? '<s>' + p.price + '</s> ' : '') + '◈ ' + f + ' LB</span>';
   }
@@ -12385,8 +12592,6 @@ HxM.Natal = (function () {
       if (p) return HxM.Club.product(p.id);
       const d = HxM.Club.data(), own = d && d.inventory.find(function (i) { return i.product.sku === el.dataset.sku; });
       if (own) return HxM.Club.product(own.product.id);
-      const i = HxM.Shop.item(el.dataset.sku);
-      if (i && i.price === 0) return HxM.views.natal.actions.peek(el);
       HxM.Club.load(); UI.toast(d ? 'Item indisponível: confira se o natal.sql foi rodado.' : 'Abrindo a Loja… toque de novo.');
     },
     peek: function (el) {
